@@ -6,11 +6,11 @@ You’ve used about 2.3 of 30 hours, so quota isn’t the constraint. The real r
 
 ### The ambition ladder
 
-|Stage|What|Gate to move on|
-|---|---|---|
-|**1. Core** (must finish)|Real baseline (Hugging Face `generate()`), vLLM ablations, profiling, predictive model on the 1.5B model|Baseline vs optimised, with plots|
-|**2. Bolder** (aim for this)|Model-size ladder (0.5B, 1.5B, 3B, and 7B in 4-bit), real traffic and datasets, 2×T4 tensor parallel, quality checks|Stage 1 results saved and repeated 3×|
-|**3. Stretch** (only if time)|Your own KV-allocator or scheduler simulator driven by real traces, speculative decoding|Stages 1-2 finished|
+| Stage                         | What                                                                                                                 | Gate to move on                       |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| **1. Core** (must finish)     | Real baseline (Hugging Face `generate()`), vLLM ablations, profiling, predictive model on the 1.5B model             | Baseline vs optimised, with plots     |
+| **2. Bolder** (aim for this)  | Model-size ladder (0.5B, 1.5B, 3B, and 7B in 4-bit), real traffic and datasets, 2×T4 tensor parallel, quality checks | Stage 1 results saved and repeated 3× |
+| **3. Stretch** (only if time) | Your own KV-allocator or scheduler simulator driven by real traces, speculative decoding                             | Stages 1-2 finished                   |
 
 The 7B model in FP16 (about 15 GB) won’t fit on one T4, so use a 4-bit version on one GPU, or split it across both T4s. Treat the 2-GPU split as an experiment to attempt, not a promise: the PCIe link is slower than NVLink and vLLM’s multi-GPU behaviour on Kaggle may need work.
 
@@ -18,31 +18,31 @@ The 7B model in FP16 (about 15 GB) won’t fit on one T4, so use a 4-bit version
 
 **Measurement and profiling**
 
-|Technique|Status|
-|---|---|
-|Closed-loop load test, TTFT/TPOT/p50-p99|Done|
-|Open-loop load (Poisson, bursty arrivals, think time)|To do|
-|Goodput under a latency SLA, not just throughput|To do|
-|Real workloads: chat-style (such as ShareGPT-like data), document Q&A, mixed reuse ratio|To do|
-|vLLM `/metrics`: KV-cache usage, queue depth, preemptions, prefix hit rate|To do|
-|Time-series GPU sampling (pynvml or `nvidia-smi dmon`)|To do|
-|PyTorch Profiler trace of prefill vs decode|To do|
-|Back-of-envelope roofline (T4 bandwidth and compute)|To do|
-|Cross-check with vLLM’s own benchmark tool (check the current command in its docs)|To do|
+| Technique                                                                                | Status |
+| ---------------------------------------------------------------------------------------- | ------ |
+| Closed-loop load test, TTFT/TPOT/p50-p99                                                 | Done   |
+| Open-loop load (Poisson, bursty arrivals, think time)                                    | To do  |
+| Goodput under a latency SLA, not just throughput                                         | To do  |
+| Real workloads: chat-style (such as ShareGPT-like data), document Q&A, mixed reuse ratio | To do  |
+| vLLM `/metrics`: KV-cache usage, queue depth, preemptions, prefix hit rate               | To do  |
+| Time-series GPU sampling (pynvml or `nvidia-smi dmon`)                                   | To do  |
+| PyTorch Profiler trace of prefill vs decode                                              | To do  |
+| Back-of-envelope roofline (T4 bandwidth and compute)                                     | To do  |
+| Cross-check with vLLM’s own benchmark tool (check the current command in its docs)       | To do  |
 
 **Optimisation techniques (you need at least two applied and measured)**
 
-|Technique|Status|
-|---|---|
-|Baseline: unbatched Hugging Face `generate()` vs continuous batching|To do|
-|Prefix caching ON/OFF|Done|
-|Chunked prefill and `--max-num-batched-tokens` / `--max-num-seqs` tuning|To do|
-|Paged KV-cache: block size, fragmentation analysis|To do|
-|Weight quantisation (AWQ/GPTQ INT4) with a quality check|To do|
-|KV-cache dtype options (check what the T4 allows)|To do|
-|CUDA graphs / `torch.compile` on vs off|To do|
-|Tensor parallelism across 2×T4 (scaling efficiency)|To do|
-|Model-size scaling (0.5B to 7B)|To do|
+| Technique                                                                | Status |
+| ------------------------------------------------------------------------ | ------ |
+| Baseline: unbatched Hugging Face `generate()` vs continuous batching     | To do  |
+| Prefix caching ON/OFF                                                    | Done   |
+| Chunked prefill and `--max-num-batched-tokens` / `--max-num-seqs` tuning | To do  |
+| Paged KV-cache: block size, fragmentation analysis                       | To do  |
+| Weight quantisation (AWQ/GPTQ INT4) with a quality check                 | To do  |
+| KV-cache dtype options (check what the T4 allows)                        | To do  |
+| CUDA graphs / `torch.compile` on vs off                                  | To do  |
+| Tensor parallelism across 2×T4 (scaling efficiency)                      | To do  |
+| Model-size scaling (0.5B to 7B)                                          | To do  |
 
 **Modelling and rigour**
 
