@@ -22,7 +22,7 @@ Every single NVIDIA tool you asked about has an exact mirror image across AMD, I
 ## 2. AMD's Mirror Stack: ROCm (Radeon Open Compute)
 
 Many of the world's fastest exascale supercomputers (_Frontier_ and _El Capitan_) and major cloud AI clusters (Meta, Microsoft Azure) run on **AMD Instinct GPUs (MI250X, MI300X, MI325X)**. Because AMD knew engineers wouldn't rewrite millions of lines of CUDA from scratch, they built **ROCm**—an open-source stack designed to mirror NVIDIA's stack almost 1-to-1.
-![[Pasted image 20261115093759.png]]
+![[Pasted image 20261115093759.png|488]]
 AMD ROCm Software Stack. Source: AMD ROCm Documentation
 
 Look at the **Libraries** and **Runtimes** rows in the AMD ROCm architecture diagram above to see how directly they map to NVIDIA:

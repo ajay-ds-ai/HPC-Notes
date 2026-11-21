@@ -321,37 +321,27 @@ OMP_NUM_THREADS=4 vtune -collect memory-access -result-dir r_mem ./strided_sum
 
 Traditional CPU profilers (`gprof`, Valgrind, standard Linux timers) are completely blind to what happens inside a GPU because GPUs execute thousands of threads asynchronously across separate hardware engines. When GPU code runs slowly, four unique hardware bottlenecks emerge that do not exist in serial CPU code:
 
-Week 6_7-session_10_11_12_13 -Profilers.pdf+ 1
-
 1. **Kernel Launch Overhead:** Launching thousands of tiny kernels where the 5–10 μs5\text{–}10\ \mu\text{s}5–10 μs launch cost exceeds the actual GPU execution time.
-    
-    week 2_hpc_fundamentals.pdf+ 1
-    
+            
 2. **PCIe Data Transfer Bottlenecks:** Moving data back and forth between CPU Host RAM (`H2D`) and GPU Device VRAM (`D2H`) over a narrow PCIe bus.
-    
-    week7_session12_transcript.md+ 1
+     
     
 3. **Warp Divergence:** Threads within a 32-thread warp taking different `if/else` paths, serializing execution.
     
-    Week 6_7-session_10_11_12_13 -Profilers.pdf
-    
+        
 4. **Uncoalesced Memory Access:** Scattered memory reads/writes across a warp that waste HBM memory transactions.
     
-    Week 6_7-session_10_11_12_13 -Profilers.pdf
     
 
 To diagnose these without drowning in data, NVIDIA splits GPU profiling into a strict **Two-Profiler Strategy** (plus a third tool, _Nsight Graphics_, used exclusively for 3D rendering/gaming):
 
-week7_session12_transcript.md+ 1
 
 - **Step 1 — NVIDIA Nsight Systems (`nsys` — The Macro / Satellite View):** A low-overhead, system-wide sampling and trace profiler. It plots a unified chronological timeline of CPU threads, OS events, PCIe memory transfers (`H2D` / `D2H`), and GPU kernel executions. Use `nsys` **first** to see if your GPU is starving for data, stalling on CPU syncs, or spending 80% of its time in one specific kernel.
     
-    Week 6_7-session_10_11_12_13 -Profilers.pdf+ 4
-    
+        
 - **Step 2 — NVIDIA Nsight Compute (`ncu` — The Micro / Electron Microscope View):** A high-overhead, hardware-counter (PMU) profiler that inspects **one specific GPU kernel** in isolation. It replays that single kernel 20x–100x to capture every hardware register counter—plotting the kernel on the **Roofline Model**, measuring **Speed-of-Light (SOL %)** for compute vs. memory bandwidth, and auditing **Warp Occupancy**, **Register Pressure**, and **L1/L2 Cache Hit Rates**.
     
-    week7_session12_transcript.md+ 4
-    
+        
 
 ### 2. Visual Representation: The Two-Profiler Workflow & Asynchronous Stream Overlap
 
@@ -381,16 +371,13 @@ Copy (D2H)   :                             [Copy Out: C0]   ◄── Copy Engin
 
 - **Nsight Systems (`nsys`) ↔\leftrightarrow↔ Mainframe RMF (Resource Measurement Facility) / Sysplex Timeline Monitor:** RMF gives you the macro system view across LPARs, FICON channels, and CP utilization—showing you whether Batch Job X is waiting on DASD channel I/O (`H2D`/`D2H` transfer) or burning CP cycles.
     
-    week7_session12_transcript.md+ 1
-    
+        
 - **Nsight Compute (`ncu`) ↔\leftrightarrow↔ Mainframe Strobe / Instruction-Level Hardware Counter Trace on a Single CSECT:** Once RMF tells you that module `CALCINT` consumes 80% of CPU time, you attach a deep instruction profiler to `CALCINT` alone to inspect register pressure, pipeline stalls, and L1/L2 cache misses per line of source code.
     
-    week7_session12_transcript.md+ 1
-    
+        
 - **Driving Analogy (Cockpit Overload):** Driving with `nsys` is like looking at your car's standard dashboard (speedometer, RPM, fuel gauge). Opening `ncu` with `--set full` on every kernel is like stepping into a commercial airliner cockpit with 500 switches and gauges—if you don't enter with a specific hypothesis for a single kernel, you will be overwhelmed by metrics.
     
-    week7_session12_transcript.md+ 1
-    
+        
 
 ### 4. Deep-Dive Mechanics: SM Hardware Limits, Occupancy & PCIe Topology
 
@@ -398,102 +385,81 @@ Copy (D2H)   :                             [Copy Out: C0]   ◄── Copy Engin
 
 Per NVIDIA's architecture whitepapers (Volta V100, Ampere A100, Hopper H100, and Blackwell), a GPU consists of dozens to over a hundred **Streaming Multiprocessors (SMs)**. Each SM is partitioned into **4 processing sub-blocks**, and each sub-block has its own dedicated **Warp Scheduler** and **Dispatch Unit**:
 
-week7_session12_transcript.md+ 1
 
 - **Diverse Execution Pipelines Inside Each SM:**
     
     - **FP32 Cores:** Standard 32-bit floating-point arithmetic.
         
-        week7_session12_transcript.md
-        
+                
     - **INT32 Cores:** 32-bit integer arithmetic (can execute concurrently with FP32).
         
-        week7_session12_transcript.md
-        
+                
     - **FP64 Cores:** Double-precision units for scientific computing.
         
-        week7_session12_transcript.md
-        
+                
     - **Tensor Cores:** Specialized matrix-multiply-accumulate (MMA) engines for BF16/FP16/FP8/INT8.
         
-        week5_ta_sesssion4.md+ 1
-        
+                
     - **SFUs (Special Function Units):** Dedicated hardware for expensive transcendental math (`sqrt`, `log`, `sin`, `cos`, `exp`).
         
-        week7_session12_transcript.md
-        
+                
     - **LD/ST (Load/Store) Units:** Handle memory fetches and writes.
         
-        week7_session12_transcript.md
-        
+                
 - **The `2048` Resident Thread Limit & Register Pressure:**
     
     - Across V100, A100, and H100 architectures, the hardware maximum number of resident threads per SM is hardwired at **2048 threads2048\text{ threads}2048 threads (64 warps64\text{ warps}64 warps)**, with a register file of **65,53665,53665,536 (64K64\text{K}64K) 32-bit registers per SM**.
         
-        week7_session12_transcript.md
-        
+                
     - **How Register Pressure Kills Occupancy:** Suppose you write a massive, 300-line monolithic GPU kernel that uses **200 registers per thread** to hold intermediate variables. Because the SM only has 65,53665,53665,536 registers total, the hardware can only fit:
         
-        week7_session12_transcript.md
-        
+                
         Max Resident Threads=⌊65,536 registers200 registers/thread⌋≈327 threads (∼10 warps)\text{Max Resident Threads} = \left\lfloor \frac{65,536\text{ registers}}{200\text{ registers/thread}} \right\rfloor \approx 327\text{ threads } (\sim 10\text{ warps})Max Resident Threads=⌊200 registers/thread65,536 registers​⌋≈327 threads (∼10 warps)
         
     - **Achieved Occupancy:** 3272048≈15.9%\frac{327}{2048} \approx \mathbf{15.9\%}2048327​≈15.9%. When those 10 warps stall waiting 400 clock cycles for an HBM memory fetch, the Warp Scheduler has no other ready warps to swap in—leaving the SM's Tensor Cores, FP32 units, and SFUs sitting idle.
         
-        week7_session12_transcript.md+ 1
-        
+                
 
 #### 2. Overlapping Compute and Copy via CUDA Streams & Copy Engines
 
 A modern GPU has independent **Compute Engines (SMs)** and **DMA Copy Engines** (one for Host-to-Device `H2D`, and a second for Device-to-Host `D2H`).
 
-week7_session12_transcript.md
 
 - **Serial Default Stream Trap:** If you transfer 10 GB of data (`300 ms`), run a kernel, and copy results back in a single default stream, `H2D`, `Compute`, and `D2H` execute strictly sequentially.
     
-    week7_session12_transcript.md
-    
+        
 - **Multi-Stream Pipelining:** By dividing the 10 GB array into 4 chunks and assigning each chunk to one of 4 independent **CUDA Streams** (`cudaStream_t`), all three hardware engines run simultaneously at steady state:
     
-    week7_session12_transcript.md
-    
+        
     - _Copy Engine 1 (`H2D`):_ Transfers Chunk k+1k+1k+1 from CPU to GPU.
         
-        week7_session12_transcript.md
-        
+                
     - _SM Compute Engine:_ Executes the kernel on Chunk kkk.
         
-        week7_session12_transcript.md
-        
+                
     - _Copy Engine 2 (`D2H`):_ Transfers completed Chunk k−1k-1k−1 from GPU back to CPU.
         
-        week7_session12_transcript.md
-        
+                
 
 #### 3. NVTX (NVIDIA Tools Extension) Markers for PyTorch & vLLM
 
 When profiling high-level frameworks like PyTorch or vLLM in `nsys`, a single training or inference step launches dozens of cryptic internal C++ kernels. **NVTX Markers** inject human-readable range labels (e.g., `train_step_2`, `prefill`, `decode`, `kv_cache_load`) onto the `nsys` timeline so you can visually bracket which group of 15 CUDA kernels belongs to a specific logical step.
 
-week7_ta_session6.md+ 3
 
 #### 4. Hardware Topology traps: PCIe Lanes, Switches & CPU Socket Affinity
 
 Even before running `nsys`, hardware topology dictates your maximum achievable `H2D`/`D2H` bandwidth:
 
-week7_session12_transcript.md
 
 - **CPU PCIe Lane Starvation:** A consumer desktop CPU (e.g., AMD Ryzen 5 5600) only exposes **20 usable PCIe 4.0 lanes** physically on the chip. Even if a motherboard has four physical x16 PCIe slots, plugging in 4 GPUs (4×16=64 lanes4 \times 16 = 64\text{ lanes}4×16=64 lanes) forces all 4 GPUs through a shared **PCIe Switch**, slashing per-GPU transfer bandwidth when all GPUs communicate simultaneously. In contrast, workstation/server chips (e.g., AMD Threadripper PRO or EPYC / Intel Xeon) provide **128 to 148 PCIe 5.0 lanes**, giving all 8 GPUs dedicated, non-blocking x16 links directly to the CPU.
     
-    week7_session12_transcript.md+ 2
-    
+        
 - **Refurbished / Mismatched Hardware Trap:** A client bought a PCIe 5.0 GPU (internally wired as **x8 lanes**, such as an RTX 4060 Ti / 5060 Ti) and plugged it into an older **PCIe 3.0** refurbished server. Because the card only wired 8 lanes and fell back to PCIe 3.0 speeds (∼1 GB/s\sim 1\text{ GB/s}∼1 GB/s per lane), their maximum unidirectional `H2D` bandwidth collapsed from a expected 64 GB/s64\text{ GB/s}64 GB/s down to **8 GB/s8\text{ GB/s}8 GB/s**—crippling their entire pipeline.
     
-    week7_session12_transcript.md+ 1
-    
+        
 - **Dual-Socket NUMA Cross-Traffic:** On a dual-socket server (CPU 0 wired to GPUs 0–3; CPU 1 wired to GPUs 4–7), if a process running on CPU 0 controls GPU 5, every memory transfer must traverse the slow inter-socket CPU link (UPI / QPI / Infinity Fabric) before reaching the PCIe bus.
     
-    week7_session12_transcript.md
-    
+        
 
 #### 5. Nsight Compute (`ncu`) Key Metrics Diagnostic Table
 
@@ -508,8 +474,7 @@ week7_session12_transcript.md
 
 > **Speed-of-Light (SOL) Golden Rule:** In `ncu`, at least one of **Compute SOL %** or **Memory SOL %** should be high (>70%–90%>70\%\text{–}90\%>70%–90%). If _both_ Compute SOL and Memory SOL are low (e.g., 15%15\%15% and 20%20\%20%), your kernel is suffering from severe latency stalls, poor occupancy, synchronization barriers, or tiny grid launch sizes.
 > 
-> Week 6_7-session_10_11_12_13 -Profilers.pdf+ 4
-
+>
 ### 5. Practical CLI & Code Vignette (`nsys` & `ncu` Commands)
 
 Bash
@@ -533,19 +498,16 @@ ncu-ui scale_roofline_report.ncu-rep
 
 - **Running `ncu --set full` Blindly:** Because `ncu` replays every kernel invocation dozens of times to read all PMU registers, running `--set full` without `--kernel-name` (and skip/capture counts) on a loop that calls a kernel 10,000 times will freeze your terminal for hours. Always filter by kernel name and launch count.
     
-    week7_session12_transcript.md+ 2
-    
+        
 
 ### 7. HPC Scorecard
 
 - **Importance:** **10 / 10** — `nsys` and `ncu` are the universal industry standard for all GPU performance engineering across PyTorch, vLLM, Triton, and CUDA.
     
-    week7_ta_session6.md+ 2
-    
+        
 - **Difficulty:** **7 / 10** — `nsys` timelines are intuitive to read within an hour; mastering `ncu`'s hundreds of microarchitectural warp stall counters takes dedicated practice.
     
-    week7_session13_transcript.md+ 2
-    
+        
 
 ## Topic 5: Profiling Pitfalls, Compiler Vectorisation Flags & Project Lifecycle Strategy
 
@@ -553,32 +515,25 @@ ncu-ui scale_roofline_report.ncu-rep
 
 Even with world-class profilers installed, engineers routinely sabotage their own optimization efforts through six classic mistakes:
 
-week7_session12_transcript.md+ 1
 
 1. **Profiling an Unoptimized Debug Build (`-O0`):** Compiling with `-O0` disables compiler auto-vectorization (AVX/SSE) and register allocation. In Session 13's live `matmul` (1000×10001000 \times 10001000×1000) demo, `-O0` took **9.0 seconds9.0\text{ seconds}9.0 seconds** with **0.2%0.2\%0.2% vectorization**, whereas `-O2` / `-O3` took **2.3 seconds2.3\text{ seconds}2.3 seconds** with **100%100\%100% vectorization** (4×4\times4× faster without changing a single line of C code!). Furthermore, adding `-march=native` unlocked **256-bit AVX2** instructions instead of legacy 128-bit SSE2 instructions, dropping runtime further from **0.61 s→0.30 s0.61\text{ s} \to 0.30\text{ s}0.61 s→0.30 s**.
     
-    week7_session13_transcript.md+ 3
-    
+        
 2. **Ignoring Memory Bandwidth & Cache Misses:** Looking only at CPU time ("Hotspots") hides the fact that a loop is spending 80% of its cycles stalled on Last-Level Cache (LLC / L3) misses due to strided memory access.
     
-    week7_session13_transcript.md+ 1
-    
+        
 3. **Optimizing Non-Hotspots (Violating Amdahl's Law):** Spending days parallelizing a helper function that accounts for 1%1\%1% of total runtime (or a tiny function called 10 million times where OpenMP fork/join overhead destroys performance).
     
-    week7_session12_transcript.md+ 2
-    
+        
 4. **Not Re-Profiling After Every Fix:** Optimizing Function A (e.g., changing a data layout from AoS to SoA) can inadvertently alter cache behavior and slow down Function B.
     
-    week7_session12_transcript.md+ 2
-    
+        
 5. **Profiling with Toy / Tiny Inputs:** A 64×6464 \times 6464×64 test matrix fits entirely in L1 cache and hides all DRAM bandwidth bottlenecks; when deployed on a 16384×1638416384 \times 1638416384×16384 production matrix, the bottleneck shifts completely from compute to memory/I/O.
     
-    week7_session12_transcript.md+ 2
-    
+        
 6. **Using One Profiler for Everything:** No single tool covers the entire hardware/software stack.
     
-    week7_session12_transcript.md+ 2
-    
+        
 
 ### 2. Visual Representation: Profiling Evolution Across a Project Lifecycle (Slide 34)
 
@@ -609,55 +564,45 @@ Profiling Analysis Complexity ▲
 
 Modern x86 CPUs include wide vector registers: **SSE** (128-bit = 2 doubles / 4 floats), **AVX2** (256-bit = 4 doubles / 8 floats), and **AVX-512** (512-bit = 8 doubles / 16 floats).
 
-week7_session13_transcript.md
 
 - If you compile with `gcc -O3 prog.c` _without_ specifying the target architecture, GCC conservatively emits **128-bit SSE** instructions so the binary remains compatible with 15-year-old processors.
     
-    week7_session13_transcript.md
-    
+        
 - Passing **`-march=native`** (or `-xHost` on Intel compilers) instructs the compiler to query the local CPU die and emit full-width **256-bit AVX2** or **512-bit AVX-512** instructions, immediately doubling or quadrupling single-core SIMD throughput.
     
-    week7_session13_transcript.md
-    
+        
 - **Combined Single-Node Speedup Potential:** On an 8-core CPU with AVX-512 (8 FP64 lanes per core), combining multi-core OpenMP (`8x`) with SIMD vectorization (`8x`) yields up to a **64×64\times64× theoretical speedup** on a single node.
     
-    week7_session13_transcript.md
-    
+        
 
 #### 2. Dynamic vs. Static OpenMP Scheduling on Multi-Socket NUMA Nodes
 
 In Session 13's VTune demo on `imbalance.c` (where loop iteration iii performs O(i)\mathcal{O}(i)O(i) work), switching `#pragma omp parallel for` from `schedule(static)` to `schedule(dynamic)` eliminated thread starvation and dropped runtime from **8.0 s→5.0 s8.0\text{ s} \to 5.0\text{ s}8.0 s→5.0 s**.
 
-week7_session13_transcript.md
 
 - **The NUMA Catch with `schedule(dynamic)`:** Why not make `dynamic` the universal default? On a multi-socket NUMA server, memory pages are physically placed on the RAM DIMMs wired to the socket of the thread that **first touches** (initializes) them. Under `schedule(static)`, Thread kkk always gets the exact same contiguous slice of array `A` across both the initialization loop and all subsequent compute loops—preserving 100% local NUMA memory access. Under `schedule(dynamic)`, threads grab arbitrary chunks at runtime, forcing CPU Socket 1 to constantly fetch array pages stored on CPU Socket 0's RAM across the slow inter-socket fabric. **Rule:** Use `static` by default for uniform workloads; use `dynamic` only when profiler timelines prove load imbalance.
     
-    week7_session13_transcript.md+ 3
-    
+        
 
 #### 3. Four Practical Criteria for When to Stop Optimizing
 
 1. **Roofline Proximity:** Your kernel is already achieving 80%–95% of the hardware's Peak Compute or Peak Memory Bandwidth ceiling.
     
-    Week 6_7-session_10_11_12_13 -Profilers.pdf+ 1
     
 2. **SLA / Deadline Satisfaction:** Your weather simulation finishes in 2 hours for tomorrow's forecast, or your inference service meets its `P99 TTFT < 500 ms` SLO.
     
-    week6_session11_transcript.md+ 1
-    
+        
 3. **Engineering ROI vs. Cloud Spend:** Spending 3 weeks of engineering salary ($10,000) to squeeze out a 5% speedup on a job that only costs $1,000/year in cloud compute is a net loss (whereas a 5% speedup on a $1M/month cluster saves $600K/year).
     
-    week2_ta_session.md+ 1
-    
+     
 4. **Exhaustion of Algorithmic Levers:** Both compute and memory access patterns are coalesced, vectorized, and tiled, and further gains would require buying newer hardware.
     
-    week6_session11_transcript.md+ 1
-    
+        
 
 ### 4. Summary Table of Common Profiling Mistakes & Fixes (Slide 33)
 
-| Common Mistake                                 | Why It Sabotages Performance Engineering                                                                                                                                                   | Mandatory Best Practice                                                                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| **Profiling a `-O0` debug build**              | Disables SIMD auto-vectorization and loop unrolling; measures artificial compiler stalls.<br><br>week7_session13_transcript.md+ 1                                                          | Always compile with **`-O2 -g`** or **`-O3 -march=native -g`**.<br><br>week7_session13_transcript.md+ 2                 |
-| **Ignoring memory bottlenecks**                | Hotspot timers show _where_ time goes, not _why_ (e.g., 61% LLC cache misses from Stride-NNN access).<br><br>week7_session13_transcript.md+ 1                                              | Pair hotspot profiling with **Memory Access / Cache Miss / Roofline** analysis.<br><br>week7_session13_transcript.md+ 2 |
-| **Optimizing non-hotspots or tiny leaf calls** | Parallelizing a 1% function yields at most 1% gain; parallelizing a micro-function called 10710^7107 times adds massive thread fork/join overhead.<br><br>week6_session11_transcript.md+ 1 | Sort by **Self Seconds**; optimize only the top 2–5 hotspots; parallelize _above_ high-frequency loops                  |
+| Common Mistake                                 | Why It Sabotages Performance Engineering                                                                                                                   | Mandatory Best Practice                                                                                                 |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Profiling a `-O0` debug build**              | Disables SIMD auto-vectorization and loop unrolling; measures artificial compiler stalls.<br><br>                                                          | Always compile with **`-O2 -g`** or **`-O3 -march=native -g`**.<br><br>week7_session13_transcript.md+ 2                 |
+| **Ignoring memory bottlenecks**                | Hotspot timers show _where_ time goes, not _why_ (e.g., 61% LLC cache misses from Stride-NNN access).<br><br>                                              | Pair hotspot profiling with **Memory Access / Cache Miss / Roofline** analysis.<br><br>week7_session13_transcript.md+ 2 |
+| **Optimizing non-hotspots or tiny leaf calls** | Parallelizing a 1% function yields at most 1% gain; parallelizing a micro-function called 10710^7107 times adds massive thread fork/join overhead.<br><br> | Sort by **Self Seconds**; optimize only the top 2–5 hotspots; parallelize _above_ high-frequency loops                  |

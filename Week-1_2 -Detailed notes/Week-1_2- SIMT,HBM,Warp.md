@@ -80,3 +80,6 @@ When a **Warp (32 threads)** executes a **SIMT** load instruction (`float x = da
 - **Coalesced Access (Good):** If Threads `0` through `31` ask for 32 consecutive 4-byte floats in **HBM** (128 contiguous bytes total), the hardware merges all 32 requests into **1 single 128-byte HBM memory transaction**, saturating the HBM3 bus at 3.35 TB/s.
     
 - **Uncoalesced / Strided Access (Bad):** If the 32 threads in the Warp ask for random, scattered memory addresses across HBM, the hardware is forced to issue **32 separate HBM transactions**, wasting 96% of your precious HBM bandwidth and starving the GPU cores.
+
+
+ **HBM (High Bandwidth Memory)** doesn't care what type of numbers (`FP32`, `BF16`, `INT4`) you store in it—it is simply a physical **8-story skyscraper of DRAM chips** stacked vertically with thousands of tiny wires so the GPU can drink data through a giant firehose instead of a thin straw.

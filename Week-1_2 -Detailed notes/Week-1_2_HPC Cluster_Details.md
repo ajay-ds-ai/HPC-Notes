@@ -128,3 +128,12 @@ An open-source parallel file system that powers the majority of the world's Top 
 2. **Submission:** You run `sbatch train.slurm`. The **SLURM Scheduler** queues your request and finds 2 idle **Compute Nodes**.
 3. **Data Ingestion:** Your job starts. Both Compute Nodes reach down through the **InfiniBand/Slingshot** fabric into the **Lustre/GPFS** file system, pulling training batches in parallel into their host CPUs and across the **PCIe** bus into GPU memory.
 4. **Compute & Sync:** Each node's 8 GPUs crunch the math and share intermediate tensors at 900+ GB/s over their internal **NVLink mesh**. At the end of each step, Compute Node 1 and Compute Node 2 synchronize their updated weights with each other over **InfiniBand/Slingshot**, then write the final trained model checkpoint back down to **Lustre/GPFS**.
+
+
+**NVLink vs. InfiniBand (The Office Building Analogy):**
+
+- Imagine a Compute Node is a **single office building** with 8 GPU workers inside, and a Supercomputer is a **whole city of buildings**.
+    
+- **NVLink Mesh** is the **high-speed elevator _inside_ one building** connecting the 8 GPUs on the same motherboard.
+    
+- **InfiniBand / Slingshot** is the **bullet train _between_ separate buildings** (connecting Node 1 to Node 2 and to the central Lustre warehouse).

@@ -127,3 +127,5 @@ Think of **Arithmetic Intensity** as the **"math-to-memory ratio"** (how many ca
 | **Memory Coalescing** | Making Warps read contiguous HBM addresses                       | Pushes a dot **straight UP** toward the sloped Peak Bandwidth roof                      |
 | **Kernel Fusion**     | Merging multiple kernels to keep intermediates in SRAM/Registers | Cuts HBM bytes $\rightarrow$ pushes the dot **RIGHTWARD** (higher Arithmetic Intensity) |
 | **Tiling**            | Loading small matrix blocks into Shared Memory (SRAM) for reuse  | Cuts HBM bytes $\rightarrow$ pushes the dot **RIGHTWARD** into the Compute-Bound zone   |
+
+You **never** want to keep the HBM memory bus busy with back-and-forth trips! HBM is slow compared to the GPU's math cores. **Kernel Fusion** and **Tiling** trap the numbers inside the tiny, ultra-fast **SRAM cache** right next to the cores so you touch slow HBM as _little_ as possible.

@@ -70,7 +70,7 @@ A machine learning model on paper is pure mathematics, but training it is a phys
                    [ Shared Parallel File System ] (Lustre / GPFS)
 ```
 
-[[Week-1_2_HPC Cluster_Details]]
+[[Week-1_2_HPC Cluster_Details]]  >< [[Node vs GPU in HPC]]
 ### 3. The Systems & Enterprise Analogy
 
 - **Login Node & SLURM $\leftrightarrow$ Mainframe TSO/ISPF & JES2/JES3 Initiators:** You never execute heavy batch workloads interactively on a TSO login session; you submit JCL to JES, which queues the job until initiators (compute nodes) with the requested region size and tape drives become available.

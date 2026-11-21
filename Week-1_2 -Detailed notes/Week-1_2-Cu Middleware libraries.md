@@ -74,3 +74,12 @@ When you write a single line of PyTorch like `y = model(x)`, Python does not act
 - **Importance:** When training or serving a model across multiple GPUs, GPUs must constantly synchronize gradients or activations using collective operations (`AllReduce`, `AllGather`, `ReduceScatter`, `Broadcast`). NCCL automatically detects your cluster's physical wiring—figuring out which GPUs are connected by PCIe, which share an **NVLink Mesh**, and which require **GPUDirect RDMA over InfiniBand**—and builds optimal ring or tree communication paths to saturate bandwidth without CPU intervention.
     
 - **Use:** In your SLURM script earlier (`module load cuda nccl`), PyTorch (`torch.distributed`) and vLLM (`--tensor-parallel-size 4`) call **NCCL** at every layer or backward pass to sum or split tensors across GPUs in microseconds.
+
+
+
+- **`cuBLAS`** is a sealed factory engine from NVIDIA—fast, but **closed-source** (you can't open the hood to fuse custom quantization).
+    
+- **`CUTLASS`** is NVIDIA's **open-source C++ Lego kit** for building your own custom fused matrix kernels.
+    
+- **`OpenMP`** only talks to **CPU cores** on one motherboard; 
+- **`NCCL`** is what talks across **GPUs**.

@@ -30,7 +30,7 @@ Referring back to the cluster diagram from earlier, an HPC Compute Node actually
 1. **Host DRAM (System RAM):** The **DDR5** memory sticks plugged into the motherboard next to the **2x Multi-Core CPUs**. A typical compute node has **512 GB to 2 TB** of DDR5 DRAM, operating at a bandwidth of roughly **200–400 GB/s**.
     
 2. **Device DRAM (GPU VRAM / HBM):** The memory soldered directly onto the GPU package. Data-center GPUs (like the NVIDIA H100 or B200) use a specialized 3D-stacked DRAM called **HBM (High Bandwidth Memory)**. Instead of laying memory chips flat on a board, HBM stacks DRAM dies vertically like a skyscraper and connects them to the GPU via an ultra-wide silicon interposer, delivering **3,350 GB/s to 8,000 GB/s (3.3–8 TB/s)** of bandwidth.
-    
+
 
 ## 2. How Computers Store Decimals: What "Floating Point" (FP) Means
 
@@ -124,3 +124,10 @@ Suppose you are serving or training a **70-Billion Parameter LLM** (like Llama-3
 - In **BF16 / FP16** (2 bytes/param): $70\text{B} \times 2 = \mathbf{140\text{ GB}}$ of GPU DRAM required (fits easily across 2x 80GB H100 GPUs, with room left over for the KV-cache).
     
 - In **FP8 / INT8** (1 byte/param): $70\text{B} \times 1 = \mathbf{70\text{ GB}}$ of GPU DRAM required (fits on a **single** 80GB H100 GPU)
+
+
+**`BF16` vs. `FP16` (Same 16-bit size, different budget):**
+
+- Both take up **exactly 16 bits (2 bytes)** of memory! Neither is 32 bits.
+    
+- The difference is how they spend their 16 bits: **`FP16`** spends only 5 bits on the "size of the number" (Exponent), so any number bigger than `65,504` crashes to `Infinity`. **`BF16`** steals 3 bits from the decimal points and gives them to the Exponent (8 bits total, matching `FP32`), so it can hold astronomical numbers up to $3.4 \times 10^{38}$ without ever crashing.
