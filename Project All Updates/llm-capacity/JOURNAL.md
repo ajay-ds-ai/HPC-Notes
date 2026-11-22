@@ -158,3 +158,24 @@ changed. Mistakes stay in: they are part of the method.
 - **D1, scaling:** E11 extended (level 1; doubled-load levels for weak scaling); scaling module and script; TP communication
   model in specs. Its prediction (TP prefill 1.74–1.86×) contradicts H11's guess (< 1.6×) and is frozen in PROTOCOL.md before the data.
   Tested end to end on synthetic E11 data with known answers (19 tests pass).
+
+## 2026-11-22 (late evening): D4, our own continuous batching
+- **`servers/continuous_batcher.py`:** iteration-level scheduling on one static KV cache (S slots × L columns). All active
+  sequences write at one shared column c, so every decode step keeps fixed shapes and replays as a CUDA graph. A new
+  prompt is prefilled alone (dynamic cache) and its K/V copied into its slot just before c; per-slot masks hide old
+  occupants; per-sequence position_ids keep RoPE correct; when c hits L, all windows are compacted in one copy per layer.
+  Long prompts that do not fit before c trigger an early compaction (`make_room`). Server mode: `--batching continuous`.
+- **Correctness:** 8 requests joining at different iterations, early finishers' slots reused, a compaction mid-flight:
+  100% of tokens identical to decoding each request alone, eager and graph, on Transformers 5.24 and 4.57.
+- **Bug found on the way:** Transformers 5.x ignores `cache_position` in `forward` (it goes into **kwargs) and writes
+  static-cache entries at each layer's own `cumulative_length` counter; 4.x does the opposite. The batcher sets both before
+  each step (the counter is a device tensor, filled in place, so graph replay sees it). Same fix added to the graph decoder,
+  which had only worked because its cache always filled from column 0.
+- **Laptop, chat, 16 users (Transformers 5.24 stack):** our continuous batching gives 5.8 req/s vs 3.3 for static+graphs
+  and 9.9 for vLLM; **p95 TTFT 0.084 s vs 4.5 s static (54×), close to vLLM's 0.067 s**: head-of-line blocking is gone.
+  The remaining throughput gap is attention over the whole static window (every slot × all L columns every step), which
+  vLLM's paged KV avoids; that is also why its single-user step (15.9 ms) is slower than the right-sized graph decoder (9.5 ms).
+- **Version sensitivity (measured, unexplained in detail):** the same batcher step costs 15.1 ms on Transformers 5.24 /
+  PyTorch 2.14 but 48.4 ms on 4.57 / 2.10 (30 ms at L = 1,024). It scales with cache length, so it is the attention path chosen
+  for a masked static cache. The ladder's HF rungs were first run under 4.57 by accident (the vLLM venv's `python`). They are
+  re-run on the 5.24 stack (closest to Kaggle's 5.20), and the 4.57 runs are kept in `runs_superseded_transformers457/`.

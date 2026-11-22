@@ -106,6 +106,11 @@ def main():
        "'transformers', transformers.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.device_count())\"")
     sh(f"pip freeze > {WORK}/results/requirements_frozen_{time.strftime('%Y%m%d_%H%M')}.txt")
     sh("python -m pytest -q tests 2>&1 | tail -15", cwd=root)
+    # GPU correctness of our own decoders on this GPU and this Transformers version (about a minute).
+    sh(f"python scripts/graph_decode_check.py --model Qwen/Qwen2.5-0.5B-Instruct --max-len 1024 --steps 24 "
+       f"--out {WORK}/results/graph_decode_check_t4.csv 2>&1 | grep -vE 'Loading weights' | tail -8", cwd=root)
+    sh("python scripts/continuous_batching_check.py Qwen/Qwen2.5-0.5B-Instruct 2>&1 | grep -vE 'Loading weights' | tail -4",
+       cwd=root)
     matrix_ids = " ".join(x for x in ONLY.split() if x != "E12_profile")
     if matrix_ids:
         sh(f"python scripts/run_matrix.py {MATRIX} --only {matrix_ids}", cwd=root)

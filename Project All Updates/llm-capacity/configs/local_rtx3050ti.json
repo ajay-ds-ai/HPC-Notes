@@ -103,7 +103,7 @@
     },
     {
       "id": "L2_baseline_ladder",
-      "question": "E2 at reduced scale: serial HF -> static HF -> static HF + our CUDA graphs -> vLLM, chat with variable answer lengths.",
+      "question": "E2 at reduced scale: serial HF -> static HF -> static HF + our CUDA graphs -> vLLM, chat with variable answer lengths. HF rungs run on Transformers 5.24 / PyTorch 2.14 (the stack closest to Kaggle's); vLLM 0.19 brings its own.",
       "hypothesis": "Each rung raises capacity; our CUDA graphs cut single-user TPOT roughly to the GPU-busy time (~9 ms).",
       "repeats": 2,
       "common": {
@@ -112,15 +112,19 @@
       "configs": [
         {
           "name": "hf-serial",
-          "server": "python servers/hf_baseline_server.py --model {model} --batching serial --port {port}"
+          "server": "/home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model {model} --batching serial --port {port}"
         },
         {
           "name": "hf-static16",
-          "server": "python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --port {port}"
+          "server": "/home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --port {port}"
         },
         {
           "name": "hf-static16-graphs",
-          "server": "python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --cuda-graphs --max-model-len 1024 --cache-lengths 512,1024 --port {port}"
+          "server": "/home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --cuda-graphs --max-model-len 1024 --cache-lengths 512,1024 --port {port}"
+        },
+        {
+          "name": "hf-cb16-graphs",
+          "server": "/home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model {model} --batching continuous --max-batch 16 --cuda-graphs --max-model-len 2048 --port {port}"
         },
         {
           "name": "vllm"

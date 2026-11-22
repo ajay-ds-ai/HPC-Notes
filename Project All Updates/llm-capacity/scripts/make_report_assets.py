@@ -258,7 +258,7 @@ def laptop_assets():
     cap = ROOT / "results" / "tables" / "laptop_L2_baseline_ladder_capacity.csv"
     if summ.exists() and cap.exists():
         d, c = pd.read_csv(summ), pd.read_csv(cap).set_index("config")
-        names = {"hf-serial": "HF, serial", "hf-static16": "HF, static batch 16",
+        names = {"hf-serial": "HF, serial", "hf-static16": "HF, static batch 16", "hf-cb16-graphs": "HF, our continuous batching + graphs",
                  "hf-static16-graphs": "HF, static 16 + our CUDA graphs", "vllm": "vLLM 0.19"}
         rows = []
         for cfg, label in names.items():

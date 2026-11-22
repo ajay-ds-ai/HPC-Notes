@@ -148,6 +148,9 @@ class GraphDecoder:
         slot["ids"][n:, 0] = tokens[:1]
         slot["pos"].copy_(slot["next_pos"])
         slot["cache_pos"].fill_(col)
+        for layer in slot["cache"].layers:  # Transformers 5.x writes at its own counter, not cache_position
+            if hasattr(layer, "cumulative_length"):
+                layer.cumulative_length.fill_(col)
         slot["mask"][:, col] = 1
         if slot["graph"] is not None:
             slot["graph"].replay()

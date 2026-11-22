@@ -77,8 +77,8 @@
     },
     {
       "id": "E2_baseline_ladder",
-      "question": "How much capacity do batching, CUDA graphs (our implementation) and paged KV memory add over a plain Hugging Face server?",
-      "hypothesis": "Serial HF saturates at 1 user; static batching scales on chat but, with variable answer lengths (16-256 tokens), loses throughput and TTFT to head-of-line blocking; vLLM continuous batching gives the highest capacity under every SLO.",
+      "question": "How much capacity do batching, CUDA graphs and continuous batching (all our own implementations) and paged KV memory (vLLM) add over a plain Hugging Face server?",
+      "hypothesis": "Serial HF saturates at 1 user; static batching scales on chat but, with variable answer lengths (16-256 tokens), loses throughput and TTFT to head-of-line blocking; vLLM continuous batching gives the highest capacity under every SLO. Our continuous batching removes static batching's TTFT blow-up (head-of-line blocking); the remaining gap to vLLM is attention over the full static cache, which paged KV avoids.",
       "configs": [
         {
           "name": "hf-serial-chat",
@@ -116,6 +116,16 @@
         {
           "name": "hf-static16-graphs-doc",
           "server": "python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --cuda-graphs --port {port}",
+          "load": "--workload doc1500-unique --levels 1,2,4,8 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "hf-cb16-graphs-chat",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching continuous --max-batch 16 --cuda-graphs --port {port}",
+          "load": "--workload chat-varlen --levels 1,4,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "hf-cb16-graphs-doc",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching continuous --max-batch 16 --cuda-graphs --port {port}",
           "load": "--workload doc1500-unique --levels 1,2,4,8 --warmup-s 10 --measure-s 45"
         }
       ]

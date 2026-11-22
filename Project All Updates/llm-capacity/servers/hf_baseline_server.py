@@ -10,7 +10,12 @@ analysis are identical across the baseline ladder:
                       Requests that arrive meanwhile wait for the next batch. This is the
                       pre-continuous-batching design that Orca (OSDI'22) and vLLM (SOSP'23) improve on.
 
-  --cuda-graphs       our own optimisation on top of either mode: decode steps replay a captured
+  --batching continuous
+                      our own iteration-level scheduler (servers/continuous_batcher.py): requests join
+                      and leave the running batch at every decode step; prompts are prefilled whole,
+                      first come first served, up to --prefill-budget prompt tokens per step.
+
+  --cuda-graphs       our own optimisation on top of any mode: decode steps replay a captured
                       CUDA graph over a pre-allocated KV cache (servers/graph_decoder.py), removing
                       the CPU kernel-launch overhead that dominates eager decode on small models.
 
@@ -35,6 +40,7 @@ import torch
 from aiohttp import web
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+from continuous_batcher import ContinuousBatcher
 from graph_decoder import GraphDecoder
 
 
@@ -53,7 +59,8 @@ class Job:
 
 class Engine:
     def __init__(self, model_id: str, dtype: str, batching: str, max_batch: int, window_ms: float, attn: str,
-                 cuda_graphs: bool = False, max_len: int = 2048, cache_lengths=(512, 1024, 2048)):
+                 cuda_graphs: bool = False, max_len: int = 2048, cache_lengths=(512, 1024, 2048),
+                 prefill_budget: int = 4096):
         self.tok = AutoTokenizer.from_pretrained(model_id)
         self.tok.padding_side = "left"
         if self.tok.pad_token is None:
@@ -67,7 +74,11 @@ class Engine:
         self.max_batch = 1 if batching == "serial" else max_batch
         self.window_s = window_ms / 1000
         self.graphs = None
-        if cuda_graphs:
+        self.cb = None
+        self.prefill_budget = prefill_budget
+        if batching == "continuous":
+            self.cb = ContinuousBatcher(self.model, slots=max_batch, max_len=max_len, capture=cuda_graphs)
+        elif cuda_graphs:
             buckets = tuple(b for b in (1, 2, 4, 8, 16, 32) if b < self.max_batch) + (self.max_batch,)
             self.graphs = GraphDecoder(self.model, max_len, buckets=buckets, lengths=cache_lengths)
         self.pending: list[Job] = []
@@ -94,7 +105,65 @@ class Engine:
             self.stats["waiting"] = len(self.pending)
             return batch
 
+    def _finish(self, seq, j: Job):
+        j.emit({"done": True, "prompt_tokens": len(j.prompt_ids), "completion_tokens": seq.produced})
+        self.cb.retire(seq)
+
+    def _continuous_worker(self):
+        cb, eos = self.cb, self.tok.eos_token_id
+        while True:
+            with self.cv:
+                while not self.pending and not cb.active:
+                    self.cv.wait()
+                admitted, budget = [], self.prefill_budget
+                while self.pending and cb.free_slots() > len(admitted):
+                    n = len(self.pending[0].prompt_ids)
+                    if admitted and n > budget:
+                        break  # prompt budget for this iteration spent; decode first, admit later
+                    if not admitted and not cb.make_room(n):
+                        break
+                    if n > cb.c and cb.active:
+                        break
+                    admitted.append(self.pending.pop(0))
+                    budget -= n
+                self.stats["waiting"] = len(self.pending)
+            for j in admitted:
+                try:
+                    seq, first = cb.admit(j, j.prompt_ids)
+                except Exception as e:
+                    j.emit({"error": f"{type(e).__name__}: {str(e)[:200]}"})
+                    continue
+                self.stats["prompt_tokens_total"] += len(j.prompt_ids)
+                self.stats["generation_tokens_total"] += 1
+                j.emit({"token": self.tok.decode([first], skip_special_tokens=True)})
+                if j.max_tokens <= 1 or (not j.ignore_eos and first == eos):
+                    self._finish(seq, j)
+            self.stats["running"] = len(cb.active)
+            if not cb.active:
+                continue
+            for seq in list(cb.active):  # never let a window outgrow the static cache
+                if cb.window(seq) + 1 >= cb.L:
+                    self._finish(seq, seq.job)
+            try:
+                out = cb.step()
+            except Exception as e:  # report to every active request, then start clean
+                for seq in list(cb.active):
+                    seq.job.emit({"error": f"{type(e).__name__}: {str(e)[:200]}"})
+                    cb.retire(seq)
+                continue
+            self.stats["batches_total"] += 1
+            self.stats["batch_size_sum"] += len(out)
+            for seq, t in out:
+                j = seq.job
+                self.stats["generation_tokens_total"] += 1
+                j.emit({"token": self.tok.decode([t], skip_special_tokens=True)})
+                if seq.produced >= j.max_tokens or (not j.ignore_eos and t == eos):
+                    self._finish(seq, j)
+
     def _worker(self):
+        if self.cb is not None:
+            self._continuous_worker()
+            return
         while True:
             batch = self._take_batch()
             self.stats["running"] = len(batch)
@@ -167,7 +236,8 @@ def make_app(engine: Engine) -> web.Application:
         return web.json_response({"object": "list", "data": [{"id": engine.model_id, "object": "model"}]})
 
     async def version(_):
-        return web.json_response({"version": f"hf-baseline-{engine.batching}{'-graphs' if engine.graphs else ''}",
+        graphs = engine.graphs is not None or (engine.cb is not None and engine.cb.graph is not None)
+        return web.json_response({"version": f"hf-baseline-{engine.batching}{'-graphs' if graphs else ''}",
                                   "torch": torch.__version__})
 
     async def tokenize(request):
@@ -223,7 +293,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True)
     ap.add_argument("--dtype", default="float16")
-    ap.add_argument("--batching", choices=["serial", "static"], default="serial")
+    ap.add_argument("--batching", choices=["serial", "static", "continuous"], default="serial")
+    ap.add_argument("--prefill-budget", type=int, default=4096, help="continuous: prompt tokens admitted per iteration")
     ap.add_argument("--max-batch", type=int, default=16)
     ap.add_argument("--batch-window-ms", type=float, default=50)
     ap.add_argument("--attn", default="sdpa", help="eager | sdpa | flash_attention_2")
@@ -236,7 +307,8 @@ def main():
     ap.add_argument("--port", type=int, default=8000)
     a = ap.parse_args()
     engine = Engine(a.model, a.dtype, a.batching, a.max_batch, a.batch_window_ms, a.attn,
-                    a.cuda_graphs, a.max_model_len, tuple(int(x) for x in a.cache_lengths.split(",")))
+                    a.cuda_graphs, a.max_model_len, tuple(int(x) for x in a.cache_lengths.split(",")),
+                    a.prefill_budget)
     web.run_app(make_app(engine), host=a.host, port=a.port)
 
 

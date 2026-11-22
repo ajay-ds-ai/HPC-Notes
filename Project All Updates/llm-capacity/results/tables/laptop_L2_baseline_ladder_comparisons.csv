@@ -1,4 +1,7 @@
 config,vs,level,throughput_ratio,ratio_ci95,hedges_g,p_welch,n
+hf-cb16-graphs,hf-serial,1.0,0.75,"[0.60, 1.00]",-0.57,0.5,2/2
+hf-cb16-graphs,hf-serial,4.0,2.0,"[1.43, 3.00]",1.74,0.1096,2/2
+hf-cb16-graphs,hf-serial,16.0,8.2,"[6.50, 10.75]",9.2,0.0125,2/2
 hf-static16,hf-serial,1.0,1.12,"[0.80, 1.67]",0.26,0.7117,2/2
 hf-static16,hf-serial,4.0,1.82,"[1.29, 2.75]",1.43,0.1481,2/2
 hf-static16,hf-serial,16.0,6.9,"[5.17, 9.50]",4.63,0.0578,2/2

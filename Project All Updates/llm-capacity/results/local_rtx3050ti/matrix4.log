@@ -1,0 +1,30 @@
+
+=== L2_baseline_ladder / hf-cb16-graphs / rep1
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching continuous --max-batch 16 --cuda-graphs --max-model-len 2048 --port 8031
+[L2_baseline_ladder-hf-cb16-graphs-r1] level L0 = 1 (closed)
+[L2_baseline_ladder-hf-cb16-graphs-r1] level L1 = 4 (closed)
+[L2_baseline_ladder-hf-cb16-graphs-r1] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.15     0.031     0.032    8.981    8.983        50.108       0
+         4.0       0.50     0.082     0.086    6.488   12.488        51.329       0
+        16.0       1.95     0.085     0.115    7.042   13.369        54.590       0
+[1/10] L2_baseline_ladder/hf-cb16-graphs/rep1: ok  (2.1 min elapsed)
+[2/10] L2_baseline_ladder/vllm/rep0: skipped (done)  (2.1 min elapsed)
+[3/10] L2_baseline_ladder/hf-serial/rep1: skipped (done)  (2.1 min elapsed)
+[4/10] L2_baseline_ladder/hf-static16-graphs/rep1: skipped (done)  (2.1 min elapsed)
+[5/10] L2_baseline_ladder/hf-static16/rep1: skipped (done)  (2.1 min elapsed)
+[6/10] L2_baseline_ladder/hf-static16-graphs/rep0: skipped (done)  (2.1 min elapsed)
+[7/10] L2_baseline_ladder/hf-static16/rep0: skipped (done)  (2.1 min elapsed)
+[8/10] L2_baseline_ladder/hf-serial/rep0: skipped (done)  (2.1 min elapsed)
+[9/10] L2_baseline_ladder/vllm/rep1: skipped (done)  (2.1 min elapsed)
+
+=== L2_baseline_ladder / hf-cb16-graphs / rep0
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching continuous --max-batch 16 --cuda-graphs --max-model-len 2048 --port 8031
+[L2_baseline_ladder-hf-cb16-graphs-r0] level L0 = 1 (closed)
+[L2_baseline_ladder-hf-cb16-graphs-r0] level L1 = 4 (closed)
+[L2_baseline_ladder-hf-cb16-graphs-r0] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.15     0.034     0.039    7.630    9.522        50.459       0
+         4.0       0.60     0.084     0.088    8.117   11.978        51.483       0
+        16.0       2.15     0.086     0.113    6.676   12.261        54.744       0
+[10/10] L2_baseline_ladder/hf-cb16-graphs/rep0: ok  (4.3 min elapsed)

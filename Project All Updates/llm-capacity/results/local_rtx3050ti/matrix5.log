@@ -1,0 +1,4 @@
+
+=== L2_baseline_ladder / hf-cb16-graphs / rep1
+$ /home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching continuous --max-batch 16 --cuda-graphs --max-model-len 2048 --port 8031
+[L2_baseline_ladder-hf-cb16-graphs-r1] level L0 = 1 (closed)
