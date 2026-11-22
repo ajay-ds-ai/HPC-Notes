@@ -40,7 +40,8 @@ batching, calibrated on single-user runs plus two training runs, predicts five h
 laptop), it predicts that platform's held-out load tests within 13\%. First-principles KV-cache sizing
 matches vLLM to within 0.05\%. We also built our own optimisation: a CUDA-graph decoder for a plain
 Hugging Face server removes the CPU launch overhead that made up $\sim$75\% of each decode step and
-speeds decode 2.8--3.4$\times$ with bit-identical output. A fleet planner built on the calibrated model
+speeds decode 2.8--3.4$\times$ with bit-identical output, and our continuous batching on top cuts p95
+time-to-first-token 32$\times$, close to vLLM. A fleet planner built on the calibrated model
 shows that the share of long-document requests changes the GPUs needed by an order of magnitude,
 far more than headcount or the latency target.
 \end{abstract}
@@ -118,7 +119,7 @@ measured against something we control. We wrote a Hugging Face server with a han
 decode loop (\texttt{servers/hf\_baseline\_server.py}) in two modes: \emph{serial} (no batching)
 and \emph{static} batching (a batch runs until its longest member finishes). Together with vLLM this
 forms a ladder that isolates continuous batching and paged memory. On the laptop platform
-(Section~\ref{sec:hw}) the serial server sustains 0.25\,req/s at any load and serves 1.7 users within a
+(Section~\ref{sec:hw}) the serial server sustains 0.25\,req/s at any load and serves 1.8 users within a
 10\,s p95 target; vLLM serves at least 16 (Table~\ref{tab:ladder}). Profiling the serial server showed
 that most of its per-token time is not GPU work at all (Section~\ref{sec:launch}), which motivated
 our own optimisation. \pending{E2 ladder on the T4}
@@ -225,6 +226,16 @@ cache in a pre-allocated static cache, updates token, position and mask buffers 
 one graph per (batch bucket, cache-length bucket); left padding lets the whole batch write its next
 token at one cache column. Correctness is checked token by token against an independent greedy decoder
 (100\% identical, including padded batches).
+
+\subsection{Our own continuous batching}
+\label{sec:cb}
+\texttt{servers/continuous\_batcher.py} admits and retires requests at every decode iteration (as in
+Orca~\cite{yu2022orca}) on one static cache of $S$ slots $\times$ $L$ columns. All active sequences write at
+one shared column, so every step keeps fixed shapes and replays as a CUDA graph; a new prompt is
+prefilled alone and its keys and values are copied into its slot just before that column, per-slot
+masks hide earlier occupants, per-sequence positions keep rotary embeddings correct, and when the
+column reaches $L$ all windows are compacted in one copy per layer. Requests joining at different
+times, reusing slots and surviving a compaction decode to exactly the tokens they produce alone.
 
 \subsection{Scale-out: a data-parallel router}
 For 2$\times$T4 we wrote a streaming reverse proxy (\texttt{servers/router.py}) that spreads requests
@@ -386,11 +397,14 @@ alone would over-estimate capacity by about 30$\times$ for long prompts. Memory-
 \resizebox{\columnwidth}{!}{\tab{t7_memory_vs_latency_ceiling}}
 \end{table}
 
-\textbf{Baseline ladder.} Table~\ref{tab:ladder} separates the optimisations. Our CUDA graphs cut
-per-token time 3.2$\times$ at one user and raise 16-user throughput 1.9$\times$ over static batching,
-lifting 10\,s-SLO capacity from 2.4 to at least 16 users. The remaining gap to vLLM at 16 users
-(3$\times$ throughput, 4.5\,s vs 0.07\,s p95 TTFT) is static batching's head-of-line blocking: a new
-request waits for the slowest answer in the running batch, which only continuous batching removes.
+\textbf{Baseline ladder.} Table~\ref{tab:ladder} separates the optimisations, each one ours except the
+last. Our CUDA graphs cut per-token time 3.0$\times$ at one user and triple 16-user throughput over static
+batching (1.85 to 5.55\,req/s), lifting 10\,s-SLO capacity from 2.8 to at least 16 users. Static batching
+still makes a new request wait for the slowest answer in the running batch: p95 TTFT is 2.6\,s at 16 users.
+Our continuous batching (Section~\ref{sec:cb}) removes that head-of-line blocking, cutting p95 TTFT
+32$\times$ to 0.08\,s, close to vLLM's 0.07\,s, with a small throughput gain (6.0\,req/s). The last
+1.6$\times$ to vLLM's 9.9\,req/s is attention over our whole static window (every slot, every column,
+every step), which vLLM's paged KV cache avoids by reading only the tokens in use.
 
 \begin{table*}[t]
 \centering\caption{Baseline ladder on the laptop (Qwen2.5-0.5B, chat with 16--256-token answers; 95\% CIs from the two-level bootstrap).}

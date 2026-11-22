@@ -191,3 +191,8 @@ changed. Mistakes stay in: they are part of the method.
   error for skewed short-chat runs (30–40%); on clean data with means it is 9%.
 - Use: MVA for fast what-if sweeps and the viva ("capacity = f(D_prefill, t_step)"); the simulator when percentiles (p95 SLOs) matter.
 - The new harness now also records mean latency per level (`lat_mean`).
+- **Ladder re-run on the Transformers 5.24 stack (supersedes the ladder numbers above, which came from 4.57):** at 16 users,
+  static 1.85 → **+ our graphs 5.55 req/s (3.0×; TPOT 33.8 → 11.9 ms)** → + our continuous batching 6.02 req/s with **p95 TTFT
+  2.59 → 0.08 s (32×)** → vLLM 9.9 req/s, 0.07 s. p95 ≤ 10 s capacity: serial 1.8, static 2.8, both of ours ≥ 16.
+  On the right stack, graphs alone triple throughput (the earlier "1.9×" was 4.57's slow masked attention). Continuous batching
+  is about latency, not throughput; the last 1.6× is paged attention. Report §VI updated.

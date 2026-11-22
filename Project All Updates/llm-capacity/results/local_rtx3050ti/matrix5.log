@@ -16,3 +16,75 @@ $ /home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model Qwen/
 [L2_baseline_ladder-hf-serial-r1] level L0 = 1 (closed)
 [L2_baseline_ladder-hf-serial-r1] level L1 = 4 (closed)
 [L2_baseline_ladder-hf-serial-r1] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.15     0.031     0.033    6.243    7.393        29.856       0
+         4.0       0.40     7.896    12.243   11.470   15.295        29.299       0
+        16.0       0.20    53.451    61.292   54.650   62.878        28.251       0
+[3/10] L2_baseline_ladder/hf-serial/rep1: ok  (4.8 min elapsed)
+
+=== L2_baseline_ladder / hf-static16-graphs / rep1
+$ /home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching static --max-batch 16 --cuda-graphs --max-model-len 1024 --cache-lengths 512,1024 --port 8031
+[L2_baseline_ladder-hf-static16-graphs-r1] level L0 = 1 (closed)
+[L2_baseline_ladder-hf-static16-graphs-r1] level L1 = 4 (closed)
+[L2_baseline_ladder-hf-static16-graphs-r1] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.65     0.087     0.090    1.435    2.301         9.489       0
+         4.0       1.85     0.668     1.909    2.074    3.915        10.531       0
+        16.0       5.35     1.384     2.615    3.012    4.821        11.996       0
+[4/10] L2_baseline_ladder/hf-static16-graphs/rep1: ok  (6.6 min elapsed)
+
+=== L2_baseline_ladder / hf-static16 / rep1
+$ /home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching static --max-batch 16 --port 8031
+[L2_baseline_ladder-hf-static16-r1] level L0 = 1 (closed)
+[L2_baseline_ladder-hf-static16-r1] level L1 = 4 (closed)
+[L2_baseline_ladder-hf-static16-r1] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.25     0.083     0.084    2.873    7.390        28.817       0
+         4.0       0.55     1.671     5.418    6.907   11.689        32.741       0
+        16.0       1.65     4.102     7.662    8.905   13.827        34.004       0
+[5/10] L2_baseline_ladder/hf-static16/rep1: ok  (8.7 min elapsed)
+
+=== L2_baseline_ladder / hf-static16-graphs / rep0
+$ /home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching static --max-batch 16 --cuda-graphs --max-model-len 1024 --cache-lengths 512,1024 --port 8031
+[L2_baseline_ladder-hf-static16-graphs-r0] level L0 = 1 (closed)
+[L2_baseline_ladder-hf-static16-graphs-r0] level L1 = 4 (closed)
+[L2_baseline_ladder-hf-static16-graphs-r0] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.65     0.086     0.089    1.523    2.331         9.470       0
+         4.0       1.60     0.432     2.095    2.679    4.287        10.432       0
+        16.0       5.75     1.488     2.558    2.859    4.898        11.860       0
+[6/10] L2_baseline_ladder/hf-static16-graphs/rep0: ok  (10.5 min elapsed)
+
+=== L2_baseline_ladder / hf-static16 / rep0
+$ /home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching static --max-batch 16 --port 8031
+[L2_baseline_ladder-hf-static16-r0] level L0 = 1 (closed)
+[L2_baseline_ladder-hf-static16-r0] level L1 = 4 (closed)
+[L2_baseline_ladder-hf-static16-r0] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.20     0.084     0.084    5.787    6.985        28.965       0
+         4.0       0.60     3.247     6.329    7.899   11.729        31.688       0
+        16.0       2.05     3.654     7.676    7.598   12.598        33.618       0
+[7/10] L2_baseline_ladder/hf-static16/rep0: ok  (12.6 min elapsed)
+
+=== L2_baseline_ladder / hf-serial / rep0
+$ /home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching serial --port 8031
+[L2_baseline_ladder-hf-serial-r0] level L0 = 1 (closed)
+[L2_baseline_ladder-hf-serial-r0] level L1 = 4 (closed)
+[L2_baseline_ladder-hf-serial-r0] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.40     0.031     0.035    2.918    6.990        28.151       0
+         4.0       0.25    11.193    14.993   16.567   18.139        28.718       0
+        16.0       0.30    52.459    62.269   58.036   68.197        28.844       0
+[8/10] L2_baseline_ladder/hf-serial/rep0: ok  (15.7 min elapsed)
+[9/10] L2_baseline_ladder/vllm/rep1: skipped (done)  (15.7 min elapsed)
+
+=== L2_baseline_ladder / hf-cb16-graphs / rep0
+$ /home/anrd/venvs/llmcap/bin/python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching continuous --max-batch 16 --cuda-graphs --max-model-len 2048 --port 8031
+[L2_baseline_ladder-hf-cb16-graphs-r0] level L0 = 1 (closed)
+[L2_baseline_ladder-hf-cb16-graphs-r0] level L1 = 4 (closed)
+[L2_baseline_ladder-hf-cb16-graphs-r0] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.40     0.032     0.034    2.797    3.692        16.136       0
+         4.0       1.55     0.048     0.059    2.696    4.312        16.823       0
+        16.0       5.85     0.050     0.081    2.618    4.825        20.612       0
+[10/10] L2_baseline_ladder/hf-cb16-graphs/rep0: ok  (17.6 min elapsed)
