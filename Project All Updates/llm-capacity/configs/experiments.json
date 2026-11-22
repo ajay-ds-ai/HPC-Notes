@@ -142,6 +142,11 @@
           "load": "--workload chat-varlen --levels 1,4,16,32 --warmup-s 10 --measure-s 45"
         },
         {
+          "name": "hf-cb16-graphs-chat-L512",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching continuous --max-batch 16 --cuda-graphs --max-model-len 512 --port {port}",
+          "load": "--workload chat-varlen --levels 1,4,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
           "name": "hf-cb16-graphs-doc",
           "server": "python servers/hf_baseline_server.py --model {model} --batching continuous --max-batch 16 --cuda-graphs --port {port}",
           "load": "--workload doc1500-unique --levels 1,2,4,8 --warmup-s 10 --measure-s 45"

@@ -1,0 +1,11 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Experiment & Blind & Config-levels & Throughput MdAPE (\%) & p95 latency MdAPE (\%) & p95 TTFT MdAPE (\%) & TPOT MdAPE (\%) \\
+\midrule
+E0\_repro & no (measured before freezing) & 6 & 5.6 & 3.1 & 30.6 & 4.6 \\
+E0\_repro & yes & 6 & 7.2 & 6.5 & 25.9 & 10.5 \\
+E3\_prefix\_reuse & yes & 25 & 8.2 & 4.7 & 29.6 & 8.5 \\
+E4\_chunked\_prefill & yes & 15 & 7.3 & 5.0 & 17.2 & 10.8 \\
+E7\_cuda\_graphs & yes & 3 & 5.9 & 13.7 & 27.9 & 7.7 \\
+\bottomrule
+\end{tabular}

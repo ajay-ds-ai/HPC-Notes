@@ -10,6 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 import tarfile
 import time
 
@@ -112,9 +113,15 @@ def main():
     sh("python scripts/continuous_batching_check.py Qwen/Qwen2.5-0.5B-Instruct 2>&1 | grep -vE 'Loading weights' | tail -4",
        cwd=root)
     # NVIDIA AIPerf for harness cross-checks, in its own venv so its dependencies cannot touch vLLM's.
-    if sh("python -m venv /kaggle/aiperf_env && /kaggle/aiperf_env/bin/pip install -q aiperf 2>&1 | tail -2") == 0:
+    # The Kaggle image's Python has no ensurepip, so `python -m venv` fails; virtualenv bundles its own pip.
+    # Success is judged by the binary existing, not by the pipeline's exit status (which is tail's).
+    sh("pip install -q virtualenv && python -m virtualenv -q /kaggle/aiperf_env && "
+       "/kaggle/aiperf_env/bin/pip install -q aiperf 2>&1 | tail -2")
+    if Path("/kaggle/aiperf_env/bin/aiperf").exists():
         os.environ["AIPERF_BIN"] = "/kaggle/aiperf_env/bin/aiperf"
         sh("/kaggle/aiperf_env/bin/aiperf --version")
+    else:
+        print("AIPerf unavailable: aiperf-* configs will fail", flush=True)
     matrix_ids = " ".join(x for x in ONLY.split() if x != "E12_profile")
     if matrix_ids:
         sh(f"python scripts/run_matrix.py {MATRIX} --only {matrix_ids}", cwd=root)

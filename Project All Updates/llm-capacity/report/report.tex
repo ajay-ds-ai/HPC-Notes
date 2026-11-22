@@ -124,7 +124,19 @@ forms a ladder that isolates continuous batching and paged memory. On the laptop
 (Section~\ref{sec:hw}) the serial server sustains 0.25\,req/s at any load and serves 1.8 users within a
 10\,s p95 target; vLLM serves at least 16 (Table~\ref{tab:ladder}). Profiling the serial server showed
 that most of its per-token time is not GPU work at all (Section~\ref{sec:launch}), which motivated
-our own optimisation. \pending{E2 ladder on the T4}
+our own optimisation.
+
+On the T4 with the 1.5B model (three repeats each), the same ladder holds at the ends. Serial
+decoding plateaus at 0.24--0.30\,req/s. Static batching reaches 1.9\,req/s on chat, and vLLM reaches
+8.6\,req/s at 32 users with p95 TTFT 0.09\,s, against 16.5\,s for static batching. Our CUDA-graph
+decoder cuts single-user per-token time from 28.6 to 20.8\,ms on chat, faster than vLLM's 22.7\,ms.
+That is only 1.37$\times$, not the 2$\times$ we registered (H12). The roofline explains why: streaming
+the 1.5B weights alone takes $t_w = 17.5$\,ms per step, so removing launch overhead can win at most
+$28.6/17.5 = 1.64\times$. On documents the gain is 1.10$\times$, because attention over a 2,048-column
+cache adds back what graphs save. Our continuous batcher, which beat static batching on the 0.5B laptop,
+is \emph{slower} on the T4: 89\,ms per token even at one user. It always decodes all 16 slots across the
+full 2,048-column cache. On the T4 that full-width attention, not the weights, dominates the step; on
+the laptop's smaller model it did not. A length-bucketed window is the fix, and session~3 tests it.
 
 %=================================================================================================
 \section{Hardware Specifications}
@@ -397,7 +409,50 @@ per-token time at 32 users fell from 280\,ms to 53\,ms, because prompt chunks no
 iterations that decode the other users' answers. Caching therefore improves streaming smoothness,
 not only first-token latency. This is the best case; real traffic mixes reused and unique content.
 Eq.~\eqref{eq:iter} predicts that the gain is strongly nonlinear in the reuse fraction (H4).
-\pending{E3 reuse sweep}
+The reuse sweep (E3, three repeats) confirms it. At 32 users throughput is 0.95, 2.06, 3.27 and
+4.27\,req/s at 0, 50, 90 and 100\% reuse. Half reuse buys only 2.2$\times$ of the 4.5$\times$ that full reuse
+does, so H4 holds. Users within a 10\,s p95 go from 10.4 to 14.3, 27.7 and at least 32. A built-in control
+also checks out: caching on with no reuse matches caching off within 2\%, so the cache costs nothing
+when it cannot help.
+
+\textbf{Chunked-prefill budget (E4).} At 16 users, shrinking vLLM's per-iteration token budget from
+8,192 to 512 halves p95 TTFT (5.0 to 2.6\,s) but costs 8\% of throughput (1.90 to 1.74\,req/s), and
+mean per-token time \emph{rises} (49 to 61\,ms). The tail anatomy (Table~\ref{tab:anatomy}) shows why:
+a smaller budget splits each long prompt into more pieces. The slow request then sees 28 short stalls
+instead of 2.5 long ones, for about the same total (2.8 vs.\ 3.3\,s). H6 is falsified as registered
+(throughput is not equal across budgets). The budget moves waiting from \emph{before} the first token
+to \emph{between} tokens rather than removing it.
+
+\textbf{What a slow request is made of.} Each request's latency splits exactly into its TTFT,
+steady decode ($(\text{tokens}-1)\times$ its own median inter-token gap) and \emph{stalls} (the excess
+of every gap above 3$\times$ that median), all from its token timestamps (\texttt{capbench/anatomy.py};
+Table~\ref{tab:anatomy}). With one shared document and caching off, the p95 request at 32 users
+(26.6\,s) is 3.1\,s first token, 10.3\,s steady decode and 13.2\,s stalls, about 23 per request. Half the
+tail is decode paused behind other users' prefill. With caching on, stalls vanish (0.01\,s), and so does
+the per-token penalty seen above. Chat tails have no stalls; they are simply the longer answers.
+
+\begin{table}[t]
+\centering\caption{Anatomy of the p95 request (T4, vLLM): first token, steady decode and stalls (gaps $>3\times$ the request's median gap).}\label{tab:anatomy}
+\resizebox{\columnwidth}{!}{\tab{t16_tail_anatomy}}
+\end{table}
+
+\textbf{CUDA graphs in vLLM (E7) and the attention kernel (E13).} With vLLM's own graphs disabled,
+throughput drops by 42\% at 1 user, 50\% at 8 and 31\% at 32; single-user per-token time goes from 18.8 to
+31.8\,ms. The launch-overhead finding of Section~\ref{sec:launch} therefore also holds for a production
+engine on the T4. Replacing Triton attention with FlexAttention cuts long-prompt TTFT by 11\%
+(0.79 vs.\ 0.89\,s at 1,900 tokens, outside the CIs), as H13 allows. However, FlexAttention decodes
+1.7--3$\times$ slower (141 vs.\ 47\,ms per token at 8 users), so long-document throughput falls
+2.8$\times$. Choose an attention kernel by its decode cost on this GPU, not its prefill speed.
+
+\textbf{Blind predictions.} Before session~2 ran, we committed the simulator's predictions for every
+configuration it can represent (Table~\ref{tab:blind}). Across 49 blind configuration-levels, the median
+error is 6--8\% for throughput, 5--14\% for p95 latency and 8--11\% for per-token time. For p95 TTFT it is
+17--30\%: queueing tails are the hardest quantity to predict.
+
+\begin{table}[t]
+\centering\caption{Frozen predictions vs.\ measurement on the T4 (median absolute \% error).}\label{tab:blind}
+\resizebox{\columnwidth}{!}{\tab{t17_prediction_scores}}
+\end{table}
 
 \begin{figure*}[t]
 \centering\includegraphics[width=0.85\textwidth]{f2_prefix_caching_ablation.pdf}

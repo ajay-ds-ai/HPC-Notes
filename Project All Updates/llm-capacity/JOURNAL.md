@@ -252,3 +252,27 @@ changed. Mistakes stay in: they are part of the method.
   ~1.6k tokens/s at its peak, and it degrades past that as the event loop thrashes); (2) the T4 VM also has 4 vCPUs, so E14
   on the T4 must log client and server CPU; (3) a true capacity test needs the client on a different machine.
   Caveat: client and API server share the CPU here, so this run cannot say how the 15× splits between them.
+
+## 2026-11-23 (early): Kaggle session 2 results (T4, 78 runs, 72 ok)
+- **AIPerf runs all failed (6/6):** Kaggle's Python has no ensurepip, so `python -m venv` failed and `aiperf` was never
+  installed (`FileNotFoundError: 'aiperf'`). The install step's `| tail` hid the exit code. Fixed: virtualenv (bundles pip),
+  success judged by the binary existing. The E0 native/AIPerf T4 cross-check moves to session 3.
+- **Blind predictions** (`scripts/score_predictions.py`, t17; blind = every repeat started after the commit of
+  `frozen_20261122T180211_*`): over 49 config-levels, median error is 6–8% throughput, 5–14% p95 latency, 8–11% TPOT, and
+  17–30% p95 TTFT. The queueing tail of TTFT is the weak spot.
+- **E3 / H4 holds:** at 32 users 0.95 / 2.06 / 3.27 / 4.27 req/s at reuse 0 / 50 / 90 / 100%; X(0.5) is closer to X(0).
+  Control: caching ON with no reuse = caching OFF within 2%.
+- **E4 / H6 falsified as registered:** budget 8192 → 512 at 16 users: p95 TTFT 5.0 → 2.6 s, throughput −8% (spread across
+  budgets up to 16% > 10% threshold), mean TPOT 49 → 61 ms. Tail anatomy: 2.5 → 28 stalls per tail request, same total
+  (3.3 → 2.8 s). The budget moves waiting from before the first token to between tokens.
+- **E7:** vLLM eager vs graphs: −42% / −50% / −31% throughput at 1 / 8 / 32 users; single-user TPOT 18.8 → 31.8 ms.
+- **E13 / H13:** FlexAttention TTFT(1900) 0.79 vs Triton 0.89 s (−11%, outside CIs) but decode 1.7–3× slower
+  (141 vs 47 ms TPOT at 8 users); long-document throughput −2.8×.
+- **E2 / H12 partly falsified:** our graphs cut single-user TPOT 28.6 → 20.8 ms on chat (1.37×; registered ≥ 2×, falsified
+  below 1.3×) and 1.10× on docs. Roofline: the 1.5B weight stream t_w = 17.5 ms bounds the gain at 1.64×; the 0.5B micro
+  (2.0–2.6×) had a much smaller t_w. Our graph server at 1 user (20.8 ms) beats vLLM (22.7 ms).
+- **Surprise: our continuous batcher on the T4 is 89 ms/token even at 1 user** (laptop 0.5B: it beat static batching).
+  It always decodes all 16 slots across the full 2,048-column static cache. Hypothesis: full-width masked attention
+  dominates the step on Turing for the 1.5B model. The T4 graph check points the same way (0.5B, B=16: 25 ms at 1,024 columns
+  vs 18 ms at 512). Frozen test for session 3: `hf-cb16-graphs-chat-L512` (same server, 512-column cache) should bring
+  single-user TPOT below 35 ms; if it stays above 60 ms, the hypothesis is wrong.

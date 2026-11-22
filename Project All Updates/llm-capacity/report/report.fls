@@ -752,6 +752,14 @@ INPUT ../results/tables/t13_energy.tex
 INPUT ../results/tables/t13_energy.tex
 INPUT ../results/tables/t13_energy.tex
 INPUT ../results/tables/t13_energy.tex
+INPUT ../results/tables/t16_tail_anatomy.tex
+INPUT ../results/tables/t16_tail_anatomy.tex
+INPUT ../results/tables/t16_tail_anatomy.tex
+INPUT ../results/tables/t16_tail_anatomy.tex
+INPUT ../results/tables/t17_prediction_scores.tex
+INPUT ../results/tables/t17_prediction_scores.tex
+INPUT ../results/tables/t17_prediction_scores.tex
+INPUT ../results/tables/t17_prediction_scores.tex
 INPUT ../results/figures//f2_prefix_caching_ablation.pdf
 INPUT ../results/figures//f2_prefix_caching_ablation.pdf
 INPUT ../results/figures//f2_prefix_caching_ablation.pdf

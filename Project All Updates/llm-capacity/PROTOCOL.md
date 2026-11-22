@@ -141,3 +141,8 @@ result and still goes in the report.
   not (strict capacity 96 / 80 / 65 measured vs ≥ 256 / 200 / 112 predicted). Diagnosed as frontend CPU saturation
   (bare engine 15× faster than the served run at equal batch). Recorded as a falsified prediction; the model is not
   refitted to it. Any E14 run on the T4 must log client and server CPU.
+- 23 Nov 2026: session 2 scored. H4 holds; H6 falsified as registered (throughput spread across budgets > 10%); H12 partly
+  falsified (chat 1.37×, docs 1.10× vs registered ≥ 2×; the weight-stream bound 1.64× explains it); H13 holds for prefill
+  (−11% TTFT) while decode is 1.7–3× slower. Added E2 `hf-cb16-graphs-chat-L512` with a frozen expectation: single-user
+  TPOT < 35 ms if full-width attention explains the batcher's 89 ms (> 60 ms falsifies). AIPerf install fixed for session 3.
+

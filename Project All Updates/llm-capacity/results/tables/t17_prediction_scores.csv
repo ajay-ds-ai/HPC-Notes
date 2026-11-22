@@ -1,0 +1,6 @@
+Experiment,Blind,Config-levels,Throughput MdAPE (%),p95 latency MdAPE (%),p95 TTFT MdAPE (%),TPOT MdAPE (%)
+E0_repro,no (measured before freezing),6,5.6,3.1,30.6,4.6
+E0_repro,yes,6,7.2,6.5,25.9,10.5
+E3_prefix_reuse,yes,25,8.2,4.7,29.6,8.5
+E4_chunked_prefill,yes,15,7.3,5.0,17.2,10.8
+E7_cuda_graphs,yes,3,5.9,13.7,27.9,7.7

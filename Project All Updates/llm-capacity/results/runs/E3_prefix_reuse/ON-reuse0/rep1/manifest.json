@@ -1,0 +1,114 @@
+{
+  "run_id": "E3_prefix_reuse-ON-reuse0-r1",
+  "argv": [
+    "/kaggle/stage/llm-capacity/capbench/loadgen.py",
+    "--base-url",
+    "http://127.0.0.1:8000",
+    "--model",
+    "Qwen/Qwen2.5-1.5B-Instruct",
+    "--out",
+    "/kaggle/stage/llm-capacity/results/runs/E3_prefix_reuse/ON-reuse0/rep1",
+    "--run-id",
+    "E3_prefix_reuse-ON-reuse0-r1",
+    "--server-cmd",
+    "vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000",
+    "--tag",
+    "experiment=E3_prefix_reuse",
+    "--tag",
+    "config=ON-reuse0",
+    "--tag",
+    "repeat=1",
+    "--workload",
+    "doc1500-unique",
+    "--levels",
+    "2,4,8,16,32",
+    "--warmup-s",
+    "10",
+    "--measure-s",
+    "45"
+  ],
+  "workload": {
+    "name": "doc1500-unique",
+    "kind": "doc",
+    "input_tokens": 1500,
+    "output_tokens": 128,
+    "output_tokens_min": 0,
+    "reuse": 0.0,
+    "dataset_path": null
+  },
+  "mode": "closed",
+  "levels": "2,4,8,16,32",
+  "warmup_s": 10.0,
+  "measure_s": 45.0,
+  "think_s": 0.0,
+  "arrival": "poisson",
+  "cv": 2.0,
+  "fixed_output": true,
+  "server_cmd": "vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000",
+  "tags": {
+    "experiment": "E3_prefix_reuse",
+    "config": "ON-reuse0",
+    "repeat": "1"
+  },
+  "env": {
+    "timestamp_utc": "2026-11-22T14:42:32+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "hostname": "53523d78ab7b",
+    "gpu": "Tesla T4, 15360 MiB, 580.178.04, 7.5, 70.00 W, 1590 MHz, 5001 MHz\nTesla T4, 15360 MiB, 580.178.04, 7.5, 70.00 W, 1590 MHz, 5001 MHz",
+    "torch": "2.14.0+cu130",
+    "vllm": "0.33.0",
+    "transformers": "5.20.2",
+    "aiohttp": "3.14.5"
+  },
+  "levels_meta": [
+    {
+      "level": "L0",
+      "level_value": 2.0,
+      "mode": "closed",
+      "level_start": 1795358563.4314954,
+      "warmup_s": 10.0,
+      "measure_s": 45.0,
+      "in_flight_mean": 2.0
+    },
+    {
+      "level": "L1",
+      "level_value": 4.0,
+      "mode": "closed",
+      "level_start": 1795358623.4209843,
+      "warmup_s": 10.0,
+      "measure_s": 45.0,
+      "in_flight_mean": 4.0
+    },
+    {
+      "level": "L2",
+      "level_value": 8.0,
+      "mode": "closed",
+      "level_start": 1795358685.1204522,
+      "warmup_s": 10.0,
+      "measure_s": 45.0,
+      "in_flight_mean": 8.0
+    },
+    {
+      "level": "L3",
+      "level_value": 16.0,
+      "mode": "closed",
+      "level_start": 1795358746.4267108,
+      "warmup_s": 10.0,
+      "measure_s": 45.0,
+      "in_flight_mean": 16.0
+    },
+    {
+      "level": "L4",
+      "level_value": 32.0,
+      "mode": "closed",
+      "level_start": 1795358808.2289112,
+      "warmup_s": 10.0,
+      "measure_s": 45.0,
+      "in_flight_mean": 32.0
+    }
+  ],
+  "server_version": "{\"version\":\"0.33.0\"}"
+}
