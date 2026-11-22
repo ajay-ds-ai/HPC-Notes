@@ -166,6 +166,18 @@
           "load": "--mix chat-varlen:0.65,doc1500-reuse50:0.35 --think-s 1 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
         }
       ]
+    },
+    {
+      "id": "L14b_quiet",
+      "question": "Was L14's front-end cost inflated by other CPU work on the laptop during the run? Repeat L14 doc0 exactly, with nothing else running and CPU logged.",
+      "hypothesis": "If L14 was contended, iteration time at ~108 running streams falls from 81 ms (L14) toward the 46 ms seen in L15 doc10; if it stays near 81 ms, the front-end cost depends on the mix, not on contention.",
+      "repeats": 1,
+      "configs": [
+        {
+          "name": "doc0",
+          "load": "--mix chat-varlen:1.0 --think-s 2 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
+        }
+      ]
     }
   ]
 }

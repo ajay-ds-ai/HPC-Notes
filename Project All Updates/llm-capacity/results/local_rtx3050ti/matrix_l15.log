@@ -1,0 +1,30 @@
+
+=== L15_planner_frontend / doc10 / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L15_planner_frontend-doc10-r0] level L0 = 16 (closed)
+[L15_planner_frontend-doc10-r0] level L1 = 32 (closed)
+[L15_planner_frontend-doc10-r0] level L2 = 64 (closed)
+[L15_planner_frontend-doc10-r0] level L3 = 128 (closed)
+[L15_planner_frontend-doc10-r0] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.517     0.035     0.127    1.383    2.531        10.046       0
+        32.0     11.417     0.045     0.155    1.689    3.171        12.749       0
+        64.0     17.017     0.069     0.184    2.696    4.823        19.535       0
+       128.0     17.350     0.147     0.295    5.920   11.206        44.222       0
+       256.0      2.467     1.656     2.121   38.369   72.237       335.530       0
+[1/2] L15_planner_frontend/doc10/rep0: ok  (8.8 min elapsed)
+
+=== L15_planner_frontend / doc35 / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L15_planner_frontend-doc35-r0] level L0 = 16 (closed)
+[L15_planner_frontend-doc35-r0] level L1 = 32 (closed)
+[L15_planner_frontend-doc35-r0] level L2 = 64 (closed)
+[L15_planner_frontend-doc35-r0] level L3 = 128 (closed)
+[L15_planner_frontend-doc35-r0] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.317     0.048     0.194    1.462    2.661        10.760       0
+        32.0      8.733     0.104     0.335    2.622    4.741        18.581       0
+        64.0      8.650     0.240     0.487    6.089   11.094        44.890       0
+       128.0      6.467     0.550     1.146   16.503   30.207       114.841       0
+       256.0      2.283     1.798     2.656   32.804   68.072       304.710       0
+[2/2] L15_planner_frontend/doc35/rep0: ok  (17.5 min elapsed)
