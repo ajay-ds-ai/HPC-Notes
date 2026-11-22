@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import socket
 import sys
 import threading
@@ -22,6 +23,7 @@ from capbench import legacy, loadgen, slo, specs, stats  # noqa: E402
 from capbench.simulator import EngineParams, Workload, simulate_closed_loop  # noqa: E402
 from capbench.workloads import RequestFactory, TokenCounter, WorkloadSpec  # noqa: E402
 from fake_server import make_app  # noqa: E402
+from capbench.telemetry import level_cpu  # noqa: E402
 
 
 def _free_port() -> int:
@@ -132,7 +134,8 @@ def test_loadgen_end_to_end(server_url, tmp_path, mode, levels):
     out = tmp_path / mode
     loadgen.main(["--base-url", server_url, "--model", "fake-model", "--workload", "doc1500-reuse50",
                   "--output-tokens", "8", "--mode", mode, "--levels", levels, "--warmup-s", "0.5",
-                  "--measure-s", "2", "--settle-s", "0.1", "--stagger-s", "0.1", "--out", str(out)])
+                  "--measure-s", "2", "--settle-s", "0.1", "--stagger-s", "0.1", "--out", str(out),
+                  "--server-pid", str(os.getpid())])  # the fake server runs in this process
     req = stats.load_requests(out)
     lv = pd.read_csv(out / "levels.csv")
     man = json.loads((out / "manifest.json").read_text())
@@ -145,6 +148,9 @@ def test_loadgen_end_to_end(server_url, tmp_path, mode, levels):
         # Little's law: in-flight ~= throughput x latency (loose: short window).
         assert abs(lv.littles_law_N.iloc[1] / lv.in_flight_mean.iloc[1] - 1) < 0.35
     assert (out / "vllm_metrics.csv").exists()
+    cpu = level_cpu(out)  # CPU telemetry: one row per level, nothing negative, client never above the machine
+    assert len(cpu) == 2 and (cpu.cpu_client_pct >= 0).all() and (cpu.cpu_server_pct >= 0).all()
+    assert (cpu.cpu_client_pct <= cpu.cpu_cores * 100 + 1).all()
 
 
 # --- data-parallel router --------------------------------------------------------------------

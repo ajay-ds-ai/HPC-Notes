@@ -32,7 +32,7 @@ import pandas as pd
 
 from . import slo as slo_mod
 from .stats import load_requests, summarize_level
-from .telemetry import GpuSampler, VllmMetricsScraper, environment_report
+from .telemetry import CpuSampler, GpuSampler, VllmMetricsScraper, environment_report
 from .workloads import STANDARD, MixFactory, RequestFactory, TokenCounter, WorkloadSpec, parse_mix
 
 
@@ -242,8 +242,10 @@ async def main_async(args) -> Path:
             fh.flush()
 
         gpu = GpuSampler(out / "gpu.csv")
+        cpu = CpuSampler(out / "cpu.csv", args.server_pid)
         scraper = VllmMetricsScraper(session, args.base_url, out / "vllm_metrics.csv")
         gpu.start()
+        cpu.start()
         scraper.start()
 
         # Warm-up requests outside any level: CUDA graphs, allocator, and (if reuse > 0) the shared
@@ -262,6 +264,7 @@ async def main_async(args) -> Path:
             await asyncio.sleep(args.settle_s)
 
         await scraper.stop()
+        await cpu.stop()
         await gpu.stop()
         fh.close()
         (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
@@ -287,6 +290,7 @@ def parse_args(argv=None):
     ap.add_argument("--reuse", type=float, help="override the workload's shared-document fraction")
     ap.add_argument("--natural-eos", action="store_true", help="let the model stop at EOS (not recommended)")
     ap.add_argument("--mode", choices=["closed", "open"], default="closed")
+    ap.add_argument("--server-pid", type=int, help="server process (tree) whose CPU use cpu.csv records")
     ap.add_argument("--levels", default="1,2,4,8", help="users (closed) or req/s (open)")
     ap.add_argument("--arrival", choices=["poisson", "gamma"], default="poisson")
     ap.add_argument("--cv", type=float, default=2.0, help="inter-arrival CV for --arrival gamma")

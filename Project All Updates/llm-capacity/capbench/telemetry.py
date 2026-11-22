@@ -73,6 +73,103 @@ class GpuSampler:
         self._fh.close()
 
 
+
+class CpuSampler:
+    """CPU use of the whole machine, the serving process tree and the load generator's tree.
+
+    F1 found the 4-core laptop's serving front end (API server + client) saturating long before the
+    GPU, so every run now records where the CPU time goes. Units are percent of ONE core (a process
+    using two full cores reads 200), so the numbers compare directly with the core count.
+    Needs psutil; without it the sampler is a no-op.
+    """
+
+    FIELDS = ["unix_time", "cores", "total_pct", "busiest_core_pct", "server_pct", "client_pct"]
+
+    def __init__(self, out_csv: Path, server_pid: int | None = None, interval_s: float = 0.5):
+        self.out_csv = Path(out_csv)
+        self.server_pid = server_pid
+        self.interval_s = interval_s
+        self._stop = None
+        self._thread = None
+
+    @staticmethod
+    def _tree(pid):
+        import psutil
+        try:
+            root = psutil.Process(pid)
+            return [root] + root.children(recursive=True)
+        except psutil.Error:
+            return []
+
+    @staticmethod
+    def _cpu_seconds(procs) -> float:
+        import psutil
+        total = 0.0
+        for p in procs:
+            try:
+                t = p.cpu_times()
+                total += t.user + t.system
+            except psutil.Error:
+                pass
+        return total
+
+    def _run(self):
+        import psutil
+        me = os.getpid()
+        psutil.cpu_percent(percpu=True)
+        with open(self.out_csv, "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(self.FIELDS)
+            last_t = time.time()
+            last = {"server": self._cpu_seconds(self._tree(self.server_pid)) if self.server_pid else 0.0,
+                    "client": self._cpu_seconds(self._tree(me))}
+            while not self._stop.wait(self.interval_s):
+                now = time.time()
+                dt = now - last_t
+                cores = psutil.cpu_percent(percpu=True)
+                cur = {"server": self._cpu_seconds(self._tree(self.server_pid)) if self.server_pid else 0.0,
+                       "client": self._cpu_seconds(self._tree(me))}
+                # Process trees change (workers start and exit); a negative delta is a departed child.
+                rate = {k: max(cur[k] - last[k], 0.0) / dt * 100 for k in cur}
+                w.writerow([f"{now:.3f}", len(cores), f"{sum(cores):.1f}", f"{max(cores):.1f}",
+                            f"{rate['server']:.1f}" if self.server_pid else "", f"{rate['client']:.1f}"])
+                fh.flush()
+                last, last_t = cur, now
+
+    def start(self):
+        try:
+            import psutil  # noqa: F401
+        except ImportError:
+            return
+        import threading
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    async def stop(self):
+        if self._thread is None:
+            return
+        self._stop.set()
+        await asyncio.get_running_loop().run_in_executor(None, self._thread.join, 5)
+
+
+def level_cpu(run_dir: Path) -> "pd.DataFrame":
+    """Mean CPU use per level over its measurement window (columns cpu_*), from cpu.csv."""
+    import json
+
+    import pandas as pd
+    run_dir = Path(run_dir)
+    c = pd.read_csv(run_dir / "cpu.csv")
+    man = json.loads((run_dir / "manifest.json").read_text())
+    rows = []
+    for m in man["levels_meta"]:
+        w0 = m["level_start"] + m["warmup_s"]
+        win = c[(c.unix_time >= w0) & (c.unix_time < w0 + m["measure_s"])]
+        rows.append({"level": m["level"], "cpu_cores": int(win.cores.iloc[0]) if len(win) else float("nan"),
+                     "cpu_total_pct": win.total_pct.mean(), "cpu_busiest_core_pct": win.busiest_core_pct.mean(),
+                     "cpu_server_pct": win.server_pct.mean(), "cpu_client_pct": win.client_pct.mean()})
+    return pd.DataFrame(rows)
+
 class VllmMetricsScraper:
     def __init__(self, session, base_url: str, out_csv: Path, interval_s: float = 1.0):
         self.session = session

@@ -116,6 +116,7 @@ def run_job(exp_id: str, cfg: dict, rep: int, args) -> str:
         entry = ["-m", "capbench.loadgen"] if harness == "capbench" else ["scripts/aiperf_run.py"]
         lg = [sys.executable, *entry, "--base-url", url, "--model", cfg["model"],
               "--out", str(out), "--run-id", f"{exp_id}-{name}-r{rep}", "--server-cmd", server_cmd,
+              "--server-pid", str(proc.pid),
               "--tag", f"experiment={exp_id}", "--tag", f"config={name}", "--tag", f"repeat={rep}"]
         for k, v in cfg.get("tags", {}).items():
             lg += ["--tag", f"{k}={v}"]

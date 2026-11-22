@@ -204,3 +204,25 @@ def asymptotic_bounds(n: np.ndarray, demand_s: float, r0_s: float, think_s: floa
 def knee(demand_s: float, r0_s: float, think_s: float = 0.0) -> float:
     """N* = (R0 + Z) / D: beyond this many users, extra users only add queueing delay."""
     return (r0_s + think_s) / demand_s
+
+
+def scale_to_model(cal: Calibration, src, dst) -> Calibration:
+    """H10: carry a calibration fitted on model ``src`` to model ``dst`` (both specs.ModelSpec) on the
+    same GPU, scaling each fitted cost by the physical quantity it stands for:
+      weight stream t_w   weight bytes read per decode step (layers + LM head)
+      linear prefill c1   non-embedding parameters (2 FLOPs per parameter per token)
+      attention c2        layers x query width (QK^T and PV FLOPs per token pair)
+      decode KV read b1   KV bytes per token
+    Fixed per-request client overhead is kept. The rule assumes each cost runs at the same fraction of
+    peak on both models; both calibrations stream weights at ~1.8x the roofline floor (T4 1.5B: 1.81,
+    laptop 0.5B: 1.87), which supports it for t_w. Small GEMMs are less efficient, so for a smaller model
+    c1 is likely optimistic."""
+    def q(m):
+        return m.n_layers * m.n_heads * m.head_dim
+    return Calibration(**{
+        **cal.as_dict(),
+        "weight_stream_s": cal.weight_stream_s * dst.weight_bytes_read_per_decode_step() / src.weight_bytes_read_per_decode_step(),
+        "prefill_per_token_s": cal.prefill_per_token_s * dst.params_non_embedding / src.params_non_embedding,
+        "prefill_per_token_ctx_s": cal.prefill_per_token_ctx_s * q(dst) / q(src),
+        "decode_per_ctx_token_s": cal.decode_per_ctx_token_s * dst.kv_bytes_per_token() / src.kv_bytes_per_token(),
+    })

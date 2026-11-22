@@ -288,3 +288,19 @@ changed. Mistakes stay in: they are part of the method.
   admission earlier and degrade less; that is a known model limit, written down before the data.
 - Kaggle runner: E6 quality check automated (`quality_t4`: FP16 reference then AWQ on GPU 0). Session 3 slice: E5, E6,
   E8, E0 aiperf-* (compared with session 2's native twins; cross-session CV 2–3%), E2 hf-cb16-graphs-chat-L512.
+
+## 2026-11-23 (early): session 4 prepared while session 3 runs
+- **CPU telemetry** (`telemetry.CpuSampler`, cpu.csv every 0.5 s): whole-machine total, busiest core, the server's process
+  tree (run_matrix passes `--server-pid`) and the load generator's tree, in percent of one core; `analyze_runs` writes
+  `<exp>_cpu` tables. Motivation: F1's diagnosis (front-end CPU saturation) was inferred, not measured.
+- **H10 tooling** (`model.scale_to_model`): carries the T4 1.5B calibration to 0.5B / 3B by weight bytes (t_w),
+  non-embedding parameters (c1), layers × query width (c2) and KV bytes per token (b1). Chosen before any E9 data; support:
+  both existing calibrations stream weights at ~1.8× the roofline floor (1.81 T4/1.5B, 1.87 laptop/0.5B). Expected weak
+  spot: c1 for 0.5B (smaller GEMMs reach a lower fraction of peak), so 0.5B prefill is likely predicted optimistic.
+- Frozen: `frozen_20261123T*_E9_model_size_E10_kv_dtype_E11_two_gpus.csv` (E9 via scaling; E10 and TP/DP not modelled
+  there, the TP prediction stands in PROTOCOL.md) and `frozen_20261123T011227_planner_mix_t4.csv` (E14; strict capacity
+  197 / 56 / 19 users at 0 / 20 / 50% documents).
+- Expectation written before the data: E14's 0% case needs ~20 req/s × 136 tokens ≈ 3,000 streamed tokens/s; the laptop
+  front end capped near 1,600. If the T4 VM's front end is similar, the GPU-only planner over-predicts the chat-heavy mixes
+  again and the CPU log will show it.
+- New experiment E14_planner_mix (2 repeats, 8–256 users, think 2 s).

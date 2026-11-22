@@ -440,6 +440,26 @@
           "load": "--workload doc1500-unique --levels 1,4,8 --warmup-s 10 --measure-s 45"
         }
       ]
+    },
+    {
+      "id": "E14_planner_mix",
+      "question": "F1 on the T4: does measured capacity follow the fleet planner as the share of long-document requests changes, and does the 4-vCPU serving front end cap it as it did on the laptop?",
+      "hypothesis": "Frozen prediction (T4 calibration, think 2 s): see results/predictions/frozen_*_planner_mix_t4.csv. CPU use of server and client is logged; if measured capacity falls short, the CPU log must show the front end saturating (as L14 did) before the shortfall is attributed to it.",
+      "repeats": 2,
+      "configs": [
+        {
+          "name": "doc0",
+          "load": "--mix chat-varlen:1.0 --think-s 2 --levels 8,16,32,64,128,256 --warmup-s 20 --measure-s 60"
+        },
+        {
+          "name": "doc20",
+          "load": "--mix chat-varlen:0.8,doc1500-reuse50:0.2 --think-s 2 --levels 8,16,32,64,128,256 --warmup-s 20 --measure-s 60"
+        },
+        {
+          "name": "doc50",
+          "load": "--mix chat-varlen:0.5,doc1500-reuse50:0.5 --think-s 2 --levels 8,16,32,64,128,256 --warmup-s 20 --measure-s 60"
+        }
+      ]
     }
   ]
 }

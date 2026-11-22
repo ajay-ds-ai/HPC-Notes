@@ -25,7 +25,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from capbench.model import Calibration  # noqa: E402
+from capbench.model import Calibration, scale_to_model  # noqa: E402
+from capbench.specs import QWEN25  # noqa: E402
 from capbench.simulator import EngineParams, Workload, simulate_closed_loop, simulate_open_loop  # noqa: E402
 from capbench.workloads import STANDARD  # noqa: E402
 
@@ -55,8 +56,9 @@ def main():
             merged = {**m["defaults"], **e.get("common", {}), **cfg}
             server, load = merged["server"], shlex.split(merged["load"])
             reason = next((u for u in UNMODELLED if u in server), None)
-            if merged.get("model", a.model) != a.model:
-                reason = "different model"
+            model = merged.get("model", a.model)
+            if model != a.model and model not in QWEN25:
+                reason = "different model (no architecture spec)"
             if merged.get("harness") == "aiperf":
                 reason = "AIPerf harness (compared with its native twin instead)"
             spec = STANDARD.get(arg(load, "--workload"))
@@ -73,7 +75,8 @@ def main():
             shared = prompt - PROMPT_OVERHEAD["doc"] if spec.kind == "doc" and reuse > 0 else 20
             w = Workload(prompt, osl, 0.0 if not spec.output_tokens_min else (osl - spec.output_tokens_min) / 3.46,
                          shared, reuse if spec.kind == "doc" else 1.0)
-            p = cal.engine()
+            # Another model size on the same GPU: scale the calibration by architecture (H10).
+            p = (cal if model == a.model else scale_to_model(cal, QWEN25[a.model], QWEN25[model])).engine()
             budget = arg(shlex.split(server), "--max-num-batched-tokens", p.max_num_batched_tokens, int)
             seqs = arg(shlex.split(server), "--max-num-seqs", p.max_num_seqs, int)
             p = EngineParams(**{**p.__dict__, "max_num_batched_tokens": budget, "max_num_seqs": seqs})

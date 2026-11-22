@@ -37,7 +37,7 @@ sys.path.insert(0, str(ROOT))
 
 from capbench import aiperf_adapter, slo  # noqa: E402
 from capbench.stats import load_requests, summarize_level  # noqa: E402
-from capbench.telemetry import GpuSampler, VllmMetricsScraper, environment_report  # noqa: E402
+from capbench.telemetry import CpuSampler, GpuSampler, VllmMetricsScraper, environment_report  # noqa: E402
 from capbench.workloads import STANDARD, WorkloadSpec  # noqa: E402
 
 CHAT_ISL = 40   # synthetic question tokens before the chat template
@@ -103,7 +103,9 @@ async def main_async(a) -> Path:
                                                     stderr=asyncio.subprocess.STDOUT)
         manifest["aiperf_version"] = (await proc.communicate())[0].decode(errors="replace").strip()[-80:]
         gpu, scraper = GpuSampler(out / "gpu.csv"), VllmMetricsScraper(session, a.base_url, out / "vllm_metrics.csv")
+        cpu = CpuSampler(out / "cpu.csv", a.server_pid)  # client = this wrapper + its aiperf children
         gpu.start()
+        cpu.start()
         scraper.start()
         rows_all = []
         for idx, value in enumerate(float(x) for x in a.levels.split(",")):
@@ -123,6 +125,7 @@ async def main_async(a) -> Path:
             manifest["levels_meta"].append(aiperf_adapter.level_meta(rows, name, value, a.mode, a.measure_s))
             await asyncio.sleep(a.settle_s)
         await scraper.stop()
+        await cpu.stop()
         await gpu.stop()
     with open(out / "requests.jsonl", "w") as fh:
         for r in rows_all:
@@ -159,6 +162,7 @@ def parse_args(argv=None):
     ap.add_argument("--run-id", default=time.strftime("aiperf-%Y%m%d-%H%M%S"))
     ap.add_argument("--server-cmd", default="")
     ap.add_argument("--tag", action="append", default=[])
+    ap.add_argument("--server-pid", type=int)
     ap.add_argument("--aiperf-bin", default=os.environ.get("AIPERF_BIN") or shutil.which("aiperf") or "aiperf")
     ap.add_argument("--aiperf-extra", nargs=argparse.REMAINDER, default=[], help="passed to aiperf profile verbatim")
     ap.add_argument("--out", required=True)

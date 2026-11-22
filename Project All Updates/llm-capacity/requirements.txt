@@ -11,3 +11,4 @@ pytest>=7.4
 # GPU side (Kaggle T4). Pin vLLM to the version of the 15 Nov smoke test so results compare.
 # vllm==0.33.0          # brings torch, transformers, fastapi
 # torch / transformers  # needed by servers/hf_baseline_server.py and scripts/profile_kernels.py
+psutil>=5.9

@@ -28,13 +28,15 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from capbench import energy, slo, stats  # noqa: E402
+from capbench.telemetry import level_cpu  # noqa: E402
 from make_report_assets import INK, MARKERS, save, write_table  # noqa: E402  (shared style)
 
 PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
 METRICS = ["req_per_s", "out_tokens_per_s", "ttft_p50", "ttft_p95", "lat_p50", "lat_p95", "lat_p99",
            "tpot_mean_ms", "itl_p50_ms", "itl_p99_ms", "in_flight_mean", "errors"] + \
           [f"goodput_{s.name}" for s in slo.ALL_SLOS] + \
-          ["power_w", "j_per_request", "j_per_output_token", "output_tokens_per_j", "sm_clock_mhz", "power_capped_share"]
+          ["power_w", "j_per_request", "j_per_output_token", "output_tokens_per_j", "sm_clock_mhz", "power_capped_share",
+           "cpu_total_pct", "cpu_busiest_core_pct", "cpu_server_pct", "cpu_client_pct"]
 
 
 def load_all(runs_root: Path) -> pd.DataFrame:
@@ -49,6 +51,11 @@ def load_all(runs_root: Path) -> pd.DataFrame:
                 d = d.merge(e.drop(columns=["level_value"]), on="level", how="left")
         except Exception as ex:  # a malformed log must not stop the analysis
             print(f"   (no energy for {rep_dir}: {type(ex).__name__})")
+        if (rep_dir / "cpu.csv").exists():  # CPU use of server and client (from session 4 on)
+            try:
+                d = d.merge(level_cpu(rep_dir), on="level", how="left")
+            except Exception as ex:
+                print(f"   (no CPU for {rep_dir}: {type(ex).__name__})")
         d["experiment"], d["config"], d["repeat"] = rep_dir.parts[-3], rep_dir.parts[-2], int(rep_dir.name[3:])
         d["mode"] = man["mode"]
         frames.append(d)
@@ -146,6 +153,12 @@ def main():
         if ecols:
             write_table(summ[["config", "level_value", "n_repeats"] + ecols].round(3), f"{a.prefix + exp}_energy",
                         f"{exp}: power, energy efficiency and clocks per level (active GPUs only), mean and 95% CI over repeats")
+        ccols = [c for m in ("cpu_total_pct", "cpu_busiest_core_pct", "cpu_server_pct", "cpu_client_pct")
+                 for c in (m, m + "_ci95") if c in summ]
+        if ccols:
+            write_table(summ[["config", "level_value", "n_repeats", "req_per_s"] + ccols].round(1), f"{a.prefix + exp}_cpu",
+                        f"{exp}: CPU use per level in percent of one core (server process tree, load generator, "
+                        "whole machine), mean and 95% CI over repeats")
         name = a.prefix + exp
         write_table(summ[cols].round(3), f"{name}_summary", f"{exp}: mean, 95% CI half-width and CV over repeats")
         if a.n_boot and d["mode"].iloc[0] == "closed":

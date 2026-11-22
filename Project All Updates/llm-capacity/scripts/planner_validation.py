@@ -30,11 +30,11 @@ from make_report_assets import write_table  # noqa: E402
 
 PLATFORMS = {
     "laptop": {"calibration": ROOT / "results" / "local_rtx3050ti" / "calibration_RTX3050TiLaptop.json",
-               "runs": ROOT / "results" / "local_rtx3050ti" / "runs" / "L14_planner_mix"},
-    "t4": {"calibration": ROOT / "results" / "calibration_T4.json", "runs": ROOT / "results" / "runs" / "E14_planner_mix"},
+               "runs": ROOT / "results" / "local_rtx3050ti" / "runs" / "L14_planner_mix", "levels": (16, 32, 64, 128, 256)},
+    "t4": {"calibration": ROOT / "results" / "calibration_T4.json", "runs": ROOT / "results" / "runs" / "E14_planner_mix",
+           "levels": (8, 16, 32, 64, 128, 256)},
 }
 SHARES = (0.0, 0.2, 0.5)
-LEVELS = (16, 32, 64, 128, 256)
 
 
 def mix(share: float, think_s: float) -> list[tuple[float, Workload]]:
@@ -52,7 +52,7 @@ def predict(platform: str, think_s: float) -> pd.DataFrame:
     cal = load_cal(PLATFORMS[platform]["calibration"])
     rows = []
     for share in SHARES:
-        for n in LEVELS:
+        for n in PLATFORMS[platform]["levels"]:
             s = simulate_closed_loop(cal.engine(), mix(share, think_s), n, True, n_requests=max(600, 8 * n),
                                      warmup_requests=max(2 * n, 100), measure="steady").summary()
             rows.append({"platform": platform, "doc_share": share, "concurrency": n, **{k: s[k] for k in (
@@ -87,10 +87,11 @@ def main():
     p = pd.read_csv(frozen[0])  # the EARLIEST frozen prediction is the one that counts
     rows, caps = [], []
     for share in SHARES:
-        lv = PLATFORMS[a.platform]["runs"] / f"doc{int(100 * share)}" / "rep0" / "levels.csv"
-        if not lv.exists():
+        reps = sorted((PLATFORMS[a.platform]["runs"] / f"doc{int(100 * share)}").glob("rep*/levels.csv"))
+        if not reps:
             continue
-        m = pd.read_csv(lv).rename(columns={"level_value": "concurrency"})
+        m = (pd.concat([pd.read_csv(f) for f in reps]).groupby("level_value", as_index=False).mean(numeric_only=True)
+             .rename(columns={"level_value": "concurrency"}))  # mean over repeats
         g = p[p.doc_share == share]
         for _, r in m.iterrows():
             q = g[g.concurrency == r.concurrency].iloc[0]
