@@ -1,0 +1,15 @@
+
+=== L14b_quiet / doc0 / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L14b_quiet-doc0-r0] level L0 = 16 (closed)
+[L14b_quiet-doc0-r0] level L1 = 32 (closed)
+[L14b_quiet-doc0-r0] level L2 = 64 (closed)
+[L14b_quiet-doc0-r0] level L3 = 128 (closed)
+[L14b_quiet-doc0-r0] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      5.000     0.035     0.043    1.171    2.074         8.391       0
+        32.0      9.533     0.045     0.062    1.313    2.377         9.777       0
+        64.0     13.750     0.089     0.132    2.591    4.844        18.778       0
+       128.0     10.833     0.268     0.376    8.597   16.938        66.484       0
+       256.0      3.083     1.259     1.535   33.037   68.160       309.392       0
+[1/1] L14b_quiet/doc0/rep0: ok  (9.0 min elapsed)

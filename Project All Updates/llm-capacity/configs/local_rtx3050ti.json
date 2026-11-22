@@ -178,6 +178,19 @@
           "load": "--mix chat-varlen:1.0 --think-s 2 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
         }
       ]
+    },
+    {
+      "id": "L14c_api_servers",
+      "question": "Intervention test of the F1 diagnosis: does splitting vLLM's API server over 2 processes raise saturated chat throughput on the 4-core laptop?",
+      "hypothesis": "If the single-threaded API server is the saturated core, throughput at 128-256 users rises and iteration time at ~105 streams falls below L14b's 72 ms; if the engine-core loop is the bottleneck, both stay within ~10 percent of L14b.",
+      "repeats": 1,
+      "configs": [
+        {
+          "name": "doc0-asc2",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port {port} --api-server-count 2",
+          "load": "--mix chat-varlen:1.0 --think-s 2 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
+        }
+      ]
     }
   ]
 }
