@@ -1,9 +1,18 @@
 ---
 title: HPC Capstone - Project Briefing for a New Team Member
-tags: [hpc-capstone, llm-serving, iit-bombay, briefing]
+tags:
+  - hpc-capstone
+  - llm-serving
+  - iit-bombay
+  - briefing
 created: 2026-11-21
 status: in-progress
-related: ["[[HPC Capstone]]", "[[Kaggle Setup]]", "[[Smoke Test Results]]", "[[Study Topics]]", "[[TA Ticket]]"]
+related:
+  - "[[HPC Capstone]]"
+  - "[[Kaggle Setup]]"
+  - "[[Smoke Test Results]]"
+  - "[[Study Topics]]"
+  - "[[HPC Capstone - Updated Plan of Action]]"
 ---
 
 # Project briefing: Capacity planning for LLM serving
@@ -55,7 +64,7 @@ Our project answers four questions:
 - A second optimisation technique
 - The predictive calculator
 - Plots and the report
-- The TA ticket (draft ready, see [[TA Ticket]])
+- The TA ticket (draft ready, see [[HPC Capstone - Updated Plan of Action]])
 
 ## 3. Next steps, in order
 
