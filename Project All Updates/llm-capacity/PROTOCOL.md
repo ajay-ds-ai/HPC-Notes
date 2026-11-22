@@ -137,3 +137,7 @@ result and still goes in the report.
   and the power-capped share of samples (`capbench/energy.py`).
 - 22 Nov 2026 (later): enhancement plan Tier A. E13 (attention backend, H13) added; E11 expanded with our data-parallel
   router (`servers/router.py`, `servers/launch_dp.sh`) to compare scale-up vs scale-out (H11 sharpened, H14 added).
+- 22 Nov 2026 (night): F1 / L14 scored against its frozen prediction: the ordering by document share held, the magnitude did
+  not (strict capacity 96 / 80 / 65 measured vs ≥ 256 / 200 / 112 predicted). Diagnosed as frontend CPU saturation
+  (bare engine 15× faster than the served run at equal batch). Recorded as a falsified prediction; the model is not
+  refitted to it. Any E14 run on the T4 must log client and server CPU.

@@ -511,6 +511,25 @@ at a time (Table~\ref{tab:sens}): raising the document share from 0 to 50\% cuts
 relaxing the SLO from 134 to 328. The workload mix decides the fleet. The chat-only point lies beyond the
 highest measured load and is an extrapolation until the T4 runs cover it.
 
+\textbf{Testing the planner on mixed traffic.} We froze the planner's prediction for the laptop
+(0, 20 and 50\% document questions, 2\,s think time, 16--256 users) before running it
+(Table~\ref{tab:planner}). The ordering held: more documents, fewer users. The magnitude did not:
+the planner was optimistic by 1.7--2.7$\times$, so the prediction is falsified as registered. Up to
+32 users, throughput agreed within 1--7\%. From 64 users, measured throughput \emph{fell} as load rose
+(chat: 12.2\,req/s at 64 users, 2.8 at 256) and per-token time reached 331\,ms against a predicted 22\,ms.
+The KV cache was at most 20\% full, with no preemption. GPU power dropped from 65 to 39\,W, so the GPU was waiting.
+Run without HTTP or a client, the same engine decodes a batch of 256 at 6,900--7,700\,tokens/s
+(33--37\,ms per step), about 15$\times$ what the served run delivered with 250 requests running. The
+missing capacity is in the serving front end: vLLM's API server (HTTP, detokenisation, one streamed event
+per token) and our load generator, sharing 4 CPU cores. The planner models only the GPU engine. It is
+reliable while the GPU is the bottleneck and needs a CPU-side cost per streamed token beyond that.
+The T4 VM also has 4 vCPUs, so the T4 repetition logs client and server CPU.
+
+\begin{table}[t]
+\centering\caption{Planner (frozen before the runs) vs.\ measurement on the laptop: users within SLO.}\label{tab:planner}
+\resizebox{\columnwidth}{!}{\tab{t15_planner_validation_laptop}}
+\end{table}
+
 \begin{figure}[t]
 \centering\includegraphics[width=0.95\columnwidth]{f8_fleet_plan.pdf}
 \caption{T4s needed vs.\ organisation size for three workload mixes (strict SLO; assumptions on the plot).}
@@ -553,7 +572,8 @@ cache buckets fixed both, and the superseded run is kept as evidence.
 (3)~A two-parameter queueing bound explains latency past the knee to within a few percent.
 (4)~A simple per-iteration roofline model is enough to predict capacity within $\sim$15\%, on two GPUs.
 (5)~On a small model, decode is launch-bound before it is bandwidth-bound; CUDA graphs fix that.
-(6)~For fleet sizing, the share of long, unshared documents matters more than headcount.
+(6)~For fleet sizing, the share of long, unshared documents matters more than headcount; on mixed traffic the ordering held but the GPU-only planner was 1.7--2.7$\times$ optimistic once the CPU front end saturated.
+(7)~Throughput that \emph{falls} as load rises is thrashing: here the CPU serving front end, not the GPU.
 \pending{E2--E11 observations, repeat-based confidence intervals}
 
 %=================================================================================================

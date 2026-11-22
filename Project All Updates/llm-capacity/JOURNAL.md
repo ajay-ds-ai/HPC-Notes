@@ -232,3 +232,23 @@ changed. Mistakes stay in: they are part of the method.
 - Unique documents, 8 users: stalls 2.5 s of a 8.1 s tail (31%). Chat, 32 users: no stalls; the chat tail is longer
   answers (16–256 tokens), not interruptions. What makes p95 depends on the workload.
 - E4 (chunked-prefill budget) cases are wired in and fill in when session 2 lands; prediction: smaller budgets → fewer, shorter stalls.
+
+## 2026-11-22 (night): F1 result: the planner's direction holds, its magnitude does not (laptop)
+- L14 ran (3 mixes × 16–256 users, think 2 s, 1 rep, vLLM 0.19, 0.5B). Strict-SLO capacity, measured vs frozen prediction:
+  **0% docs 96 vs ≥ 256; 20% docs 80 vs 200; 50% docs 65 vs 112** (relaxed: 140 / 126 / 103 vs ≥ 256 / ≥ 256 / 199).
+  The ordering holds (more documents → fewer users), but the planner is optimistic by 1.7–2.7× and the document effect is
+  weaker than predicted (measured 96 → 65, predicted ≥ 256 → 112). Prediction falsified as registered.
+- Per level, the model is right at 16 users (req/s within 1–7%, TPOT within 15%) and diverges from 64 users on:
+  measured throughput **falls** with load (chat: 12.2 req/s at 64 → 9.3 at 128 → 2.8 at 256) while TPOT rises to 331 ms
+  (predicted 22 ms). A closed-loop system whose throughput falls with load is thrashing, so I looked for the resource.
+- Not KV memory: 147k-token KV cache, at most 20% used, no preemptions; vLLM reports 250 running and 0 waiting at 256 users.
+  Not the GPU: "utilisation" stays at 100%, but power falls from 65 W to 39 W as throughput collapses, so the GPU waits.
+- **Bare engine test** (`scripts/offline_decode.py`, same model and memory setting, no HTTP, no client): batch 256 decodes at
+  6,900–7,700 tokens/s, 33–37 ms per step (planner: 22 ms). The served run at the same 250 running requests produced
+  ~500 tokens/s. **About 15× is lost in the serving frontend**: vLLM's API server (HTTP, detokenisation, one SSE event per token
+  per stream) and our async load generator, together on 4 CPU cores. The planner models only the GPU engine, so it is right
+  where the engine is the bottleneck (≤ 32 users here) and optimistic beyond.
+- Consequences: (1) the planner needs a frontend term: a per-streamed-token CPU cost that caps total tokens/s (here
+  ~1.6k tokens/s at its peak, and it degrades past that as the event loop thrashes); (2) the T4 VM also has 4 vCPUs, so E14
+  on the T4 must log client and server CPU; (3) a true capacity test needs the client on a different machine.
+  Caveat: client and API server share the CPU here, so this run cannot say how the 15× splits between them.

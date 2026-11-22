@@ -1,12 +1,12 @@
 # Fdb version 3
-["bibtex report"] 1795350326 "report.aux" "report.bbl" "report" 1795350327
+["bibtex report"] 1795352852 "report.aux" "report.bbl" "report" 1795352852
   "/usr/share/texlive/texmf-dist/bibtex/bst/ieeetran/IEEEtran.bst" 1440712899 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
   "refs.bib" 1795332884 5625 563548c01897ec671ebcf9c03a294ac4 ""
-  "report.aux" 1795350327 14288 f9c4eaa63218faf6048891fb5e164352 "pdflatex"
+  "report.aux" 1795352852 14608 855ffccd3478c8f4ede74ed910a391f0 "pdflatex"
   (generated)
   "report.bbl"
   "report.blg"
-["pdflatex"] 1795350326 "report.tex" "report.pdf" "report" 1795350327
+["pdflatex"] 1795352852 "report.tex" "report.pdf" "report" 1795352852
   "../results/figures//f11_mva.pdf" 1795342576 20496 817437dd2378153d294d7710c6227341 ""
   "../results/figures//f1_workload_throughput_latency.pdf" 1795350293 21898 e4705441b8f918706cd60568b4cc96aa ""
   "../results/figures//f2_prefix_caching_ablation.pdf" 1795350293 20518 52197790a6dff6d6957b8e210371beaf ""
@@ -22,6 +22,7 @@
   "../results/tables/t12_mva_validation.tex" 1795342576 278 0c0dbd2bf810805230e967f369f6e35a ""
   "../results/tables/t13_energy.tex" 1795350296 798 9ea3e48e593addeae61149b22c5b1488 ""
   "../results/tables/t14_harness_crosscheck.tex" 1795350296 532 99c2620741aff9ef81c4d947731653cc ""
+  "../results/tables/t15_planner_validation_laptop.tex" 1795352549 279 c2294a1d5f0f9fe27608312fd8ad4131 ""
   "../results/tables/t1_hardware_software.tex" 1795350296 701 6c743d3dc18c10fed17424a756d0e942 ""
   "../results/tables/t2_first_principles.tex" 1795350296 613 9e7477d91a43a52882699408a2f71cdd ""
   "../results/tables/t3_prefix_caching_ablation.tex" 1795350296 580 00ad72f238829bc394d33cd28399e2fb ""
@@ -149,10 +150,10 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1644012257 39432 7155514e09a3d69036fac785183a21c2 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1795333343 128028 f533b797fba58d231669ea19e894e23e ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1795333344 1405658 93855fdc0bb9faa6a525b4cb92e449e1 ""
-  "report.aux" 1795350327 14288 f9c4eaa63218faf6048891fb5e164352 "pdflatex"
-  "report.bbl" 1795350326 4757 0c28d4171589f4d660f3912aebbffaf9 "bibtex report"
-  "report.out" 1795350327 3691 ecceb91e67cbe8f4e8d36d8d66763331 "pdflatex"
-  "report.tex" 1795350326 37119 bb919f5ffc2cd35b21785afeb615f19b ""
+  "report.aux" 1795352852 14608 855ffccd3478c8f4ede74ed910a391f0 "pdflatex"
+  "report.bbl" 1795352852 4757 0c28d4171589f4d660f3912aebbffaf9 "bibtex report"
+  "report.out" 1795352852 3691 ecceb91e67cbe8f4e8d36d8d66763331 "pdflatex"
+  "report.tex" 1795352851 38855 d6e09f58555526ee86be04586235964c ""
   (generated)
   "report.aux"
   "report.log"

@@ -1,0 +1,116 @@
+{
+  "run_id": "L14_planner_mix-doc20-r0",
+  "argv": [
+    "/home/anrd/git/HPC-Notes/Project All Updates/llm-capacity/capbench/loadgen.py",
+    "--base-url",
+    "http://127.0.0.1:8031",
+    "--model",
+    "Qwen/Qwen2.5-0.5B-Instruct",
+    "--out",
+    "/home/anrd/git/HPC-Notes/Project All Updates/llm-capacity/results/local_rtx3050ti/runs/L14_planner_mix/doc20/rep0",
+    "--run-id",
+    "L14_planner_mix-doc20-r0",
+    "--server-cmd",
+    "vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031",
+    "--tag",
+    "experiment=L14_planner_mix",
+    "--tag",
+    "config=doc20",
+    "--tag",
+    "repeat=0",
+    "--mix",
+    "chat-varlen:0.8,doc1500-reuse50:0.2",
+    "--think-s",
+    "2",
+    "--levels",
+    "16,32,64,128,256",
+    "--warmup-s",
+    "20",
+    "--measure-s",
+    "60"
+  ],
+  "workload": {
+    "name": "mix:chat-varlen:0.8,doc1500-reuse50:0.2",
+    "kind": "mix",
+    "input_tokens": 0,
+    "output_tokens": 256,
+    "output_tokens_min": 0,
+    "reuse": 0.0,
+    "dataset_path": null
+  },
+  "mode": "closed",
+  "levels": "16,32,64,128,256",
+  "warmup_s": 20.0,
+  "measure_s": 60.0,
+  "think_s": 2.0,
+  "arrival": "poisson",
+  "cv": 2.0,
+  "fixed_output": true,
+  "server_cmd": "vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031",
+  "tags": {
+    "experiment": "L14_planner_mix",
+    "config": "doc20",
+    "repeat": "0"
+  },
+  "env": {
+    "timestamp_utc": "2026-11-22T12:54:19+00:00",
+    "python": "3.12.2",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "cpu_count": 4,
+    "cpu_model": "AMD Ryzen 9 5900HX with Radeon Graphics",
+    "hostname": "AndroiddhGamor",
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU, 4096 MiB, 566.07, 8.6, [N/A], 2100 MHz, 6001 MHz",
+    "torch": "2.10.0+cu128",
+    "vllm": "0.19.0",
+    "transformers": "4.57.6",
+    "aiohttp": "3.14.5"
+  },
+  "levels_meta": [
+    {
+      "level": "L0",
+      "level_value": 16.0,
+      "mode": "closed",
+      "level_start": 1795352062.5598469,
+      "warmup_s": 20.0,
+      "measure_s": 60.0,
+      "in_flight_mean": 6.926829268292683
+    },
+    {
+      "level": "L1",
+      "level_value": 32.0,
+      "mode": "closed",
+      "level_start": 1795352151.402101,
+      "warmup_s": 20.0,
+      "measure_s": 60.0,
+      "in_flight_mean": 17.46311475409836
+    },
+    {
+      "level": "L2",
+      "level_value": 64.0,
+      "mode": "closed",
+      "level_start": 1795352240.7228086,
+      "warmup_s": 20.0,
+      "measure_s": 60.0,
+      "in_flight_mean": 45.06530612244898
+    },
+    {
+      "level": "L3",
+      "level_value": 128.0,
+      "mode": "closed",
+      "level_start": 1795352332.3490372,
+      "warmup_s": 20.0,
+      "measure_s": 60.0,
+      "in_flight_mean": 114.06938775510204
+    },
+    {
+      "level": "L4",
+      "level_value": 256.0,
+      "mode": "closed",
+      "level_start": 1795352425.0451448,
+      "warmup_s": 20.0,
+      "measure_s": 60.0,
+      "in_flight_mean": 251.84081632653061
+    }
+  ],
+  "server_version": "{\"version\":\"0.19.0\"}"
+}
