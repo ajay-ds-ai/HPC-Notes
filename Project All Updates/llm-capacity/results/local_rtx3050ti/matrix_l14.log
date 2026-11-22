@@ -1,0 +1,3 @@
+
+=== L14_planner_mix / doc0 / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031

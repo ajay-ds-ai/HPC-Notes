@@ -1,0 +1,5 @@
+Case,Requests,p95 latency (s),Tail: first token (s),Tail: steady decode (s),Tail: stalls (s),Stalls per tail request,Median gap (ms)
+"Same doc, cache ON, 32 users",529,7.87,0.29,7.57,0.01,0.5,55.9
+"Same doc, cache OFF, 32 users",123,26.57,3.08,10.25,13.23,23.0,59.1
+"Unique docs, 8 users",130,8.11,2.0,3.59,2.53,5.1,26.2
+"Chat, 32 users",1156,6.65,0.09,6.56,0.0,0.3,26.3

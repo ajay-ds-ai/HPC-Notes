@@ -222,3 +222,13 @@ changed. Mistakes stay in: they are part of the method.
   on the laptop, which cannot discriminate, so that prediction was discarded (never committed) and the design moved to
   2 s think time and 16–256 users. Frozen prediction (`results/predictions/frozen_20261122T180510_planner_mix_laptop.csv`):
   strict-SLO capacity ≥ 256 / ~200 / ~112 users at 0 / 20 / 50% documents.
+
+## 2026-11-22 (night): F2, tail-latency anatomy (T4, session 1 data)
+- `capbench/anatomy.py`: latency = TTFT + steady decode + stalls (gaps above 3× the request's own median gap),
+  from each request's token timestamps; `scripts/tail_anatomy.py` → t16, f12.
+- **Same document, cache OFF, 32 users: p95 26.6 s = 3.1 s first token + 10.3 s steady + 13.2 s stalls (~23 stalls per
+  request).** Half the tail is decode paused behind other users' prefill. Cache ON: stalls 0.01 s, p95 7.9 s. This measures
+  per request the mechanism behind "prefix caching also improves per-token time".
+- Unique documents, 8 users: stalls 2.5 s of a 8.1 s tail (31%). Chat, 32 users: no stalls; the chat tail is longer
+  answers (16–256 tokens), not interruptions. What makes p95 depends on the workload.
+- E4 (chunked-prefill budget) cases are wired in and fill in when session 2 lands; prediction: smaller budgets → fewer, shorter stalls.
