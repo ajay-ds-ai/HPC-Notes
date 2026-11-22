@@ -301,3 +301,18 @@ def test_aiperf_record_conversion(tmp_path):
     assert not r1["ok"] and "ServerError" in r1["err"]
     meta = aiperf_adapter.level_meta(rows, "L0", 4, "closed", 45)
     assert meta["level_start"] == 1000.0 and meta["warmup_s"] == 0.0
+
+
+def test_workload_mix_shares_and_end_to_end(server_url, tmp_path):
+    from capbench.workloads import MixFactory, parse_mix
+    f = MixFactory(parse_mix("chat:0.8,doc1500-unique:0.2"), "runM", TokenCounter())
+    classes = [f.build("L0", i)[1]["class"] for i in range(1000)]
+    share = classes.count("doc1500-unique") / len(classes)
+    assert 0.16 < share < 0.24
+    out = tmp_path / "mix"
+    loadgen.main(["--base-url", server_url, "--model", "fake-model", "--mix", "chat:0.5,doc1500-unique:0.5",
+                  "--output-tokens", "8", "--levels", "4", "--warmup-s", "0.3", "--measure-s", "1.5",
+                  "--settle-s", "0.1", "--stagger-s", "0.1", "--out", str(out)])
+    req = stats.load_requests(out)
+    assert set(req["class"]) == {"chat", "doc1500-unique"} and req.ok.all()
+    assert req.groupby("class").prompt_tokens.median()["doc1500-unique"] > 10 * req.groupby("class").prompt_tokens.median()["chat"]

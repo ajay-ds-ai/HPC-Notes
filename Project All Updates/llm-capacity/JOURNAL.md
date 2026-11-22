@@ -215,3 +215,10 @@ changed. Mistakes stay in: they are part of the method.
      reads ~25% lower. Per-request metrics agree within ~10%; throughput comparisons must use Little's law.
 - Lesson for the report: two independent harnesses agree on per-request latency once request semantics match. "Benchmark X says
   Y req/s" is meaningless without the sampling settings and the achieved concurrency. E0 on the T4 now carries native vs AIPerf configs.
+
+## 2026-11-22 (night): F1, testing the fleet planner on real mixed traffic
+- Load generator: `--mix chat-varlen:0.8,doc1500-reuse50:0.2` (per-request class drawn reproducibly; class tag logged).
+- Design change before any data: with 10 s think time and ≤ 128 users the frozen prediction was "≥ 128 users" for every mix
+  on the laptop, which cannot discriminate, so that prediction was discarded (never committed) and the design moved to
+  2 s think time and 16–256 users. Frozen prediction (`results/predictions/frozen_20261122T180510_planner_mix_laptop.csv`):
+  strict-SLO capacity ≥ 256 / ~200 / ~112 users at 0 / 20 / 50% documents.

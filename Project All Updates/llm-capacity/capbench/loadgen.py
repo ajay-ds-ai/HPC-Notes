@@ -33,7 +33,7 @@ import pandas as pd
 from . import slo as slo_mod
 from .stats import load_requests, summarize_level
 from .telemetry import GpuSampler, VllmMetricsScraper, environment_report
-from .workloads import STANDARD, RequestFactory, TokenCounter, WorkloadSpec
+from .workloads import STANDARD, MixFactory, RequestFactory, TokenCounter, WorkloadSpec, parse_mix
 
 
 def tokenize_fn(base_url: str, model: str):
@@ -213,7 +213,15 @@ async def main_async(args) -> Path:
     async with aiohttp.ClientSession(connector=conn) as session:
         if not await wait_ready(session, args.base_url, args.ready_timeout):
             sys.exit("server never became ready; keep its log, that is a result too")
-        factory = RequestFactory(spec, args.run_id, TokenCounter(tokenize_fn(args.base_url, args.model)))
+        counter = TokenCounter(tokenize_fn(args.base_url, args.model))
+        if args.mix:
+            parts = parse_mix(args.mix)
+            if args.output_tokens:  # apply the override to every class of the mix
+                parts = [(WorkloadSpec(**{**s.__dict__, "output_tokens": args.output_tokens}), w) for s, w in parts]
+            factory = MixFactory(parts, args.run_id, counter)
+            spec = factory.spec
+        else:
+            factory = RequestFactory(spec, args.run_id, counter)
         manifest = {
             "run_id": args.run_id, "argv": sys.argv, "workload": spec.__dict__, "mode": args.mode,
             "levels": args.levels, "warmup_s": args.warmup_s, "measure_s": args.measure_s,
@@ -273,6 +281,7 @@ def parse_args(argv=None):
     ap.add_argument("--base-url", default="http://localhost:8000")
     ap.add_argument("--model", required=True)
     ap.add_argument("--workload", default="chat", help=f"one of {sorted(STANDARD)} or a WorkloadSpec JSON")
+    ap.add_argument("--mix", help="weighted workload mix, e.g. chat-varlen:0.8,doc1500-reuse50:0.2 (overrides --workload)")
     ap.add_argument("--output-tokens", type=int, help="override the workload's fixed output length")
     ap.add_argument("--output-tokens-min", type=int, help="draw output lengths uniformly from [min, --output-tokens]")
     ap.add_argument("--reuse", type=float, help="override the workload's shared-document fraction")

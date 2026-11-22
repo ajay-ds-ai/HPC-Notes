@@ -138,6 +138,39 @@ class RequestFactory:
         raise ValueError(s.kind)
 
 
+class MixFactory:
+    """A weighted mix of workloads (e.g. 80% chat, 20% document Q&A). Each request's class is drawn
+    deterministically from (run id, level, index), so a mixed run is reproducible like any other.
+    Tags carry the class, so latency can be split per class in the analysis."""
+
+    def __init__(self, parts: list[tuple[WorkloadSpec, float]], run_id: str, counter: "TokenCounter | None" = None):
+        total = sum(w for _, w in parts)
+        self.parts = [(RequestFactory(spec, run_id, counter), w / total) for spec, w in parts]
+        self.run_id = run_id
+        self.spec = WorkloadSpec("mix:" + ",".join(f"{s.name}:{w:g}" for s, w in parts), "mix",
+                                 output_tokens=max(s.output_tokens for s, _ in parts))
+
+    def build(self, level: str, i: int) -> tuple[list[dict], dict]:
+        u = _rng(self.run_id, level, i, "class").random()
+        acc = 0.0
+        for factory, w in self.parts:
+            acc += w
+            if u < acc or factory is self.parts[-1][0]:
+                msgs, tags = factory.build(level, i)
+                tags["class"] = factory.spec.name
+                return msgs, tags
+        raise AssertionError("unreachable")
+
+
+def parse_mix(text: str) -> list[tuple[WorkloadSpec, float]]:
+    """'chat-varlen:0.8,doc1500-reuse50:0.2' -> [(spec, 0.8), (spec, 0.2)]"""
+    parts = []
+    for item in text.split(","):
+        name, _, weight = item.partition(":")
+        parts.append((STANDARD[name.strip()], float(weight or 1)))
+    return parts
+
+
 def load_sharegpt_prompts(path: Path, min_chars: int = 16) -> list[str]:
     """First human turn of each conversation in a ShareGPT-format JSON file."""
     data = json.loads(path.read_text())
