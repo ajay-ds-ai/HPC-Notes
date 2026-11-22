@@ -196,3 +196,22 @@ changed. Mistakes stay in: they are part of the method.
   2.59 → 0.08 s (32×)** → vLLM 9.9 req/s, 0.07 s. p95 ≤ 10 s capacity: serial 1.8, static 2.8, both of ours ≥ 16.
   On the right stack, graphs alone triple throughput (the earlier "1.9×" was 4.57's slow masked attention). Continuous batching
   is about latency, not throughput; the last 1.6× is paged attention. Report §VI updated.
+
+## 2026-11-22 (evening): NVIDIA AIPerf as an independent harness (cross-check)
+- **Integration:** `capbench/aiperf_adapter.py` converts AIPerf's per-request `profile_export.jsonl` (start/end ns, TTFT, request
+  latency, inter-chunk latencies, ISL/OSL, errors) into our requests.jsonl; `scripts/aiperf_run.py` is a drop-in for
+  `capbench.loadgen` (one `aiperf profile` per level, our GPU/vLLM telemetry alongside); run_matrix takes `"harness": "aiperf"`.
+  AIPerf 0.14.0 lives in its own venv (locally `~/venvs/aiperf`, on Kaggle `/kaggle/aiperf_env`).
+- **Laptop cross-check (vLLM 0.19, 0.5B, chat, 64-token answers):** at 8 users ours 13.4 req/s, TPOT 9.0 ms, p50 0.611 s;
+  AIPerf defaults 9.2 req/s, TPOT 11.0 ms, p50 0.739 s. Diagnosis, one variable at a time:
+  1. First AIPerf run at 8 users: p95 TTFT 8.6 s. That was vLLM's one-time cold start for a new batch shape; AIPerf's 5 s warm-up
+     ended with the warm-up requests still in flight. On a warm server: 0.073 s.
+  2. Not CPU contention: AIPerf's timing manager does use ~36% of a CPU, but pinning vLLM to core 0 and the load generator to
+     core 1 changed nothing; 1 worker / 1 record processor changed nothing.
+  3. **Sampling:** AIPerf does not set temperature, so vLLM samples at its default 1.0; our harness decodes greedily. With
+     `temperature:0` AIPerf's TPOT drops 11.0 → 9.9 ms (ours 9.0) and p50 0.739 → 0.663 s (ours 0.611). The wrapper now always
+     sends temperature 0.
+  4. **Closed-loop drive:** Little's law gives AIPerf only 6.6–7.3 requests in flight at concurrency 8 (ours 8.06), so its throughput
+     reads ~25% lower. Per-request metrics agree within ~10%; throughput comparisons must use Little's law.
+- Lesson for the report: two independent harnesses agree on per-request latency once request semantics match. "Benchmark X says
+  Y req/s" is meaningless without the sampling settings and the achieved concurrency. E0 on the T4 now carries native vs AIPerf configs.

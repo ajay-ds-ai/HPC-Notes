@@ -111,6 +111,10 @@ def main():
        f"--out {WORK}/results/graph_decode_check_t4.csv 2>&1 | grep -vE 'Loading weights' | tail -8", cwd=root)
     sh("python scripts/continuous_batching_check.py Qwen/Qwen2.5-0.5B-Instruct 2>&1 | grep -vE 'Loading weights' | tail -4",
        cwd=root)
+    # NVIDIA AIPerf for harness cross-checks, in its own venv so its dependencies cannot touch vLLM's.
+    if sh("python -m venv /kaggle/aiperf_env && /kaggle/aiperf_env/bin/pip install -q aiperf 2>&1 | tail -2") == 0:
+        os.environ["AIPERF_BIN"] = "/kaggle/aiperf_env/bin/aiperf"
+        sh("/kaggle/aiperf_env/bin/aiperf --version")
     matrix_ids = " ".join(x for x in ONLY.split() if x != "E12_profile")
     if matrix_ids:
         sh(f"python scripts/run_matrix.py {MATRIX} --only {matrix_ids}", cwd=root)

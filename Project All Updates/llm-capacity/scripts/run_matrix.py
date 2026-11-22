@@ -104,7 +104,10 @@ def run_job(exp_id: str, cfg: dict, rep: int, args) -> str:
         if not wait_ready(url, proc, args.ready_timeout):
             status = "server failed to start (see server.log)"
             return status
-        lg = [sys.executable, "-m", "capbench.loadgen", "--base-url", url, "--model", cfg["model"],
+        # The load generator: ours (default) or NVIDIA AIPerf as an independent cross-check.
+        harness = cfg.get("harness", "capbench")
+        entry = ["-m", "capbench.loadgen"] if harness == "capbench" else ["scripts/aiperf_run.py"]
+        lg = [sys.executable, *entry, "--base-url", url, "--model", cfg["model"],
               "--out", str(out), "--run-id", f"{exp_id}-{name}-r{rep}", "--server-cmd", server_cmd,
               "--tag", f"experiment={exp_id}", "--tag", f"config={name}", "--tag", f"repeat={rep}"]
         for k, v in cfg.get("tags", {}).items():

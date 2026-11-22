@@ -274,3 +274,30 @@ def test_energy_from_gpu_log(tmp_path):
     assert abs(e.energy_j - 3500) < 40                                # 70 W x 50 s
     assert abs(e.j_per_request - 35) < 0.5 and abs(e.output_tokens_per_j - 256 * 50 / 3500) < 0.05
     assert e.power_capped_share == 1.0 and abs(e.sm_clock_mhz - 1350) < 1
+
+
+# --- AIPerf adapter --------------------------------------------------------------------------
+from capbench import aiperf_adapter  # noqa: E402
+
+
+def test_aiperf_record_conversion(tmp_path):
+    ok = {"metadata": {"request_start_ns": 1_000_000_000_000, "request_end_ns": 1_000_600_000_000,
+                       "benchmark_phase": "profiling", "was_cancelled": False, "x_request_id": "a"},
+          "metrics": {"input_sequence_length": {"value": 550, "unit": "tokens"},
+                      "time_to_first_token": {"value": 250.0, "unit": "ms"},
+                      "request_latency": {"value": 600.0, "unit": "ms"},
+                      "inter_chunk_latency": {"value": [5.0, 6.0], "unit": "ms"},
+                      "output_sequence_length": {"value": 3, "unit": "tokens"}}, "error": None}
+    bad = {"metadata": {"request_start_ns": 1_000_100_000_000, "request_end_ns": 1_000_100_500_000,
+                        "was_cancelled": False}, "metrics": {},
+           "error": {"code": 500, "type": "ServerError", "message": "boom"}}
+    f = tmp_path / "profile_export.jsonl"
+    f.write_text(json.dumps(ok) + "\n" + json.dumps(bad) + "\n")
+    rows = aiperf_adapter.convert_level(aiperf_adapter.find_export(tmp_path), "L0", 4)
+    r0, r1 = rows
+    assert r0["ok"] and abs(r0["ttft"] - 0.25) < 1e-9 and abs(r0["latency"] - 0.6) < 1e-9
+    assert r0["itl"] == [0.005, 0.006] and r0["output_tokens"] == 3 and r0["prompt_tokens"] == 550
+    assert abs(r0["t_end"] - (1000.6)) < 1e-6 and abs(r0["t_first"] - 1000.25) < 1e-6
+    assert not r1["ok"] and "ServerError" in r1["err"]
+    meta = aiperf_adapter.level_meta(rows, "L0", 4, "closed", 45)
+    assert meta["level_start"] == 1000.0 and meta["warmup_s"] == 0.0
