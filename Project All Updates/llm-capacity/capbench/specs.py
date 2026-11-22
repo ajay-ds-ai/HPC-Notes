@@ -115,3 +115,48 @@ def decode_arithmetic_intensity(model: ModelSpec, batch: int, context: int, dtyp
 
 def prefill_floor_s(model: ModelSpec, gpu: GPUSpec, tokens: int) -> float:
     return tokens * model.prefill_flops_per_token(tokens) / gpu.peak_fp16_tensor_flops
+
+
+# ------------------------------------------------------------------------------------------
+# Tensor parallelism over PCIe: the "network roofline" of a TP layer (Megatron-style split)
+# ------------------------------------------------------------------------------------------
+@dataclass(frozen=True)
+class LinkSpec:
+    name: str
+    bw_bytes: float  # sustained all-reduce bus bandwidth per direction
+    latency_s: float  # per all-reduce launch + synchronisation latency
+
+
+# Kaggle's 2xT4 sit on PCIe 3.0 x16 (15.75 GB/s theoretical per direction). Without peer-to-peer,
+# NCCL stages through host memory, roughly halving it. Both are assumptions to be checked against
+# E11; the latency is a typical small-message NCCL all-reduce over PCIe.
+LINKS = {
+    "pcie3_p2p": LinkSpec("PCIe 3.0 x16, peer-to-peer", 12e9, 25e-6),
+    "pcie3_host": LinkSpec("PCIe 3.0 x16, via host memory", 6e9, 40e-6),
+}
+
+
+def tp_allreduce_bytes_per_token(model: ModelSpec, dtype_bytes: float = 2) -> float:
+    """Megatron TP needs two all-reduces of the hidden state per layer (after attention and after the MLP)."""
+    return 2 * model.n_layers * model.d_model * dtype_bytes
+
+
+def tp_comm_time_s(model: ModelSpec, link: LinkSpec, tokens: int, n_gpus: int = 2) -> float:
+    """Ring all-reduce: each GPU moves 2(n-1)/n of the message; 2 x layers all-reduces per forward pass."""
+    n_allreduce = 2 * model.n_layers
+    bytes_moved = tp_allreduce_bytes_per_token(model) * tokens * 2 * (n_gpus - 1) / n_gpus
+    return n_allreduce * link.latency_s + bytes_moved / link.bw_bytes
+
+
+def tp_communication_intensity(model: ModelSpec, n_gpus: int = 2) -> float:
+    """FLOPs per byte sent over the link, per token: the x-axis of a network roofline."""
+    flops = 2 * model.params_non_embedding / n_gpus
+    return flops / (tp_allreduce_bytes_per_token(model) * 2 * (n_gpus - 1) / n_gpus)
+
+
+def tp_predicted_speedup(model: ModelSpec, link: LinkSpec, single_gpu_time_s: float, tokens: int,
+                         n_gpus: int = 2, parallel_fraction: float = 1.0) -> float:
+    """Speed-up of one forward pass of `tokens` tokens: the parallel part splits n ways, the rest
+    (parallel_fraction < 1: sampling, scheduling) does not, and the all-reduces are added on top."""
+    t = single_gpu_time_s * (parallel_fraction / n_gpus + (1 - parallel_fraction)) + tp_comm_time_s(model, link, tokens, n_gpus)
+    return single_gpu_time_s / t

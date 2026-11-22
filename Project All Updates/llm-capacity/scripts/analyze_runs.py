@@ -27,13 +27,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from capbench import slo, stats  # noqa: E402
+from capbench import energy, slo, stats  # noqa: E402
 from make_report_assets import INK, MARKERS, save, write_table  # noqa: E402  (shared style)
 
 PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
 METRICS = ["req_per_s", "out_tokens_per_s", "ttft_p50", "ttft_p95", "lat_p50", "lat_p95", "lat_p99",
            "tpot_mean_ms", "itl_p50_ms", "itl_p99_ms", "in_flight_mean", "errors"] + \
-          [f"goodput_{s.name}" for s in slo.ALL_SLOS]
+          [f"goodput_{s.name}" for s in slo.ALL_SLOS] + \
+          ["power_w", "j_per_request", "j_per_output_token", "output_tokens_per_j", "sm_clock_mhz", "power_capped_share"]
 
 
 def load_all(runs_root: Path) -> pd.DataFrame:
@@ -42,6 +43,12 @@ def load_all(runs_root: Path) -> pd.DataFrame:
         rep_dir = lv.parent
         man = json.loads((rep_dir / "manifest.json").read_text())
         d = pd.read_csv(lv)
+        try:  # energy and clocks from the run's GPU log (D2); absent for runs without telemetry
+            e = energy.level_energy(rep_dir)
+            if "power_w" in e:
+                d = d.merge(e.drop(columns=["level_value"]), on="level", how="left")
+        except Exception as ex:  # a malformed log must not stop the analysis
+            print(f"   (no energy for {rep_dir}: {type(ex).__name__})")
         d["experiment"], d["config"], d["repeat"] = rep_dir.parts[-3], rep_dir.parts[-2], int(rep_dir.name[3:])
         d["mode"] = man["mode"]
         frames.append(d)
@@ -102,7 +109,9 @@ def capacity_table(df: pd.DataFrame) -> pd.DataFrame:
 def figure(exp: str, summ: pd.DataFrame, mode: str):
     panels = [("req_per_s", "Completed requests / s"), ("lat_p95", "p95 end-to-end latency (s)"),
               ("ttft_p95", "p95 TTFT (s)"), ("tpot_mean_ms", "Mean time per output token (ms)")]
-    fig, axes = plt.subplots(1, 4, figsize=(10, 2.8))
+    if "output_tokens_per_j" in summ and summ["output_tokens_per_j"].notna().any():
+        panels.append(("output_tokens_per_j", "Output tokens per joule"))
+    fig, axes = plt.subplots(1, len(panels), figsize=(2.5 * len(panels), 2.8))
     for (cfg, g), color, mk in zip(summ.groupby("config"), PALETTE, MARKERS * 2):
         g = g.sort_values("level_value")
         for ax, (m, lab) in zip(axes, panels):
@@ -132,6 +141,11 @@ def main():
         summ = stats.across_repeats(d, ["config", "level_value"], metrics)
         cols = ["config", "level_value", "n_repeats"] + [c for m in ("req_per_s", "lat_p95", "ttft_p95", "tpot_mean_ms")
                                                          for c in (m, m + "_ci95", m + "_cv")]
+        ecols = [c for m in ("power_w", "output_tokens_per_j", "j_per_request", "sm_clock_mhz", "power_capped_share")
+                 for c in (m, m + "_ci95") if c in summ]
+        if ecols:
+            write_table(summ[["config", "level_value", "n_repeats"] + ecols].round(3), f"{a.prefix + exp}_energy",
+                        f"{exp}: power, energy efficiency and clocks per level (active GPUs only), mean and 95% CI over repeats")
         name = a.prefix + exp
         write_table(summ[cols].round(3), f"{name}_summary", f"{exp}: mean, 95% CI half-width and CV over repeats")
         if a.n_boot and d["mode"].iloc[0] == "closed":

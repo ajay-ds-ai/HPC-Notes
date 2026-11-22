@@ -199,3 +199,78 @@ def test_router_end_to_end(tmp_path, policy):
     assert man["cache_resets"] == ["HTTP 200"]
     for lp in loops:
         lp.call_soon_threadsafe(lp.stop)
+
+
+# --- scaling (D1) and energy (D2) ------------------------------------------------------------
+from capbench import energy, scaling  # noqa: E402
+
+
+def test_amdahl_round_trip():
+    for f in (0.0, 0.1, 0.4):
+        assert abs(scaling.amdahl_serial_fraction(scaling.amdahl_speedup(f, 2), 2) - f) < 1e-12
+
+
+def _fake_e11(root: Path):
+    """Single GPU saturates at 1.5 req/s; DP doubles it; TP gives 1.8x and faster single requests."""
+    def x1(n):
+        return min(n, 8) * 0.19
+    specs_ = {"single-doc": (x1, 2.0, 0.60), "dp2-jsq-doc": (lambda n: 2 * x1(n / 2), 2.0, 0.60),
+              "tp2-doc": (lambda n: 1.8 * x1(n), 1.2, 0.33)}
+    for cfg, (fx, lat1, ttft1) in specs_.items():
+        for rep in range(3):
+            d = root / "E11_two_gpus" / cfg / f"rep{rep}"
+            d.mkdir(parents=True)
+            levels = [1, 4, 8, 16, 32]
+            rows = [{"level": f"L{i}", "level_value": n, "mode": "closed", "req_per_s": fx(n) * (1 + 0.01 * rep),
+                     "out_tokens_per_s": 128 * fx(n), "lat_p50": max(lat1, n / max(fx(n), 1e-9)),
+                     "lat_p95": 1.2 * max(lat1, n / max(fx(n), 1e-9)), "ttft_p50": ttft1, "ttft_p95": ttft1,
+                     "tpot_mean_ms": 20 if cfg != "tp2-doc" else 12, "prompt_tokens_mean": 1540}
+                    for i, n in enumerate(levels)]
+            pd.DataFrame(rows).to_csv(d / "levels.csv", index=False)
+            (d / "manifest.json").write_text(json.dumps({"mode": "closed", "levels_meta": [
+                {"level": f"L{i}", "level_value": n, "level_start": 0, "warmup_s": 0, "measure_s": 45}
+                for i, n in enumerate(levels)]}))
+
+
+def test_scaling_analysis_on_synthetic_e11(tmp_path):
+    _fake_e11(tmp_path)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from analyze_runs import METRICS, load_all
+    df = load_all(tmp_path)
+    summ = stats.across_repeats(df, ["config", "level_value"], [m for m in METRICS if m in df.columns])
+    s = scaling.strong_scaling(summ, "single-doc", "dp2-jsq-doc")
+    assert abs(s.set_index("level").loc[32, "efficiency"] - 1.0) < 0.02  # both saturated: DP doubles throughput
+    w = scaling.weak_scaling(summ, "single-doc", "dp2-jsq-doc")
+    assert abs(w.set_index("users_per_gpu").loc[16, "weak_efficiency"] - 1.0) < 0.02
+    lat = scaling.latency_speedup(summ, "single-doc", "tp2-doc")
+    assert abs(lat["prefill_speedup"] - 0.60 / 0.33) < 0.01
+    assert 0 < lat["prefill_serial_fraction"] < 0.2  # 1.82x on 2 GPUs -> Amdahl f ~ 0.10
+
+
+def test_tp_model_sanity():
+    m, link = specs.QWEN25["Qwen/Qwen2.5-1.5B-Instruct"], specs.LINKS["pcie3_p2p"]
+    assert specs.tp_allreduce_bytes_per_token(m) == 2 * 28 * 1536 * 2
+    s_pf = specs.tp_predicted_speedup(m, link, 0.56, 1408)
+    s_dec = specs.tp_predicted_speedup(m, link, 0.015, 1)
+    assert 1.5 < s_pf < 2.0 and s_dec < s_pf  # small decode steps pay relatively more all-reduce latency
+
+
+def test_energy_from_gpu_log(tmp_path):
+    d = tmp_path / "run"
+    d.mkdir()
+    t0 = 1000.0
+    lines = ["unix_time,timestamp,index,utilization.gpu,utilization.memory,memory.used,power.draw,clocks.sm,clocks.mem,"
+             "temperature.gpu,clocks_throttle_reasons.active"]
+    for k in range(0, 201):  # 0.5 s samples over 100 s; GPU 0 busy at 70 W, GPU 1 idle at 14 W
+        t = t0 + 0.5 * k
+        lines.append(f"{t},x,0,100,50,12000,70.0,1350,5000,60,0x0000000000000004")
+        lines.append(f"{t},x,1,0,0,0,14.0,300,405,45,0x0000000000000001")
+    (d / "gpu.csv").write_text("\n".join(lines) + "\n")
+    (d / "manifest.json").write_text(json.dumps({"levels_meta": [
+        {"level": "L0", "level_value": 4, "level_start": t0, "warmup_s": 10, "measure_s": 50}]}))
+    pd.DataFrame([{"level": "L0", "level_value": 4, "req_per_s": 2.0, "out_tokens_per_s": 256.0}]).to_csv(d / "levels.csv", index=False)
+    e = energy.level_energy(d).iloc[0]
+    assert e.active_gpus == 1 and abs(e.power_w - 70) < 0.5          # idle GPU excluded
+    assert abs(e.energy_j - 3500) < 40                                # 70 W x 50 s
+    assert abs(e.j_per_request - 35) < 0.5 and abs(e.output_tokens_per_j - 256 * 50 / 3500) < 0.05
+    assert e.power_capped_share == 1.0 and abs(e.sm_clock_mhz - 1350) < 1

@@ -304,12 +304,12 @@
     },
     {
       "id": "E11_two_gpus",
-      "question": "Scale-up vs scale-out on Kaggle's 2xT4 (PCIe, no NVLink): tensor parallelism vs two replicas behind our router (round-robin vs join-shortest-queue), against one GPU.",
-      "hypothesis": "TP=2 speeds long-prompt prefill < 1.6x because each layer's all-reduce crosses PCIe; two replicas give ~1.9-2x saturated throughput but no single-request speed-up. With variable answer lengths, JSQ has lower p95 latency than round-robin at equal throughput (N=2: power-of-two-choices = JSQ).",
+      "question": "Scale-up vs scale-out on Kaggle's 2xT4 (PCIe, no NVLink): tensor parallelism vs two replicas behind our router (round-robin vs join-shortest-queue), against one GPU. Includes strong scaling (same load, 1 vs 2 GPUs) and weak scaling (load doubled with GPUs: single@N vs 2-GPU@2N).",
+      "hypothesis": "TP=2 speeds long-prompt prefill < 1.6x because each layer's all-reduce crosses PCIe; two replicas give ~1.9-2x saturated throughput but no single-request speed-up. With variable answer lengths, JSQ has lower p95 latency than round-robin at equal throughput (N=2: power-of-two-choices = JSQ). Strong-scaling efficiency at saturation: DP ~0.9-1.0, TP lower (per-layer all-reduce over PCIe); weak-scaling efficiency X_2(2N) / (2 X_1(N)) >= 0.9 for DP. Amdahl serial fraction from TP single-request prefill speed-up.",
       "configs": [
         {
           "name": "single-doc",
-          "load": "--workload doc1500-unique --levels 4,8,16,32 --warmup-s 10 --measure-s 45"
+          "load": "--workload doc1500-unique --levels 1,4,8,16,32 --warmup-s 10 --measure-s 45"
         },
         {
           "name": "tp2-doc",
@@ -318,7 +318,7 @@
             "VLLM_SERVER_DEV_MODE": "1"
           },
           "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --tensor-parallel-size 2",
-          "load": "--workload doc1500-unique --levels 4,8,16,32 --warmup-s 10 --measure-s 45"
+          "load": "--workload doc1500-unique --levels 1,4,8,16,32 --warmup-s 10 --measure-s 45"
         },
         {
           "name": "dp2-rr-doc",
@@ -327,7 +327,7 @@
             "VLLM_SERVER_DEV_MODE": "1"
           },
           "server": "bash servers/launch_dp.sh {model} {port} round_robin",
-          "load": "--workload doc1500-unique --levels 4,8,16,32 --warmup-s 10 --measure-s 45"
+          "load": "--workload doc1500-unique --levels 1,4,8,16,32 --warmup-s 10 --measure-s 45"
         },
         {
           "name": "dp2-jsq-doc",
@@ -336,11 +336,11 @@
             "VLLM_SERVER_DEV_MODE": "1"
           },
           "server": "bash servers/launch_dp.sh {model} {port} jsq",
-          "load": "--workload doc1500-unique --levels 4,8,16,32 --warmup-s 10 --measure-s 45"
+          "load": "--workload doc1500-unique --levels 1,4,8,16,32 --warmup-s 10 --measure-s 45"
         },
         {
           "name": "single-chat",
-          "load": "--workload chat-varlen --levels 16,64,128 --warmup-s 10 --measure-s 45"
+          "load": "--workload chat-varlen --levels 16,32,64,128 --warmup-s 10 --measure-s 45"
         },
         {
           "name": "tp2-chat",
@@ -349,7 +349,7 @@
             "VLLM_SERVER_DEV_MODE": "1"
           },
           "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --tensor-parallel-size 2",
-          "load": "--workload chat-varlen --levels 16,64,128 --warmup-s 10 --measure-s 45"
+          "load": "--workload chat-varlen --levels 16,32,64,128,256 --warmup-s 10 --measure-s 45"
         },
         {
           "name": "dp2-rr-chat",
@@ -358,7 +358,7 @@
             "VLLM_SERVER_DEV_MODE": "1"
           },
           "server": "bash servers/launch_dp.sh {model} {port} round_robin",
-          "load": "--workload chat-varlen --levels 16,64,128 --warmup-s 10 --measure-s 45"
+          "load": "--workload chat-varlen --levels 16,32,64,128,256 --warmup-s 10 --measure-s 45"
         },
         {
           "name": "dp2-jsq-chat",
@@ -367,7 +367,7 @@
             "VLLM_SERVER_DEV_MODE": "1"
           },
           "server": "bash servers/launch_dp.sh {model} {port} jsq",
-          "load": "--workload chat-varlen --levels 16,64,128 --warmup-s 10 --measure-s 45"
+          "load": "--workload chat-varlen --levels 16,32,64,128,256 --warmup-s 10 --measure-s 45"
         }
       ]
     },

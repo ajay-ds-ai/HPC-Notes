@@ -121,5 +121,16 @@ result and still goes in the report.
 - 22 Nov 2026 (later): E2 chat switched to variable answer lengths (16–256), because fixed lengths hide static
   batching's head-of-line blocking (found on the laptop). H12 added after laptop microbenchmarks showed that
   ~75% of an eager HF decode step is CPU launch overhead; E2 gains two `--cuda-graphs` configurations.
+- 22 Nov 2026 (evening): deeper work D1/D2. E11 gains level 1 (single-request TP speed-up) and doubled-load levels for weak
+  scaling; `capbench/scaling.py` and `scripts/scaling_analysis.py` compute strong/weak efficiency and the Amdahl serial fraction.
+  **First-principles TP prediction, frozen before any E11 data** (`capbench/specs.py`, Megatron split, two all-reduces of
+  the hidden state per layer, ring all-reduce over PCIe 3.0 x16 at 12 GB/s peer-to-peer or 6 GB/s via host):
+  prefill of a 1,408-token prompt 1.74–1.86× (all-reduce 22–43 ms of 560 ms); decode step at B = 1 1.54–1.68×
+  (56 all-reduces × 25–40 µs latency against a 15 ms step); at B = 32 1.73–1.83×. Communication intensity 7,616 FLOP/B
+  exceeds the PCIe ridge (5,417 FLOP/B at 12 GB/s), so TP prefill should be compute-bound, not link-bound. This **contradicts
+  H11's registered "< 1.6×" for prefill**. H11 stays as registered and E11 tests both; a measured speed-up well below 1.74×
+  means overheads outside the model (scheduling, sampling, the parallel fraction < 1), which the Amdahl fit quantifies.
+  D2: every run's 0.5 s GPU log now yields power, energy per request and per output token, tokens per joule, mean SM clock
+  and the power-capped share of samples (`capbench/energy.py`).
 - 22 Nov 2026 (later): enhancement plan Tier A. E13 (attention backend, H13) added; E11 expanded with our data-parallel
   router (`servers/router.py`, `servers/launch_dp.sh`) to compare scale-up vs scale-out (H11 sharpened, H14 added).

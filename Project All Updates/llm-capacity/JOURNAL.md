@@ -143,3 +143,18 @@ changed. Mistakes stay in: they are part of the method.
   The remaining gap at 16 users (3× throughput, 70× TTFT: 4.5 s vs 0.07 s) is static batching's head-of-line blocking,
   which only continuous batching removes. **The ladder now separates the two optimisations: graphs fix launch overhead;
   continuous batching fixes head-of-line blocking.**
+
+## 2026-11-22 (evening): deeper work D1 (scaling) and D2 (energy)
+- **D2, energy (`capbench/energy.py`), first readings:**
+  - T4 + vLLM, chat: 1.06 J per output token at 1 user, 0.28 J at 4 users. Batching is 3.8× more energy-efficient.
+    Even one user drives the T4 to its 70 W cap (100% of samples power-capped), at only 1,020 MHz SM clock.
+  - T4 + HF serial: 65 W at 56% utilisation and 1,589 MHz: the GPU idles between Python launches yet still burns power;
+    2.0 J per token, twice vLLM's single-user cost.
+  - **Under load the T4 is power-capped, not thermally limited:** median 68 W of 70 W, SM clock 1,350 MHz vs 1,590 max,
+    software power-cap throttle in 42% of all samples and 100% while vLLM runs. Part of the "23% of peak" for prefill GEMMs is
+    simply the clock the 70 W cap allows (1,350/1,590 = 85%).
+  - Laptop: our CUDA graphs raise GPU power 25 → 64 W (the GPU stops idling between launches) yet improve tokens per
+    joule 1.2 → 1.6 at 1 user, because the work finishes ~3× sooner. vLLM reaches 21 tokens/J at 16 users vs 1.2 for HF serial.
+- **D1, scaling:** E11 extended (level 1; doubled-load levels for weak scaling); scaling module and script; TP communication
+  model in specs. Its prediction (TP prefill 1.74–1.86×) contradicts H11's guess (< 1.6×) and is frozen in PROTOCOL.md before the data.
+  Tested end to end on synthetic E11 data with known answers (19 tests pass).
