@@ -1,0 +1,78 @@
+{
+  "run_id": "L1_calib_prefill-isl128-r0",
+  "argv": [
+    "/home/anrd/git/HPC-Notes/Project All Updates/llm-capacity/capbench/loadgen.py",
+    "--base-url",
+    "http://127.0.0.1:8031",
+    "--model",
+    "Qwen/Qwen2.5-0.5B-Instruct",
+    "--out",
+    "/home/anrd/git/HPC-Notes/Project All Updates/llm-capacity/results/local_rtx3050ti/runs/L1_calib_prefill/isl128/rep0",
+    "--run-id",
+    "L1_calib_prefill-isl128-r0",
+    "--server-cmd",
+    "vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031 --no-enable-prefix-caching",
+    "--tag",
+    "experiment=L1_calib_prefill",
+    "--tag",
+    "config=isl128",
+    "--tag",
+    "repeat=0",
+    "--workload",
+    "{\"name\":\"isl128\",\"kind\":\"doc\",\"input_tokens\":128,\"output_tokens\":8}",
+    "--levels",
+    "1",
+    "--warmup-s",
+    "3",
+    "--measure-s",
+    "20"
+  ],
+  "workload": {
+    "name": "isl128",
+    "kind": "doc",
+    "input_tokens": 128,
+    "output_tokens": 8,
+    "output_tokens_min": 0,
+    "reuse": 0.0,
+    "dataset_path": null
+  },
+  "mode": "closed",
+  "levels": "1",
+  "warmup_s": 3.0,
+  "measure_s": 20.0,
+  "think_s": 0.0,
+  "arrival": "poisson",
+  "cv": 2.0,
+  "fixed_output": true,
+  "server_cmd": "vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031 --no-enable-prefix-caching",
+  "tags": {
+    "experiment": "L1_calib_prefill",
+    "config": "isl128",
+    "repeat": "0"
+  },
+  "env": {
+    "timestamp_utc": "2026-11-22T09:23:29+00:00",
+    "python": "3.12.2",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "cpu_count": 4,
+    "cpu_model": "AMD Ryzen 9 5900HX with Radeon Graphics",
+    "hostname": "AndroiddhGamor",
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU, 4096 MiB, 566.07, 8.6, [N/A], 2100 MHz, 6001 MHz",
+    "torch": "2.10.0+cu128",
+    "vllm": "0.19.0",
+    "transformers": "4.57.6",
+    "aiohttp": "3.14.5"
+  },
+  "levels_meta": [
+    {
+      "level": "L0",
+      "level_value": 1.0,
+      "mode": "closed",
+      "level_start": 1795339413.294519,
+      "warmup_s": 3.0,
+      "measure_s": 20.0,
+      "in_flight_mean": 1.0
+    }
+  ],
+  "server_version": "{\"version\":\"0.19.0\"}"
+}

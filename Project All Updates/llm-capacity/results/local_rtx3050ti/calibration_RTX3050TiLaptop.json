@@ -1,0 +1,24 @@
+{
+  "frozen_at": "2026-11-22T15:03:40",
+  "gpu": "RTX3050TiLaptop",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "fitted_on": [
+    "L1_calib_prefill",
+    "L1_calib_decode"
+  ],
+  "prefill_per_token_s": 8.530928088803372e-05,
+  "prefill_per_token_ctx_s": 1.1936390462633308e-08,
+  "step_overhead_s": 0.0,
+  "weight_stream_s": 0.009646977293530139,
+  "decode_per_ctx_token_s": 2.4283683700156874e-07,
+  "client_overhead_s": 0.01519628554124666,
+  "train_rmsle": 0.1465177621195693,
+  "interpretation": {
+    "linear_TFLOPs": 8.388924540804378,
+    "linear_pct_of_peak": 55.19029303160776,
+    "t_w_ms": 9.646977293530139,
+    "t_w_floor_ms": 5.145429333333333,
+    "kv_read_GBps": 50.60187800057954,
+    "attention_share_at_1500": 0.0949728769874134
+  }
+}

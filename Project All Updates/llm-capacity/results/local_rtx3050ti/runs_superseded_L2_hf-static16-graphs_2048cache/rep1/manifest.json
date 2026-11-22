@@ -1,0 +1,96 @@
+{
+  "run_id": "L2_baseline_ladder-hf-static16-graphs-r1",
+  "argv": [
+    "/home/anrd/git/HPC-Notes/Project All Updates/llm-capacity/capbench/loadgen.py",
+    "--base-url",
+    "http://127.0.0.1:8031",
+    "--model",
+    "Qwen/Qwen2.5-0.5B-Instruct",
+    "--out",
+    "/home/anrd/git/HPC-Notes/Project All Updates/llm-capacity/results/local_rtx3050ti/runs/L2_baseline_ladder/hf-static16-graphs/rep1",
+    "--run-id",
+    "L2_baseline_ladder-hf-static16-graphs-r1",
+    "--server-cmd",
+    "python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching static --max-batch 16 --cuda-graphs --port 8031",
+    "--tag",
+    "experiment=L2_baseline_ladder",
+    "--tag",
+    "config=hf-static16-graphs",
+    "--tag",
+    "repeat=1",
+    "--workload",
+    "chat-varlen",
+    "--levels",
+    "1,4,16",
+    "--warmup-s",
+    "5",
+    "--measure-s",
+    "20"
+  ],
+  "workload": {
+    "name": "chat-varlen",
+    "kind": "chat",
+    "input_tokens": 0,
+    "output_tokens": 256,
+    "output_tokens_min": 16,
+    "reuse": 0.0,
+    "dataset_path": null
+  },
+  "mode": "closed",
+  "levels": "1,4,16",
+  "warmup_s": 5.0,
+  "measure_s": 20.0,
+  "think_s": 0.0,
+  "arrival": "poisson",
+  "cv": 2.0,
+  "fixed_output": true,
+  "server_cmd": "python servers/hf_baseline_server.py --model Qwen/Qwen2.5-0.5B-Instruct --batching static --max-batch 16 --cuda-graphs --port 8031",
+  "tags": {
+    "experiment": "L2_baseline_ladder",
+    "config": "hf-static16-graphs",
+    "repeat": "1"
+  },
+  "env": {
+    "timestamp_utc": "2026-11-22T09:12:00+00:00",
+    "python": "3.12.2",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "cpu_count": 4,
+    "cpu_model": "AMD Ryzen 9 5900HX with Radeon Graphics",
+    "hostname": "AndroiddhGamor",
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU, 4096 MiB, 566.07, 8.6, [N/A], 2100 MHz, 6001 MHz",
+    "torch": "2.10.0+cu128",
+    "vllm": "0.19.0",
+    "transformers": "4.57.6",
+    "aiohttp": "3.14.5"
+  },
+  "levels_meta": [
+    {
+      "level": "L0",
+      "level_value": 1.0,
+      "mode": "closed",
+      "level_start": 1795338723.5523133,
+      "warmup_s": 5.0,
+      "measure_s": 20.0,
+      "in_flight_mean": 1.0
+    },
+    {
+      "level": "L1",
+      "level_value": 4.0,
+      "mode": "closed",
+      "level_start": 1795338751.8896017,
+      "warmup_s": 5.0,
+      "measure_s": 20.0,
+      "in_flight_mean": 4.0
+    },
+    {
+      "level": "L2",
+      "level_value": 16.0,
+      "mode": "closed",
+      "level_start": 1795338782.4665086,
+      "warmup_s": 5.0,
+      "measure_s": 20.0,
+      "in_flight_mean": 16.0
+    }
+  ],
+  "server_version": "{\"version\": \"hf-baseline-static-graphs\", \"torch\": \"2.10.0+cu128\"}"
+}

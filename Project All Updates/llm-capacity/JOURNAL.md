@@ -1,0 +1,145 @@
+# Experiment journal
+
+Dated, honest, and short. Each entry covers: what ran, what we expected, what happened, what we
+changed. Mistakes stay in: they are part of the method.
+
+## 2026-11-15 — Kaggle smoke test (vLLM 0.33.0, Qwen2.5-1.5B, T4)
+- **Ran:** short, shared-prefix, long and long-unique workloads at 1–80 users; prefix caching ON vs OFF.
+- **Expected:** a "knee" near 40 users for every workload.
+- **Happened:** the knee depends entirely on the workload: short chat still scales at 40 users;
+  unique 1,400-token documents saturate at 4–6 users and ~1.5 req/s.
+- **Mistake 1, cache contamination.** The first long-unique run reused prompt *i* at every level, so
+  levels ≥ 10 hit the prefix cache (TTFT dropped from 0.59 s to 0.10 s while load rose, which is
+  impossible). Fixed with a per-level offset and later with per-run salts. The run is kept but marked invalid.
+- **Mistake 2, server killed by a notebook interrupt.** Interrupting a cell killed the vLLM child process.
+  Fixed with `start_new_session=True`.
+- **Mistake 3, tokens/s across workloads.** Answer lengths differed (60 vs ~100 tokens), so tokens/s
+  ranked configurations wrongly. Compare requests/s, or fix the output length (now the default).
+- **Surprise:** prefix caching also cut per-token time (280 → 53 ms at 32 users), not only TTFT,
+  because prefill chunks no longer interrupt decode iterations.
+
+## 2026-11-22 — Analysis of the smoke-test data
+- **First principles held:** KV bytes/token = 2·28·2·128·2 = 28,672 B; predicted KV capacity within
+  0.05% of vLLM's log. Decode at B = 1 is 1 FLOP/byte against a T4 ridge of 203: memory-bound by a factor of 200.
+- **Queueing:** past the knee, p50 latency ≈ N / X_max (operational-analysis bound) to within 1–5%.
+- **Methodology flaw found:** the old harness computed throughput as requests / total wall time, so at
+  N = 80 with 160 requests (2 per user) ramp-up and drain dominate. The new harness uses a steady-state
+  window; the simulator has a `legacy` mode that replays the old procedure so old data stay usable.
+- **Model iterations (kept for the report, because the failures are informative):**
+  1. A single prefill rate (tok/s) predicted 0.44 s TTFT for 40 short prompts; measured 0.10 s.
+     So per-token prefill cost depends on length: attention grows with L².
+  2. Linear + quadratic prefill, additive decode cost: held-out throughput error 11–26%. The model
+     charged decode work on top of prefill work in mixed batches.
+  3. Per-iteration roofline, max(T·c1, t_w): decode tokens ride along in the prefill GEMM's weight read.
+     With the legacy measurement mode and a warm prefix cache, held-out throughput error is 4–15%.
+- **What the fitted parameters say:** linear layers reach ~15 TFLOP/s (23% of the 65 TFLOP/s peak);
+  attention is ~56% of a 1,400-token prefill but runs at < 1 TFLOP/s; decode attention reads KV at
+  ~41 GB/s (13% of 320 GB/s). Hypothesis H2: attention on Turing (Triton backend, no FA2) is the
+  real bottleneck. To be tested by profiling, not asserted.
+- **Open anomaly:** single-user TPOT (21–23 ms) is *higher* than at 5 users (17 ms) in the short and shared
+  runs. Candidates: GPU clocks drop at low utilisation; the first level runs right after warm-up.
+  The new harness logs SM clock and power at 2 Hz to decide.
+
+## 2026-11-22 (afternoon): local GPU checks (RTX 3050 Ti Laptop, sm_86, torch 2.14.1+cu126, transformers 5.24)
+- **HF baseline server works.** Qwen2.5-0.5B, serial: 0.55 req/s at both 1 and 4 users; TTFT at 4 users
+  5.6 s, about 3 x 1.83 s of queueing. Static batching (max 8): 4.0 req/s at 8 users with fixed 64-token answers.
+- **Design flaw caught before Kaggle:** with fixed answer lengths, static batching never waits for a
+  straggler, so E2 would have flattered the baseline. With lengths of 8–127 tokens, static batching at 8 users
+  fell to 2.1 req/s and median TTFT rose from 0.07 s to 1.9 s (head-of-line blocking). E2 now uses
+  `chat-varlen` (16–256 tokens).
+- **Transformers 5.24 renamed `past_key_values` to `cache`** (old name removed in 5.40). The server now detects which one it has.
+- **H2 evidence (attention kernel):** a prefill forward pass with attention forced to three kernels. Fused
+  (Flash / memory-efficient) attention is 4–8% of GPU time at 1–2k tokens; unfused (math) attention is
+  57–72%. The T4 calibrated share (48–64%) follows the unfused curve. This supports H2; the T4 trace is still needed.
+- **Profiler pitfall:** with only CUDA activity captured, the aten::scaled_dot_product_attention op was
+  invisible, and name-based kernel matching counted math-backend attention GEMMs as "gemm" (10% instead of 72%).
+  Fixed by capturing CPU ops and using the op's inclusive device time.
+- **Microbenchmarks (`scripts/microbench.py`, Qwen2.5-0.5B, HF eager, SDPA):**
+  - Prefill: t(L) fits a + max(c1·L, t_w) + c2·L²/2 within 1–3%. Linear layers reach 10.6–13.5 TFLOP/s (70–89%
+    of the 15.2 TFLOP/s FP16/FP32-accumulate peak; the spread between two runs is laptop clock variation). The
+    attention coefficient c2 is about 100× smaller than the T4's calibrated value: fused attention again.
+  - Decode: wall time is flat at 28–36 ms for any batch and context, but GPU-busy time (sum of kernel durations)
+    is 8.2 ms + 0.33 µs·B·ctx. So **~75% of an eager HF decode step is CPU kernel-launch overhead**: the GPU
+    idles between launches. This explains the weak HF baseline and motivates E7 (CUDA graphs).
+  - GPU-side decode floor 8.2 ms vs roofline 5.1 ms (weights / 192 GB/s): 62% of DRAM bandwidth. Memory-bound,
+    as H3 predicts. KV reads reach only ~37 GB/s effective (19% of peak), the same kind of inefficiency as
+    the T4 (13%).
+  - Method note: wall-clock CUDA-event timing of a launch-bound step measures the CPU, not the GPU. Always
+    report both.
+
+## 2026-11-22 (evening): laptop vLLM (0.19.0, cu128; FlashAttention backend) and our CUDA-graph decoder
+- **Why 0.19, not 0.33:** vLLM ≥ 0.20 wheels need the CUDA 13 runtime; the laptop's Windows driver (566.07) supports
+  CUDA ≤ 12.7. CUDA 12.8 builds run there (minor-version compatibility). Laptop numbers are a second platform, never mixed with T4 data.
+- **Harness integration verified against real vLLM:** fixed output length (all 64), /tokenize, /reset_prefix_cache (200),
+  /metrics names, Little's law (N = 1.02 / 8.10 vs 1 / 8), reuse 50% → 52.8% token hit rate.
+- **Our CUDA-graph decoder (`servers/graph_decoder.py`):** 3.0–3.3× faster decode steps (30.2 → 9.2 ms at B = 1), equal
+  to vLLM's 9.2 ms TPOT and close to the 8.2 ms GPU-busy time. Tokens are 100% identical to an independent greedy reference.
+  - Debugging notes worth keeping: (1) comparing against `model.generate()` showed 55% agreement, a false alarm:
+    Qwen2.5's generation_config sets repetition_penalty = 1.1 and `generate()` applies it even with do_sample=False.
+    The right reference is plain greedy decoding with the default dynamic cache. (2) A step-by-step teacher-forced logit
+    comparison (max |Δlogit| ≤ 0.04, same argmax) located the problem in the reference, not the decoder. (3) The prefill
+    mask must span the whole static cache; this is now explicit in the code.
+- **L7 (vLLM CUDA graphs vs --enforce-eager):** TPOT 8.2 vs 18.6 ms at 1 user (2.2× throughput, p = 0.03); 14.7 vs 20.9 ms at
+  32 users. The gap shrinks with batch, as H8 predicts: launch overhead is per step, so batching amortises it.
+- **L3 (prefix reuse, 16 users):** 4.45 / 6.85 / 12.2 req/s at reuse 0 / 50 / 100%. The harmonic model of H4 predicts reuse
+  50% from the two endpoints as 6.5 req/s (measured 6.85, 5% off). The gain is nonlinear: 50% reuse buys far less than half the benefit.
+  Caching OFF with 50% reuse equals caching ON with 0% reuse (1.00–1.09×, not significant), as it should.
+- **Method lesson:** 2 repeats × 20 s windows gave throughput CVs of 5–20% and useless CIs (t = 12.7 at n = 2). The Kaggle
+  protocol's 3 repeats × 45 s windows is the minimum; laptop clocks add variance the T4 should not have.
+
+## 2026-11-22 (night): enhancements A1 and A2 built (Tier A of the enhancement plan)
+- **A1, E13 attention backend:** vLLM ≥ 0.19 picks the attention kernel with `--attention-backend` (the
+  VLLM_ATTENTION_BACKEND env var is gone). On the T4 the candidates are TRITON_ATTN (default) and FLEX_ATTENTION.
+  E13 measures single-user TTFT at 512 and 1,900 tokens (which isolates the quadratic term) and long-document load at 1/4/8
+  users, for both kernels. This closes the H2 loop: profile → hypothesis → change the kernel → measure.
+- **A2, our data-parallel router (`servers/router.py`):** an aiohttp streaming reverse proxy with round-robin, join-shortest-queue
+  and power-of-two-choices policies. It labels each replica's Prometheus metrics with replica="i" and exports its own in-flight
+  and sent counters. `servers/launch_dp.sh` starts one vLLM per GPU and the router, as a single server for run_matrix.
+  - Tested with two fake servers (pytest: policies, streaming, metric labels, cache-reset broadcast), and the full
+    run_matrix lifecycle with a stand-in `vllm` (start → load → stop, no orphaned processes).
+  - Design note: with 2 replicas, power-of-two-choices samples both, so it equals JSQ; E11 runs RR and JSQ only.
+- E11 is now the scale-up vs scale-out study: one GPU, TP=2, DP=2 with RR and with JSQ, on long documents and variable-length chat.
+  Matrix total: 16.1 GPU-h.
+
+## 2026-11-22 (night): A4 statistics and A5 fleet planner
+- **A4 (`capbench/stats.py`):** capacity-under-SLO now carries a 95% CI from a two-level bootstrap (resample repeats,
+  then requests in each level's window), with censoring flagged (">= N" when the SLO never broke). Comparisons report
+  ratio + bootstrap CI + Hedges' g + Welch p together; `repeats_needed(cv, half_width)` turns measured noise into a repeat count.
+  - Laptop: median throughput CV 13.5% (L3) → 10 repeats for a ±10% CI. The laptop resolves ~25% effects only; the T4 CV comes from E0.
+  - Caveat: with n = 2 the between-repeat bootstrap sees only two values and is too narrow. Headline claims need n ≥ 3.
+- **A5 (`scripts/plan_fleet.py`):** users per GPU by bisection on the simulator with a chat/document mix and exponential
+  think time, then GPUs = ceil(active users / users per GPU), cost at an assumed $0.35/T4-hour.
+  - Base case (10% active at peak, 30 s think, 20% document Q&A, half the documents shared, strict SLO): 134 users per T4;
+    1,000 employees fit on 1 T4, 5,000 need 4.
+  - Sensitivity for 1,000 employees: document share 0 → 50% changes users/T4 from 576 to 47 (12×); document reuse 0 → 100%
+    from 60 to 440; think time 10 → 60 s from 70 to 256; strict → relaxed from 134 to 328. **The workload mix, not headcount
+    or the SLO, decides the fleet.**
+  - Caveat: the chat-only point (576 users ≈ 17 req/s) extrapolates past the highest measured load; T4 E2/E5 runs will check it.
+
+## 2026-11-22 (night): laptop ladder, cross-hardware validation, and a corrected diagnosis
+- **Cross-hardware validation (`scripts/validate_transfer.py`):** calibrated only on the laptop's microbenchmarks (L1: single-user
+  TTFT sweep + decode batch sweep), frozen (`results/local_rtx3050ti/calibration_RTX3050TiLaptop.json`), then used to predict the
+  held-out L3/L7 load tests: median |error| 12.6% throughput, 10.9% p50 latency, 18% TTFT. The method transfers across GPUs,
+  vLLM versions (0.19 vs 0.33) and attention backends. The fitted attention share at 1,500 tokens is 9.5% on the laptop
+  (FlashAttention) vs 56% on the T4. That is a third, independent line of evidence for H2, after the profiler and Fig. 7.
+- **Ladder (L2, 0.5B, chat with 16–256-token answers):** capacity under p95 ≤ 10 s: HF serial 1.7 → HF static 2.4 →
+  **+ our CUDA graphs 6.7** → vLLM ≥ 16 users. Throughput at 16 users vs serial: static 6.9×, vLLM 39.6×.
+- **Correction (wrong diagnosis, now fixed):** at 16 users the graph server was *slower* than eager (TPOT 48 vs 37 ms).
+  I first blamed attention over-reading a 2,048-token static cache. A controlled re-test disagreed: with every cache in
+  VRAM, doubling the cache length costs only ~8% per step at B = 16 (10.6 vs 9.8 ms). The large slowdowns (94–104 ms per step)
+  appear only when the 2,048-length slots are allocated as well: 3,750 of 4,096 MiB before any request. On WSL the NVIDIA driver's
+  *system memory fallback* then silently places GPU allocations in host RAM. So the cause is **memory oversubscription on a 4 GB laptop
+  GPU**, not attention physics.
+  - Fixes: length-bucketed static caches (each batch uses the smallest of 512/1,024/2,048 that fits; this saves the ~8% and
+    a lot of memory) and a `--cache-lengths` flag; laptop runs use 512/1,024. With caches in VRAM, graphs are **2.8–3.4× faster than
+    eager at every batch size 1–16** (8.5–9.8 ms per step). Tokens are still 100% identical to the reference. The superseded run is
+    kept in `runs_superseded_L2_hf-static16-graphs_2048cache/`.
+  - On the T4 (15 GB) the 1.5B model plus all caches is ~7–8 GB, so this does not arise; E2 there uses the defaults.
+  - Lesson: a plausible physical story can be wrong. Isolate one variable at a time before writing it down, and log memory
+    alongside time.
+- **Re-run with fitted caches (512/1,024, all in VRAM):** at 16 users our graph server gives 3.28 req/s vs 1.73 for eager static
+  batching (1.9×) and 0.25 for serial (13.1×, p = 0.01); TPOT 20 vs 37 ms. p95 ≤ 10 s capacity rises from 2.4 to ≥ 16 users.
+  At 1 user the graph server's TPOT (9.5 ms) is within 15% of vLLM's (8.3 ms): launch overhead was nearly the whole gap.
+  The remaining gap at 16 users (3× throughput, 70× TTFT: 4.5 s vs 0.07 s) is static batching's head-of-line blocking,
+  which only continuous batching removes. **The ladder now separates the two optimisations: graphs fix launch overhead;
+  continuous batching fixes head-of-line blocking.**

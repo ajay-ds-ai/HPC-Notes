@@ -1,0 +1,131 @@
+{
+  "defaults": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port {port}",
+    "env": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    },
+    "repeats": 2
+  },
+  "experiments": [
+    {
+      "id": "L3_prefix_reuse",
+      "question": "E3 at reduced scale on an Ampere laptop (vLLM 0.19, FlashAttention backend).",
+      "hypothesis": "Same as H4: gain nonlinear in reuse; with fused attention the absolute prefill cost is lower than on the T4.",
+      "common": {
+        "load": "--workload doc1500-reuse50 --output-tokens 64 --levels 1,4,16 --warmup-s 5 --measure-s 20"
+      },
+      "configs": [
+        {
+          "name": "ON-reuse0",
+          "load": "--workload doc1500-unique --output-tokens 64 --levels 1,4,16 --warmup-s 5 --measure-s 20"
+        },
+        {
+          "name": "ON-reuse50"
+        },
+        {
+          "name": "ON-reuse100",
+          "load": "--workload doc1500-reuse100 --output-tokens 64 --levels 1,4,16 --warmup-s 5 --measure-s 20"
+        },
+        {
+          "name": "OFF-reuse50",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port {port} --no-enable-prefix-caching"
+        }
+      ]
+    },
+    {
+      "id": "L7_cuda_graphs",
+      "question": "E7 at reduced scale: how much do vLLM's CUDA graphs save per decode step on a laptop CPU?",
+      "hypothesis": "Eager TPOT at 1 user is several ms higher than with graphs; the gap shrinks with batch size.",
+      "common": {
+        "load": "--workload chat --output-tokens 128 --levels 1,8,32 --warmup-s 5 --measure-s 20"
+      },
+      "configs": [
+        {
+          "name": "graphs"
+        },
+        {
+          "name": "eager",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port {port} --enforce-eager"
+        }
+      ]
+    },
+    {
+      "id": "L1_calib_prefill",
+      "question": "Laptop calibration: single-user TTFT vs prompt length (prefix caching off).",
+      "hypothesis": "TTFT(L) = t0 + max(c1 L, t_w) + c2 L^2/2 with a small c2 (FlashAttention backend).",
+      "repeats": 1,
+      "common": {
+        "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port {port} --no-enable-prefix-caching"
+      },
+      "configs": [
+        {
+          "name": "isl128",
+          "load": "--workload '{\"name\":\"isl128\",\"kind\":\"doc\",\"input_tokens\":128,\"output_tokens\":8}' --levels 1 --warmup-s 3 --measure-s 20"
+        },
+        {
+          "name": "isl256",
+          "load": "--workload '{\"name\":\"isl256\",\"kind\":\"doc\",\"input_tokens\":256,\"output_tokens\":8}' --levels 1 --warmup-s 3 --measure-s 20"
+        },
+        {
+          "name": "isl512",
+          "load": "--workload '{\"name\":\"isl512\",\"kind\":\"doc\",\"input_tokens\":512,\"output_tokens\":8}' --levels 1 --warmup-s 3 --measure-s 20"
+        },
+        {
+          "name": "isl1024",
+          "load": "--workload '{\"name\":\"isl1024\",\"kind\":\"doc\",\"input_tokens\":1024,\"output_tokens\":8}' --levels 1 --warmup-s 3 --measure-s 20"
+        },
+        {
+          "name": "isl1536",
+          "load": "--workload '{\"name\":\"isl1536\",\"kind\":\"doc\",\"input_tokens\":1536,\"output_tokens\":8}' --levels 1 --warmup-s 3 --measure-s 20"
+        },
+        {
+          "name": "isl1900",
+          "load": "--workload '{\"name\":\"isl1900\",\"kind\":\"doc\",\"input_tokens\":1900,\"output_tokens\":8}' --levels 1 --warmup-s 3 --measure-s 20"
+        }
+      ]
+    },
+    {
+      "id": "L1_calib_decode",
+      "question": "Laptop calibration: decode step time vs batch size at short and long context.",
+      "hypothesis": "step(B, ctx) = a + max(B c1, t_w) + b1 B ctx.",
+      "repeats": 1,
+      "configs": [
+        {
+          "name": "ctx-short",
+          "load": "--workload chat --output-tokens 256 --levels 1,2,4,8,16,32,64 --warmup-s 3 --measure-s 20"
+        },
+        {
+          "name": "ctx-1500",
+          "load": "--workload doc1500-reuse100 --output-tokens 256 --levels 1,2,4,8,16,32,64 --warmup-s 3 --measure-s 20"
+        }
+      ]
+    },
+    {
+      "id": "L2_baseline_ladder",
+      "question": "E2 at reduced scale: serial HF -> static HF -> static HF + our CUDA graphs -> vLLM, chat with variable answer lengths.",
+      "hypothesis": "Each rung raises capacity; our CUDA graphs cut single-user TPOT roughly to the GPU-busy time (~9 ms).",
+      "repeats": 2,
+      "common": {
+        "load": "--workload chat-varlen --levels 1,4,16 --warmup-s 5 --measure-s 20"
+      },
+      "configs": [
+        {
+          "name": "hf-serial",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching serial --port {port}"
+        },
+        {
+          "name": "hf-static16",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --port {port}"
+        },
+        {
+          "name": "hf-static16-graphs",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --cuda-graphs --max-model-len 1024 --cache-lengths 512,1024 --port {port}"
+        },
+        {
+          "name": "vllm"
+        }
+      ]
+    }
+  ]
+}

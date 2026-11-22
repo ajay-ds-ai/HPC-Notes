@@ -1,0 +1,412 @@
+{
+  "defaults": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port}",
+    "env": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    },
+    "repeats": 3
+  },
+  "experiments": [
+    {
+      "id": "E0_repro",
+      "question": "Does the 15 Nov prefix-caching result reproduce, and how noisy is a T4 on Kaggle?",
+      "hypothesis": "Throughput within 10% of the smoke test at 8 and 32 users; repeat CV below 5%.",
+      "configs": [
+        {
+          "name": "cacheON-reuse100",
+          "load": "--workload doc1500-reuse100 --levels 2,8,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "cacheOFF-reuse100",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --no-enable-prefix-caching",
+          "load": "--workload doc1500-reuse100 --levels 2,8,32 --warmup-s 10 --measure-s 45"
+        }
+      ]
+    },
+    {
+      "id": "E1_calib_prefill",
+      "question": "How does single-request prefill time scale with prompt length (linear GEMM vs quadratic attention)?",
+      "hypothesis": "TTFT(L) = t0 + c1 L + c2 L^2/2 with attention above 50% of prefill time beyond ~1,400 tokens on the T4 (no FlashAttention-2).",
+      "repeats": 1,
+      "common": {
+        "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --no-enable-prefix-caching"
+      },
+      "configs": [
+        {
+          "name": "isl128",
+          "load": "--workload '{\"name\":\"isl128\",\"kind\":\"doc\",\"input_tokens\":128,\"output_tokens\":8}' --levels 1 --warmup-s 5 --measure-s 30"
+        },
+        {
+          "name": "isl256",
+          "load": "--workload '{\"name\":\"isl256\",\"kind\":\"doc\",\"input_tokens\":256,\"output_tokens\":8}' --levels 1 --warmup-s 5 --measure-s 30"
+        },
+        {
+          "name": "isl512",
+          "load": "--workload '{\"name\":\"isl512\",\"kind\":\"doc\",\"input_tokens\":512,\"output_tokens\":8}' --levels 1 --warmup-s 5 --measure-s 30"
+        },
+        {
+          "name": "isl1024",
+          "load": "--workload '{\"name\":\"isl1024\",\"kind\":\"doc\",\"input_tokens\":1024,\"output_tokens\":8}' --levels 1 --warmup-s 5 --measure-s 30"
+        },
+        {
+          "name": "isl1536",
+          "load": "--workload '{\"name\":\"isl1536\",\"kind\":\"doc\",\"input_tokens\":1536,\"output_tokens\":8}' --levels 1 --warmup-s 5 --measure-s 30"
+        },
+        {
+          "name": "isl1900",
+          "load": "--workload '{\"name\":\"isl1900\",\"kind\":\"doc\",\"input_tokens\":1900,\"output_tokens\":8}' --levels 1 --warmup-s 5 --measure-s 30"
+        }
+      ]
+    },
+    {
+      "id": "E1_calib_decode",
+      "question": "How does the decode step time grow with batch size and context length?",
+      "hypothesis": "step(B, ctx) = t_w + b1 * B * ctx; t_w near 2x the 9.6 ms weight-streaming floor; b1 far above the KV-bandwidth bound.",
+      "repeats": 1,
+      "configs": [
+        {
+          "name": "ctx-short",
+          "load": "--workload chat --output-tokens 256 --levels 1,2,4,8,16,32,64 --warmup-s 5 --measure-s 30"
+        },
+        {
+          "name": "ctx-1500",
+          "load": "--workload doc1500-reuse100 --output-tokens 256 --levels 1,2,4,8,16,32,64 --warmup-s 5 --measure-s 30"
+        }
+      ]
+    },
+    {
+      "id": "E2_baseline_ladder",
+      "question": "How much capacity do batching, CUDA graphs (our implementation) and paged KV memory add over a plain Hugging Face server?",
+      "hypothesis": "Serial HF saturates at 1 user; static batching scales on chat but, with variable answer lengths (16-256 tokens), loses throughput and TTFT to head-of-line blocking; vLLM continuous batching gives the highest capacity under every SLO.",
+      "configs": [
+        {
+          "name": "hf-serial-chat",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching serial --port {port}",
+          "load": "--workload chat-varlen --levels 1,4,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "hf-static16-chat",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --port {port}",
+          "load": "--workload chat-varlen --levels 1,4,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "hf-static16-graphs-chat",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --cuda-graphs --port {port}",
+          "load": "--workload chat-varlen --levels 1,4,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "vllm-chat",
+          "load": "--workload chat-varlen --levels 1,4,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "hf-serial-doc",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching serial --port {port}",
+          "load": "--workload doc1500-unique --levels 1,2,4,8 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "hf-static16-doc",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --port {port}",
+          "load": "--workload doc1500-unique --levels 1,2,4,8 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "vllm-doc",
+          "load": "--workload doc1500-unique --levels 1,2,4,8 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "hf-static16-graphs-doc",
+          "server": "python servers/hf_baseline_server.py --model {model} --batching static --max-batch 16 --cuda-graphs --port {port}",
+          "load": "--workload doc1500-unique --levels 1,2,4,8 --warmup-s 10 --measure-s 45"
+        }
+      ]
+    },
+    {
+      "id": "E3_prefix_reuse",
+      "question": "How does the prefix-caching gain depend on the share of requests that reuse a document?",
+      "hypothesis": "Saturated throughput X(h) ~ 1 / ((1-h) D_prefill + D_decode): gain is nonlinear in reuse h, small at 50% and large only near 100%.",
+      "configs": [
+        {
+          "name": "ON-reuse0",
+          "load": "--workload doc1500-unique --levels 2,4,8,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "ON-reuse50",
+          "load": "--workload doc1500-reuse50 --levels 2,4,8,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "ON-reuse90",
+          "load": "--workload doc1500-reuse50 --reuse 0.9 --levels 2,4,8,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "ON-reuse100",
+          "load": "--workload doc1500-reuse100 --levels 2,4,8,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "OFF-reuse50",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --no-enable-prefix-caching",
+          "load": "--workload doc1500-reuse50 --levels 2,4,8,16,32 --warmup-s 10 --measure-s 45"
+        }
+      ]
+    },
+    {
+      "id": "E4_chunked_prefill",
+      "question": "What does the per-iteration token budget trade between first-token latency and smooth streaming?",
+      "hypothesis": "Small budgets (512) cap decode stalls (lower ITL p99) but raise TTFT; large budgets do the reverse; throughput is flat because prefill FLOPs are unchanged.",
+      "common": {
+        "load": "--workload doc1500-reuse50 --levels 4,8,16 --warmup-s 10 --measure-s 45"
+      },
+      "configs": [
+        {
+          "name": "mbt512",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --max-num-batched-tokens 512"
+        },
+        {
+          "name": "mbt1024",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --max-num-batched-tokens 1024"
+        },
+        {
+          "name": "mbt2048",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --max-num-batched-tokens 2048"
+        },
+        {
+          "name": "mbt4096",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --max-num-batched-tokens 4096"
+        },
+        {
+          "name": "mbt8192",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --max-num-batched-tokens 8192"
+        }
+      ]
+    },
+    {
+      "id": "E5_max_num_seqs",
+      "question": "Does capping the running batch trade throughput for tail latency on short chat?",
+      "hypothesis": "Throughput rises with the cap until the decode step leaves the weight-streaming floor (~B=64 on a T4); beyond that p95 grows without throughput gain.",
+      "common": {
+        "load": "--workload chat --levels 16,64,128 --warmup-s 10 --measure-s 45"
+      },
+      "configs": [
+        {
+          "name": "seqs8",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --max-num-seqs 8"
+        },
+        {
+          "name": "seqs32",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --max-num-seqs 32"
+        },
+        {
+          "name": "seqs128",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --max-num-seqs 128"
+        },
+        {
+          "name": "seqs256",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --max-num-seqs 256"
+        }
+      ]
+    },
+    {
+      "id": "E6_quantisation",
+      "question": "Does INT4 weight quantisation (AWQ) raise capacity on a T4, and at what quality cost?",
+      "hypothesis": "AWQ cuts weight bytes ~3.5x so single-user decode speeds up, but prefill (compute-bound, dequantise overhead) gets no faster or slower; chat capacity rises, long-document capacity does not.",
+      "configs": [
+        {
+          "name": "fp16-chat",
+          "load": "--workload chat --levels 1,16,64 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "awq-chat",
+          "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+          "server": "vllm serve {model} --quantization awq --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port}",
+          "load": "--workload chat --levels 1,16,64 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "fp16-doc",
+          "load": "--workload doc1500-unique --levels 1,4,8 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "awq-doc",
+          "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+          "server": "vllm serve {model} --quantization awq --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port}",
+          "load": "--workload doc1500-unique --levels 1,4,8 --warmup-s 10 --measure-s 45"
+        }
+      ]
+    },
+    {
+      "id": "E7_cuda_graphs",
+      "question": "How much of the per-iteration floor is CPU launch overhead that CUDA graphs remove?",
+      "hypothesis": "--enforce-eager raises single-user TPOT by several ms (kernel launch overhead on 4 vCPUs) and the gap shrinks as batch size grows.",
+      "configs": [
+        {
+          "name": "graphs",
+          "load": "--workload chat --levels 1,8,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "eager",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --enforce-eager",
+          "load": "--workload chat --levels 1,8,32 --warmup-s 10 --measure-s 45"
+        }
+      ]
+    },
+    {
+      "id": "E8_open_loop",
+      "question": "Under open-loop arrivals, where does the queue explode, and how much does burstiness lower usable capacity?",
+      "hypothesis": "Latency stays flat until utilisation ~0.8 then grows without bound (M/G/1-like knee); gamma CV=3 arrivals hit the SLO at a lower rate than Poisson.",
+      "configs": [
+        {
+          "name": "poisson",
+          "load": "--workload doc1500-reuse50 --mode open --arrival poisson --levels 0.5,1,1.5,2,2.5,3 --warmup-s 15 --measure-s 60"
+        },
+        {
+          "name": "bursty-cv3",
+          "load": "--workload doc1500-reuse50 --mode open --arrival gamma --cv 3 --levels 0.5,1,1.5,2,2.5,3 --warmup-s 15 --measure-s 60"
+        }
+      ]
+    },
+    {
+      "id": "E9_model_size",
+      "question": "Does the calibrated model transfer across model sizes when only the architecture constants change?",
+      "hypothesis": "Prefill and weight-streaming terms scale with parameter count; the KV term scales with layers x KV heads; held-out capacity error stays within 20%.",
+      "configs": [
+        {
+          "name": "0.5B-chat",
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "load": "--workload chat --levels 1,16,64 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "0.5B-doc",
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "load": "--workload doc1500-unique --levels 1,4,8,16 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "3B-chat",
+          "model": "Qwen/Qwen2.5-3B-Instruct",
+          "load": "--workload chat --levels 1,16,64 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "3B-doc",
+          "model": "Qwen/Qwen2.5-3B-Instruct",
+          "load": "--workload doc1500-unique --levels 1,2,4,8 --warmup-s 10 --measure-s 45"
+        }
+      ]
+    },
+    {
+      "id": "E10_kv_dtype",
+      "question": "Is an FP8 KV cache usable on a Turing T4, and what does it change?",
+      "hypothesis": "Either unsupported on sm_75 (a documented negative result) or it doubles KV capacity with no latency gain, since capacity here is latency-bound, not memory-bound.",
+      "repeats": 1,
+      "configs": [
+        {
+          "name": "kv-fp8",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --kv-cache-dtype fp8",
+          "load": "--workload doc1500-unique --levels 1,4,8 --warmup-s 10 --measure-s 45"
+        }
+      ]
+    },
+    {
+      "id": "E11_two_gpus",
+      "question": "Scale-up vs scale-out on Kaggle's 2xT4 (PCIe, no NVLink): tensor parallelism vs two replicas behind our router (round-robin vs join-shortest-queue), against one GPU.",
+      "hypothesis": "TP=2 speeds long-prompt prefill < 1.6x because each layer's all-reduce crosses PCIe; two replicas give ~1.9-2x saturated throughput but no single-request speed-up. With variable answer lengths, JSQ has lower p95 latency than round-robin at equal throughput (N=2: power-of-two-choices = JSQ).",
+      "configs": [
+        {
+          "name": "single-doc",
+          "load": "--workload doc1500-unique --levels 4,8,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "tp2-doc",
+          "env": {
+            "CUDA_VISIBLE_DEVICES": "0,1",
+            "VLLM_SERVER_DEV_MODE": "1"
+          },
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --tensor-parallel-size 2",
+          "load": "--workload doc1500-unique --levels 4,8,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "dp2-rr-doc",
+          "env": {
+            "CUDA_VISIBLE_DEVICES": "0,1",
+            "VLLM_SERVER_DEV_MODE": "1"
+          },
+          "server": "bash servers/launch_dp.sh {model} {port} round_robin",
+          "load": "--workload doc1500-unique --levels 4,8,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "dp2-jsq-doc",
+          "env": {
+            "CUDA_VISIBLE_DEVICES": "0,1",
+            "VLLM_SERVER_DEV_MODE": "1"
+          },
+          "server": "bash servers/launch_dp.sh {model} {port} jsq",
+          "load": "--workload doc1500-unique --levels 4,8,16,32 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "single-chat",
+          "load": "--workload chat-varlen --levels 16,64,128 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "tp2-chat",
+          "env": {
+            "CUDA_VISIBLE_DEVICES": "0,1",
+            "VLLM_SERVER_DEV_MODE": "1"
+          },
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --tensor-parallel-size 2",
+          "load": "--workload chat-varlen --levels 16,64,128 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "dp2-rr-chat",
+          "env": {
+            "CUDA_VISIBLE_DEVICES": "0,1",
+            "VLLM_SERVER_DEV_MODE": "1"
+          },
+          "server": "bash servers/launch_dp.sh {model} {port} round_robin",
+          "load": "--workload chat-varlen --levels 16,64,128 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "dp2-jsq-chat",
+          "env": {
+            "CUDA_VISIBLE_DEVICES": "0,1",
+            "VLLM_SERVER_DEV_MODE": "1"
+          },
+          "server": "bash servers/launch_dp.sh {model} {port} jsq",
+          "load": "--workload chat-varlen --levels 16,64,128 --warmup-s 10 --measure-s 45"
+        }
+      ]
+    },
+    {
+      "id": "E13_attention_backend",
+      "question": "Does replacing the T4's attention kernel (Triton -> FlexAttention) move the prefill bottleneck identified by H2?",
+      "hypothesis": "If attention dominates long prefill because of kernel quality (H2), the backend changes the quadratic term c2 (TTFT at 1,900 vs 512 tokens) and the saturated req/s of long unique documents, while short prompts barely change. If neither backend moves c2, attention cost on Turing is a hardware limit, not a kernel choice.",
+      "configs": [
+        {
+          "name": "triton-isl512",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --no-enable-prefix-caching --attention-backend TRITON_ATTN",
+          "load": "--workload '{\"name\":\"isl512\",\"kind\":\"doc\",\"input_tokens\":512,\"output_tokens\":8}' --levels 1 --warmup-s 5 --measure-s 30"
+        },
+        {
+          "name": "triton-isl1900",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --no-enable-prefix-caching --attention-backend TRITON_ATTN",
+          "load": "--workload '{\"name\":\"isl1900\",\"kind\":\"doc\",\"input_tokens\":1900,\"output_tokens\":8}' --levels 1 --warmup-s 5 --measure-s 30"
+        },
+        {
+          "name": "triton-doc-load",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --no-enable-prefix-caching --attention-backend TRITON_ATTN",
+          "load": "--workload doc1500-unique --levels 1,4,8 --warmup-s 10 --measure-s 45"
+        },
+        {
+          "name": "flex-isl512",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --no-enable-prefix-caching --attention-backend FLEX_ATTENTION",
+          "load": "--workload '{\"name\":\"isl512\",\"kind\":\"doc\",\"input_tokens\":512,\"output_tokens\":8}' --levels 1 --warmup-s 5 --measure-s 30"
+        },
+        {
+          "name": "flex-isl1900",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --no-enable-prefix-caching --attention-backend FLEX_ATTENTION",
+          "load": "--workload '{\"name\":\"isl1900\",\"kind\":\"doc\",\"input_tokens\":1900,\"output_tokens\":8}' --levels 1 --warmup-s 5 --measure-s 30"
+        },
+        {
+          "name": "flex-doc-load",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --no-enable-prefix-caching --attention-backend FLEX_ATTENTION",
+          "load": "--workload doc1500-unique --levels 1,4,8 --warmup-s 10 --measure-s 45"
+        }
+      ]
+    }
+  ]
+}

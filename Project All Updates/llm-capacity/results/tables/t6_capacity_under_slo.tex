@@ -1,0 +1,12 @@
+\begin{tabular}{llllll}
+\toprule
+Workload & Levels & strict & relaxed & p95<=5s & p95<=10s \\
+\midrule
+Short chat & 1-40 & >= 40 & >= 40 & >= 40 & >= 40 \\
+Shared system prompt & 1-40 & >= 40 & >= 40 & >= 40 & >= 40 \\
+Same doc, cache ON & 1-40 & 26.5 & >= 40 & >= 40 & >= 40 \\
+Same doc, cache OFF & 2-32 & < 2 & 4.7 & 5.6 & 10.5 \\
+Same doc, cache ON (ablation) & 2-32 & 28.9 & >= 32 & >= 32 & >= 32 \\
+Unique docs & 1-80 & 2.7 & 4.6 & 3.1 & 7.4 \\
+\bottomrule
+\end{tabular}

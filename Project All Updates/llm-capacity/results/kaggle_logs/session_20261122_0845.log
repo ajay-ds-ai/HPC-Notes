@@ -1,0 +1,78 @@
+[08:45:00] code at /kaggle/input/llm-capacity-code/stage/llm-capacity
+[08:45:12] $ nvidia-smi; nvidia-smi --query-gpu=name,driver_version,power.limit,clocks.max.sm,clocks.max.mem --format=csv > /kaggle/working/results/nvidia_smi_20261122_0845.csv
+Sun Nov 22 08:45:12 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   37C    P8              9W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   49C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+[08:45:13] exit 0
+[08:45:13] $ pip install -q vllm==0.33.0 2>&1 | tail -5
+cuml-cu13 26.6.0 requires numba<0.65.0,>=0.60.0, but you have numba 0.65.0 which is incompatible.
+cudf-cu13 26.6.0 requires numba<0.65.0,>=0.60.0, but you have numba 0.65.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-api<=1.42.1,>=1.39, but you have opentelemetry-api 1.45.2 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-sdk<=1.42.1,>=1.39, but you have opentelemetry-sdk 1.45.2 which is incompatible.
+[08:51:18] exit 0
+[08:51:18] $ python -c "import vllm, torch, transformers; print('vllm', vllm.__version__, 'torch', torch.__version__, 'transformers', transformers.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.device_count())"
+vllm 0.33.0 torch 2.14.0+cu130 transformers 5.20.2 cuda True 2
+[08:51:39] exit 0
+[08:51:39] $ pip freeze > /kaggle/working/results/requirements_frozen_20261122_0851.txt
+[08:51:41] exit 0
+[08:51:41] $ python -m pytest -q tests 2>&1 | tail -15
+............                                                             [100%]
+12 passed in 25.05s
+[08:52:10] exit 0
+[08:52:10] $ python scripts/run_matrix.py configs/smoke.json --only S0_smoke
+
+=== S0_smoke / hf-serial-chat / rep0
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching serial --port 8000
+[S0_smoke-hf-serial-chat-r0] level L0 = 1 (closed)
+[S0_smoke-hf-serial-chat-r0] level L1 = 4 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.25     0.034     0.035    3.721    3.766        29.117       0
+         4.0       0.25    11.218    11.258   14.905   14.988        29.098       0
+[1/4] S0_smoke/hf-serial-chat/rep0: ok  (2.2 min elapsed)
+
+=== S0_smoke / vllm-chat / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[S0_smoke-vllm-chat-r0] level L0 = 1 (closed)
+[S0_smoke-vllm-chat-r0] level L1 = 4 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0        0.5     0.029     0.032    1.910    1.916        14.814       0
+         4.0        1.9     0.051     0.053    2.022    2.027        15.506       0
+[2/4] S0_smoke/vllm-chat/rep0: ok  (5.6 min elapsed)
+
+=== S0_smoke / vllm-doc / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[S0_smoke-vllm-doc-r0] level L0 = 2 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         2.0        0.7     0.569      0.61    2.867    2.891        18.329       0
+[3/4] S0_smoke/vllm-doc/rep0: ok  (7.9 min elapsed)
+
+=== S0_smoke / hf-static-chat / rep0
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 8 --port 8000
+[S0_smoke-hf-static-chat-r0] level L0 = 4 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         4.0        0.8     0.088      0.09    4.294    4.321        33.042       0
+[4/4] S0_smoke/hf-static-chat/rep0: ok  (9.0 min elapsed)
+[09:01:08] exit 0
+[09:01:08] session finished in 16.2 min

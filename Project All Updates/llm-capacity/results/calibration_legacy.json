@@ -1,0 +1,9 @@
+{
+  "prefill_per_token_s": 0.0001773482120921618,
+  "prefill_per_token_ctx_s": 3.157585534529185e-07,
+  "step_overhead_s": 7.274309430818665e-16,
+  "weight_stream_s": 0.01841776603786171,
+  "decode_per_ctx_token_s": 7.006123396999444e-07,
+  "client_overhead_s": 0.027303734917992088,
+  "train_rmsle": 0.1815612752777989
+}

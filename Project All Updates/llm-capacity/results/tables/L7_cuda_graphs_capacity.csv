@@ -1,0 +1,3 @@
+config,p95<=10s,p95<=5s,relaxed,strict
+eager,>= 32,>= 32,>= 32,>= 32
+graphs,>= 32,>= 32,>= 32,>= 32

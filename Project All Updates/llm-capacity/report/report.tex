@@ -1,0 +1,393 @@
+\documentclass[conference,10pt]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\graphicspath{{../results/figures/}}
+\newcommand{\tab}[1]{\input{../results/tables/#1.tex}}
+% Results that depend on the second Kaggle campaign (Nov 23 - Dec 4) are marked so that nobody,
+% including us, mistakes a plan for a measurement. Remove each marker when its data lands.
+\newcommand{\pending}[1]{\textcolor{orange!70!black}{\textbf{[Pending: #1]}}}
+
+\begin{document}
+
+\title{How Many Users Can One GPU Serve?\\ Measuring, Explaining and Predicting\\ LLM Inference Capacity on an NVIDIA T4}
+
+\author{\IEEEauthorblockN{Team members, roll numbers}
+\IEEEauthorblockA{HPC for AI/ML Capstone, IIT Bombay, December 2026}}
+
+\maketitle
+
+\begin{abstract}
+An organisation deploying an internal chatbot must decide how many GPUs to buy, but published
+benchmarks report peak throughput, not how many users fit under a latency target. We characterise
+the capacity of vLLM serving Qwen2.5-1.5B on an NVIDIA T4 and explain it from first principles.
+Capacity depends overwhelmingly on the workload: short chat still scales at 40 concurrent users, but
+unique 1,400-token documents saturate at about 1.5 requests/s, which is 3--7 users under a 5--10\,s
+p95 latency objective, although the KV cache could hold about 210 such sequences. The engine
+log and a calibrated cost model show the plateau is prefill-bound, and that on the T4 roughly half of
+prefill time is attention, which attains under 1\,TFLOP/s because FlashAttention-2 is unavailable
+on Turing; the linear layers reach 23\% of the tensor-core peak. Prefix caching raises throughput
+1.9--5.7$\times$ when requests share a document and also cuts per-token latency 5$\times$, because
+prefill chunks stop stealing decode iterations. An iteration-level simulator of continuous
+batching, calibrated on single-user runs plus two training runs, predicts five held-out runs with
+4--15\% median throughput error. First-principles KV-cache sizing matches vLLM to within 0.05\%.
+\end{abstract}
+
+%=================================================================================================
+\section{Project Objective}
+\label{sec:objective}
+
+\textbf{Problem.} A GPU serving a chat model is a shared resource with two very different jobs:
+\emph{prefill} processes the whole prompt in one parallel pass, and \emph{decode} generates the
+answer one token at a time, re-reading every weight for each step. How many simultaneous users one
+GPU can serve, before responses become unacceptably slow, depends on how these phases compete for
+compute, memory bandwidth and memory capacity, and on the scheduler that interleaves them.
+
+\textbf{Objective.} Maximise the number of concurrent users served by one GPU while every request
+meets a stated latency service-level objective (SLO); explain the limit with measurements and
+first-principles models; and predict it for workloads we did not measure. Concretely:
+\begin{enumerate}
+\item \emph{Capacity}: users per GPU under strict and relaxed SLOs, for short chat and long documents.
+\item \emph{Bottleneck}: is the limit prefill compute, decode bandwidth, KV memory or queueing?
+\item \emph{Optimisation}: which serving techniques move the limit, and why?
+\item \emph{Prediction}: can a calibrated model predict capacity for an unseen configuration?
+\end{enumerate}
+
+\textbf{Related work.} Orca introduced iteration-level (continuous) batching~\cite{yu2022orca};
+vLLM added paged KV-cache management~\cite{kwon2023vllm}; Sarathi-Serve showed that chunked prefill
+trades first-token latency against decode stalls~\cite{agrawal2024sarathi}; DistServe and Splitwise
+separate the two phases onto different GPUs to optimise goodput~\cite{zhong2024distserve,patel2024splitwise}.
+FlashAttention made attention IO-aware~\cite{dao2022flashattention,dao2024flashattention2}. Pope et
+al.\ model inference cost analytically on TPUs~\cite{pope2023efficiently}. Our contribution is not a
+new serving system but a rigorous, reproducible capacity study on commodity hardware that ties
+measurements to the roofline model~\cite{williams2009roofline} and to operational queueing
+analysis~\cite{denning1978operational}, and validates a predictive model on held-out data.
+
+%=================================================================================================
+\section{Starting Point / Baseline}
+\label{sec:baseline}
+
+\textbf{Initial configuration.} vLLM~0.33.0 with default settings (continuous batching, paged KV
+cache, chunked prefill, prefix caching and CUDA graphs on), FP16, \texttt{max-model-len} 2048,
+\texttt{gpu-memory-utilization} 0.85, one T4. A closed-loop load generator ran $N$ simulated users at
+1--80 concurrency with four workloads (Table~\ref{tab:workloads}); every number in
+Fig.~\ref{fig:workloads} comes from this smoke test (15~Nov~2026).
+
+\begin{table}[t]
+\centering\caption{Smoke-test workloads (prompt tokens measured by the server's tokenizer).}
+\label{tab:workloads}
+\begin{tabular}{lrl}
+\toprule
+Workload & Prompt & Reuse across requests\\
+\midrule
+Short chat & 42 & chat template only \\
+Shared system prompt & 519 & 505-token system prompt \\
+Long, same document & 1,547 & whole document \\
+Long, unique documents & 1,408 & none \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.78\textwidth]{f1_workload_throughput_latency.pdf}
+\caption{Baseline (vLLM defaults): the same GPU spans an order of magnitude in capacity. Long
+unique prompts plateau at $\approx$1.5\,req/s from about 8 users on; beyond that, extra users only add
+waiting time. Repeated documents behave like short chat because the prefix cache removes their prefill.}
+\label{fig:workloads}
+\end{figure*}
+
+\textbf{Baseline performance.} Short chat reached 14\,req/s (1,020 output tokens/s) at 40 users
+with p95 latency 3.5\,s. Unique 1,408-token documents plateaued at 1.53\,req/s, and p50 latency
+grew linearly with users to 48\,s at 80 users. With prefix caching disabled, the repeated-document
+workload behaved like the unique one (1.40\,req/s plateau).
+
+\textbf{Weak baselines.} vLLM's defaults are already heavily optimised, so improvements must also be
+measured against something we control. We wrote a Hugging Face server with a hand-written KV-cache
+decode loop (\texttt{servers/hf\_baseline\_server.py}) in two modes: \emph{serial} (no batching)
+and \emph{static} batching (a batch runs until its longest member finishes). Together with vLLM this
+forms a ladder that isolates continuous batching and paged memory. \pending{E2 baseline-ladder results}
+
+%=================================================================================================
+\section{Hardware Specifications}
+\label{sec:hw}
+
+\begin{table}[t]
+\centering\caption{Hardware and software (from the run manifests).}\label{tab:hw}
+{\footnotesize\tab{t1_hardware_software}}
+\end{table}
+
+Table~\ref{tab:hw} lists the platform. The T4 (Turing, sm\_75) offers 65\,TFLOP/s dense FP16 on
+tensor cores and 320\,GB/s of GDDR6 bandwidth~\cite{nvidia2018t4}, a roofline ridge point of
+203\,FLOP/byte, within a 70\,W power cap that lowers clocks under sustained load. Two facts shape
+every result: FlashAttention-2 requires sm\_80 or newer, so vLLM falls back to a Triton attention
+kernel; and the Kaggle VM has only 4 vCPUs shared by the server and the load generator. Each run
+records GPU model, driver, power limit, clocks and package versions in its manifest.
+
+\begin{table}[t]
+\centering\caption{First-principles sizing vs.\ what vLLM reports.}\label{tab:fp}
+\resizebox{\columnwidth}{!}{\tab{t2_first_principles}}
+\end{table}
+
+\textbf{First-principles sizing.} Per token, the KV cache stores keys and values for every layer and
+KV head:
+\begin{equation}
+\begin{split}
+\text{KV bytes/token} &= 2\cdot L\cdot n_{kv}\cdot d_{head}\cdot b\\
+&= 2\cdot 28\cdot 2\cdot 128\cdot 2 = 28{,}672\ \text{B}.
+\end{split}
+\end{equation}
+With the 8.56\,GiB vLLM allocated, this predicts 320,564 tokens; vLLM reports 320,736
+(Table~\ref{tab:fp}). Each decode step must stream all 3.09\,GB of weights, so one step can never take
+less than 9.6\,ms, whatever the batch size, until compute takes over. A decode step at batch $B$
+performs about $B$ FLOP per byte, so decode is memory-bound until $B\approx200$.
+
+%=================================================================================================
+\section{Approaches Attempted}
+\label{sec:approaches}
+
+\subsection{Measurement harness}
+The smoke-test script had four flaws, which we found and fixed: (i) prompts were reused across load
+levels, so later levels silently hit the prefix cache; (ii) output length was left to the model's
+end-of-sequence token, so tokens/s mixed answer length into throughput; (iii) throughput was
+computed over total wall time, including ramp-up and drain, which at 80 users with 160 requests
+(two per user) under-reports capacity; (iv) only aggregates were kept, so no confidence interval
+could be computed. The new harness (\texttt{capbench/loadgen.py}) salts every prompt with
+(run, level, index), fixes the output length, measures over a steady-state window after a warm-up,
+logs every request with token-level timestamps, supports open-loop Poisson and bursty arrivals as
+well as closed loops~\cite{schroeder2006open}, and samples GPU clocks, power and vLLM's scheduler
+metrics alongside. A runner starts a fresh server per repeat, shuffles run order, resumes after
+session loss and logs every run. A pytest suite, including a fake streaming server, checks the
+harness end to end without a GPU.
+
+\subsection{Analytical models}
+\textbf{Operational bounds.} For a closed system of $N$ users with no think time, the
+asymptotic bounds of operational analysis~\cite{denning1978operational} give
+\begin{equation}
+X(N) \le \min\!\left(\frac{N}{R_0},\ \frac{1}{D}\right),\qquad R(N) \ge \max(R_0,\ N D),
+\label{eq:bounds}
+\end{equation}
+where $D$ is the service demand at the bottleneck and $R_0$ the no-contention latency, and Little's
+law~\cite{little1961proof} $N = X R$ ties them together. With the measured plateau
+$X_{max}=1.40$\,req/s (caching off), $R\approx N/X_{max}$ predicts 11.4\,s and 22.9\,s at 16 and 32
+users, against 11.5\,s and 22.8\,s measured: past the knee, the GPU is a saturated server, and extra
+users only queue.
+
+\textbf{Iteration-level simulator.} To predict \emph{where} the knee lies and what the latency is
+before it, we simulate vLLM's scheduler (\texttt{capbench/simulator.py}): each iteration decodes one
+token for every running sequence, then fills the remaining token budget with prompt chunks, oldest
+first. Its duration is a per-iteration roofline:
+\begin{equation}
+t_{it} = a + \max(T c_1,\ t_w) + \sum_{\text{chunks}} c_2\, n\,(s + \tfrac{n}{2}) + \sum_{\text{decoding}} b_1\, \mathrm{ctx},
+\label{eq:iter}
+\end{equation}
+where $T$ is the number of tokens in the batch, $c_1$ the linear-layer cost per token (compute-bound),
+$t_w$ the time to stream the weights once (memory-bound floor), $c_2$ the causal-attention cost of a
+chunk of $n$ tokens starting at context $s$, and $b_1$ the cost of reading one cached token's keys and
+values during decode. The $\max$ term encodes why chunked prefill is cheap: decode tokens that share
+an iteration with a prompt chunk ride along in the same weight read.
+
+\textbf{What did not work.} We report the model's history because the failures located the physics.
+A single prefill rate fitted on long prompts predicted 0.44\,s TTFT for 40 concurrent short prompts
+against 0.10\,s measured: per-token prefill cost depends strongly on prompt length, which points to
+attention. Adding a quadratic term but charging decode cost \emph{on top of} prefill cost left 11--26\%
+held-out error; replacing the sum with the per-iteration $\max$ of Eq.~\eqref{eq:iter} and modelling the
+warm prefix cache and the old harness's measurement procedure brought it to 4--15\%.
+
+\subsection{Optimisations}
+\textbf{Done:} prefix caching on/off (Section~\ref{sec:post}).
+\textbf{Planned and scripted}, each with a pre-registered hypothesis (\texttt{PROTOCOL.md}) and about
+11\,GPU-hours in total: the baseline ladder (E2), prefix-reuse ratio (E3), chunked-prefill token budget
+(E4), maximum running sequences (E5), AWQ INT4 weights with a quality check~\cite{lin2024awq} (E6),
+CUDA graphs vs eager (E7), open-loop and bursty arrivals (E8), model size 0.5B--3B (E9), FP8 KV cache
+on Turing (E10), and tensor parallelism over PCIe on 2$\times$T4 (E11). \pending{E2--E11 results}
+
+%=================================================================================================
+\section{Performance Analysis}
+\label{sec:analysis}
+
+\subsection{Methodology}
+Capacity is the largest $N$ at which every SLO clause holds, interpolated between measured levels.
+Following Hoefler and Belli~\cite{hoefler2015scientific} and Jain~\cite{jain1991art}, we report the
+full latency distribution (p50/p95/p99), use a steady-state window, fix the output length, run at
+least three independent repeats per headline configuration in shuffled order, report Student-t 95\%
+confidence intervals and the coefficient of variation, and use Welch's t-test before calling a
+difference real. The SLOs (Table~\ref{tab:slo}) sit above the single-user floor: one user already sees
+about 20\,ms per token, so the originally proposed 20\,ms inter-token target would make capacity
+zero by construction.
+
+\begin{table}[t]
+\centering\caption{Service-level objectives.}\label{tab:slo}
+\begin{tabular}{ll}
+\toprule
+Name & Clauses \\
+\midrule
+strict & TTFT p95 $\le$ 1\,s, TPOT $\le$ 50\,ms \\
+relaxed & TTFT p95 $\le$ 2\,s, TPOT $\le$ 100\,ms \\
+p95 $\le$ 5\,s / 10\,s & end-to-end p95 latency \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pre-analysis: where does GPU time go?}
+The vLLM engine log (Fig.~\ref{fig:timeline}) shows the caching-off run spending its time on prompts:
+2.0--2.6k prompt tokens/s against under 150 generated tokens/s, with a growing queue of waiting
+requests. Table~\ref{tab:cal} interprets the calibrated parameters of Eq.~\eqref{eq:iter} physically.
+The linear layers reach 14.8\,TFLOP/s, 23\% of the tensor-core peak, which is plausible for a
+power-capped T4. Attention is the surprise: it accounts for 56\% of a 1,408-token prefill
+(Fig.~\ref{fig:prefill}) yet attains about 0.5\,TFLOP/s (Fig.~\ref{fig:roofline}). Decode reads the KV
+cache at about 41\,GB/s effective, 13\% of peak bandwidth, and the weight-streaming floor $t_w$ is
+18.4\,ms, about twice the 9.6\,ms bandwidth bound, a gap that includes per-step launch and scheduling
+overhead. Our hypothesis H2 is that the Triton attention kernel on Turing, without FlashAttention-2,
+is the real bottleneck for long prompts.
+
+\textbf{Cross-hardware evidence for H2.} On an Ampere laptop GPU (RTX 3050 Ti, sm\_86) we profiled one
+prefill forward pass of Qwen2.5-0.5B with PyTorch's attention operator forced to three kernels
+(\texttt{scripts/profile\_kernels.py}), measuring the attention operator's inclusive GPU time
+(Fig.~\ref{fig:attnshare}). With a fused kernel (FlashAttention or memory-efficient), attention is
+4--8\% of prefill time at 1,000--2,000 tokens; with unfused attention it is 57--72\%. The T4's
+calibrated share (48--64\%) tracks the unfused curve, not the fused one: the T4's long-prompt
+bottleneck looks like a kernel-quality problem, not an inherent cost of attention. The model size
+differs (0.5B vs.\ 1.5B), so this supports H2 but does not settle it. \pending{T4 kernel profile of the vLLM server}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.95\columnwidth]{f7_attention_share_by_kernel.pdf}
+\caption{Attention share of prefill time. Solid: measured on an RTX 3050 Ti (Qwen2.5-0.5B) with three
+attention kernels. Dashed: the T4's calibrated model (Qwen2.5-1.5B, vLLM Triton backend).}
+\label{fig:attnshare}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{f5_engine_timeline_cache_off.pdf}
+\caption{vLLM engine statistics (10\,s averages), caching-off ablation: GPU time goes to prefill.}
+\label{fig:timeline}
+\end{figure}
+
+\begin{table}[t]
+\centering\caption{Calibrated cost model (Eq.~\ref{eq:iter}) and its physical meaning.}\label{tab:cal}
+{\footnotesize\tab{t4_calibration}}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.9\columnwidth]{f6_prefill_breakdown.pdf}
+\caption{Prefill time split by the calibrated model. Attention grows with the square of the prompt
+length and overtakes the linear layers above $\sim$1,100 tokens on the T4.}
+\label{fig:prefill}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.95\columnwidth]{f3_roofline_t4.pdf}
+\caption{T4 roofline. Decode iterations sit on the bandwidth slope; batching moves them right but
+they stay memory-bound. Prefill linear layers reach 23\% of peak; prefill attention attains well
+under 1\,TFLOP/s despite high arithmetic intensity.}
+\label{fig:roofline}
+\end{figure}
+
+\subsection{Post-modification: prefix caching}
+\label{sec:post}
+With all requests sharing one 1,547-token document, prefix caching raised throughput from 0.87 to
+1.66\,req/s at 2 users (1.9$\times$) and from 1.40 to 8.0\,req/s at 32 users (5.7$\times$), cut p50
+TTFT about 10$\times$ and p95 latency from 37\,s to 3.9\,s (Table~\ref{tab:ablation}, Fig.~\ref{fig:ablation}).
+The gain grows with load because without caching the GPU is prefill-bound and throughput is flat,
+while with caching the same GPU becomes decode-bound and keeps scaling. A less obvious effect:
+per-token time at 32 users fell from 280\,ms to 53\,ms, because prompt chunks no longer occupy the
+iterations that decode the other users' answers. Caching therefore improves streaming smoothness,
+not only first-token latency. This is the best case; real traffic mixes reused and unique content.
+Eq.~\eqref{eq:iter} predicts that the gain is strongly nonlinear in the reuse fraction (H4).
+\pending{E3 reuse sweep}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.85\textwidth]{f2_prefix_caching_ablation.pdf}
+\caption{Prefix caching ablation. Markers: measurements; solid lines: simulator; dashed: operational
+bounds (Eq.~\ref{eq:bounds}) for caching off. Past the knee, latency grows as $N/X_{max}$.}
+\label{fig:ablation}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\caption{Prefix caching OFF vs ON (same 1,547-token document, 80 requests per level, single run).}
+\label{tab:ablation}
+\resizebox{\textwidth}{!}{\tab{t3_prefix_caching_ablation}}
+\end{table*}
+
+%=================================================================================================
+\section{Results and Observations}
+\label{sec:results}
+
+\textbf{Capacity.} Table~\ref{tab:capacity} gives users per T4 under each SLO. For unique long
+documents capacity is about 3--7 users; for short chat no SLO was violated at the highest level tested (40).
+
+\begin{table*}[t]
+\centering\caption{Measured users per T4 under each SLO (smoke-test data; $\ge$: never violated in range; $<$: violated at the lowest level).}
+\label{tab:capacity}
+\tab{t6_capacity_under_slo}
+\end{table*}
+
+\textbf{Memory is not the binding constraint.} The KV cache could hold about 200 sequences of 1,500
+tokens, yet the latency SLO allows single digits (Table~\ref{tab:mem}). Sizing GPUs by memory
+alone would over-estimate capacity by about 30$\times$ for long prompts. Memory-saving techniques
+(FP8 KV cache, larger blocks) therefore cannot raise capacity here; compute-side techniques can.
+
+\begin{table}[t]
+\centering\caption{Memory ceiling vs.\ latency ceiling.}\label{tab:mem}
+\resizebox{\columnwidth}{!}{\tab{t7_memory_vs_latency_ceiling}}
+\end{table}
+
+\textbf{Prediction.} Calibrated on two single-user TTFTs plus two training runs, the simulator
+predicts the five held-out runs with 4--15\% median throughput error and 4--12\% median p50-latency
+error (Fig.~\ref{fig:validation}, Table~\ref{tab:val}). The largest misses are TTFT under load (up to 36\%):
+the old harness started all users at the same instant, a synchronised burst that the simulator
+reproduces only approximately; and short-chat latency, where answer lengths varied and only their
+mean was recorded. Model-predicted steady-state capacities, free of the old harness's ramp-up bias,
+are in \texttt{results/tables/t8}. A calculator (\texttt{scripts/capacity\_calculator.py}) reports
+the memory and latency ceilings for any prompt/output length, reuse fraction and SLO.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{f4_model_validation.pdf}
+\caption{Predicted vs.\ measured throughput and p50 latency. Held-out runs were never used for fitting.}
+\label{fig:validation}
+\end{figure}
+
+\begin{table}[t]
+\centering\caption{Median absolute percentage error of the simulator.}\label{tab:val}
+\resizebox{\columnwidth}{!}{\tab{t5_validation_error}}
+\end{table}
+
+\textbf{Challenges.} Cache contamination (Section~\ref{sec:approaches}) produced a run in which
+TTFT fell while load rose, which is impossible; it is excluded but kept on record. Interrupting a
+notebook cell killed the server until it ran in its own session. Single-user per-token time
+(21--23\,ms) was \emph{higher} than at 5 users (17\,ms), an anomaly we attribute provisionally to
+GPU clock scaling at low utilisation; the new harness logs clocks to test this.
+
+\textbf{Observations.}
+(1)~Prompt length and reuse, not concurrency, decide capacity.
+(2)~On a T4, long-prompt serving is prefill-bound and prefill is attention-heavy.
+(3)~A two-parameter queueing bound explains latency past the knee to within a few percent.
+(4)~A simple per-iteration roofline model is enough to predict capacity within $\sim$15\%.
+\pending{E2--E11 observations, repeat-based confidence intervals}
+
+%=================================================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+One T4 serving a 1.5B-parameter model supports tens of chat users but only 3--7 users submitting
+unique long documents under a 5--10\,s p95 SLO, though memory alone suggests about 200. The limit is
+prefill, and on Turing about half of prefill is attention running far below the hardware's
+capability. Prefix caching is the most effective optimisation when content repeats (up to
+5.7$\times$), and helps streaming smoothness as well as first-token latency. The practical lesson
+for capacity planning is to size by latency under the real prompt-length and reuse mix, not by
+memory or peak throughput. Methodologically, the study shows the value of tying every measurement
+to a first-principles bound: the bounds caught a contaminated run, a biased harness, and a wrong
+cost model before they reached a conclusion. \pending{final conclusions after E2--E11}
+
+\textbf{Reproducibility.} Code, raw data, the protocol and the journal are in the project
+repository; \texttt{python scripts/make\_report\_assets.py} regenerates every figure and table
+in this report from raw data.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

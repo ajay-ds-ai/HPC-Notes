@@ -1,0 +1,23 @@
+{
+  "defaults": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port}",
+    "env": {"VLLM_SERVER_DEV_MODE": "1"},
+    "repeats": 1
+  },
+  "experiments": [
+    {
+      "id": "S0_smoke",
+      "question": "Does every server type start, stream, and produce a levels.csv on Kaggle?",
+      "hypothesis": "All four runs finish with zero errors; vLLM chat at 4 users beats HF serial.",
+      "configs": [
+        {"name": "vllm-chat", "load": "--workload chat --levels 1,4 --warmup-s 5 --measure-s 20"},
+        {"name": "vllm-doc", "load": "--workload doc1500-reuse50 --levels 2 --warmup-s 5 --measure-s 20"},
+        {"name": "hf-serial-chat", "server": "python servers/hf_baseline_server.py --model {model} --batching serial --port {port}",
+         "load": "--workload chat --levels 1,4 --warmup-s 5 --measure-s 20"},
+        {"name": "hf-static-chat", "server": "python servers/hf_baseline_server.py --model {model} --batching static --max-batch 8 --port {port}",
+         "load": "--workload chat --levels 4 --warmup-s 5 --measure-s 20"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+"""Kaggle batch-kernel entry point (pushed by kaggle/push.py; placeholders are filled there).
+
+Runs one slice of the experiment matrix end to end on a fresh Kaggle VM and leaves everything
+worth keeping under /kaggle/working (the kernel's downloadable output):
+    results/            runs, RUNLOG.csv, frozen requirements, nvidia-smi snapshot
+    session.log         everything this script printed
+"""
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+
+ONLY = "__ONLY__"          # experiment ids, space separated
+MATRIX = "__MATRIX__"      # matrix file relative to the code root
+VLLM_VERSION = "__VLLM__"
+WORK = "/kaggle/working"
+STAGE = "/kaggle/stage"    # outside /kaggle/working so code and caches are not part of the output
+LOG = open(os.path.join(WORK, "session.log"), "a", buffering=1)
+
+
+def say(msg):
+    line = f"[{time.strftime('%H:%M:%S')}] {msg}"
+    print(line, flush=True)
+    LOG.write(line + "\n")
+
+
+def sh(cmd, cwd=None, check=False):
+    say(f"$ {cmd}")
+    p = subprocess.Popen(cmd, shell=True, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for line in p.stdout:
+        print(line, end="", flush=True)
+        LOG.write(line)
+    rc = p.wait()
+    say(f"exit {rc}")
+    if check and rc:
+        raise SystemExit(f"command failed: {cmd}")
+    return rc
+
+
+def locate_code():
+    hits = glob.glob("/kaggle/input/**/capbench/specs.py", recursive=True)
+    if hits:
+        return os.path.dirname(os.path.dirname(hits[0])), os.path.dirname(os.path.dirname(os.path.dirname(hits[0])))
+    tars = glob.glob("/kaggle/input/**/llm-capacity-stage.tar*", recursive=True)
+    if not tars:
+        raise SystemExit("code dataset not found under /kaggle/input")
+    os.makedirs("/kaggle/tmp_extract", exist_ok=True)
+    with tarfile.open(tars[0]) as t:
+        t.extractall("/kaggle/tmp_extract")
+    hits = glob.glob("/kaggle/tmp_extract/**/capbench/specs.py", recursive=True)
+    return os.path.dirname(os.path.dirname(hits[0])), os.path.dirname(os.path.dirname(os.path.dirname(hits[0])))
+
+
+def profile_t4(root):
+    """E12: the T4 half of the H2 test. (1) The same micro-benchmark as on the laptop, with the 1.5B
+    model and each SDPA kernel the T4 supports; (2) a torch-profiler trace of the vLLM server itself."""
+    out = os.path.join(WORK, "results", "profile_t4")
+    os.makedirs(out, exist_ok=True)
+    for backend in ("auto", "efficient", "math"):
+        sh(f"python scripts/profile_kernels.py micro --model Qwen/Qwen2.5-1.5B-Instruct --sdpa-backend {backend} "
+           f"--lengths 256,512,1024,1536,2000 --out {out}/profile_micro_1.5B_{backend}.csv", cwd=root)
+    prof_dir = "/kaggle/tmp_prof"
+    os.makedirs(prof_dir, exist_ok=True)
+    env = f"VLLM_TORCH_PROFILER_DIR={prof_dir} VLLM_SERVER_DEV_MODE=1 CUDA_VISIBLE_DEVICES=0"
+    server = subprocess.Popen(f"{env} vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 "
+                              f"--no-enable-prefix-caching --port 8000 > {out}/vllm_profile_server.log 2>&1",
+                              shell=True, start_new_session=True)
+    for _ in range(120):
+        if sh("curl -s -m 3 localhost:8000/v1/models > /dev/null") == 0:
+            break
+        time.sleep(5)
+    sh("curl -s -X POST localhost:8000/start_profile")
+    sh(f"python -m capbench.loadgen --model Qwen/Qwen2.5-1.5B-Instruct --workload doc1500-unique --levels 4 "
+       f"--warmup-s 0 --measure-s 15 --warmup-requests 1 --out {out}/vllm_load", cwd=root)
+    sh("curl -s -X POST localhost:8000/stop_profile")
+    time.sleep(20)  # the trace is written asynchronously
+    sh(f"python scripts/profile_kernels.py trace {prof_dir}/*.json* --out {out}/profile_vllm_trace.csv", cwd=root)
+    sh(f"ls -la {prof_dir}")
+    os.killpg(server.pid, 9)
+
+
+def main():
+    t0 = time.time()
+    code_dir, stage_root = locate_code()
+    say(f"code at {code_dir}")
+    shutil.copytree(stage_root, STAGE, dirs_exist_ok=True)
+    root = os.path.join(STAGE, os.path.basename(code_dir))
+    results_link = os.path.join(root, "results")
+    # Results live in /kaggle/working so they survive as kernel output even if the run is cut short.
+    os.makedirs(os.path.join(WORK, "results"), exist_ok=True)
+    for name in os.listdir(results_link) if os.path.isdir(results_link) else []:
+        src = os.path.join(results_link, name)
+        dst = os.path.join(WORK, "results", name)
+        if not os.path.exists(dst):
+            shutil.move(src, dst)
+    shutil.rmtree(results_link, ignore_errors=True)
+    os.symlink(os.path.join(WORK, "results"), results_link)
+
+    sh("nvidia-smi; nvidia-smi --query-gpu=name,driver_version,power.limit,clocks.max.sm,clocks.max.mem --format=csv "
+       f"> {WORK}/results/nvidia_smi_{time.strftime('%Y%m%d_%H%M')}.csv")
+    sh(f"pip install -q vllm=={VLLM_VERSION} 2>&1 | tail -5", check=True)
+    sh("python -c \"import vllm, torch, transformers; print('vllm', vllm.__version__, 'torch', torch.__version__, "
+       "'transformers', transformers.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.device_count())\"")
+    sh(f"pip freeze > {WORK}/results/requirements_frozen_{time.strftime('%Y%m%d_%H%M')}.txt")
+    sh("python -m pytest -q tests 2>&1 | tail -15", cwd=root)
+    matrix_ids = " ".join(x for x in ONLY.split() if x != "E12_profile")
+    if matrix_ids:
+        sh(f"python scripts/run_matrix.py {MATRIX} --only {matrix_ids}", cwd=root)
+    if "E12_profile" in ONLY.split():
+        profile_t4(root)
+    say(f"session finished in {(time.time() - t0) / 60:.1f} min")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    finally:
+        LOG.close()
+        sys.stdout.flush()

@@ -1,0 +1,201 @@
+"""End-to-end and unit tests. Run with:  python -m pytest -q tests"""
+from __future__ import annotations
+
+import asyncio
+import json
+import socket
+import sys
+import threading
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from aiohttp import web
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+
+from capbench import legacy, loadgen, slo, specs, stats  # noqa: E402
+from capbench.simulator import EngineParams, Workload, simulate_closed_loop  # noqa: E402
+from capbench.workloads import RequestFactory, TokenCounter, WorkloadSpec  # noqa: E402
+from fake_server import make_app  # noqa: E402
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture(scope="module")
+def server_url():
+    port = _free_port()
+    loop = asyncio.new_event_loop()
+    runner = web.AppRunner(make_app())
+
+    def serve():
+        asyncio.set_event_loop(loop)
+        loop.run_until_complete(runner.setup())
+        loop.run_until_complete(web.TCPSite(runner, "127.0.0.1", port).start())
+        loop.run_forever()
+
+    th = threading.Thread(target=serve, daemon=True)
+    th.start()
+    yield f"http://127.0.0.1:{port}"
+    loop.call_soon_threadsafe(loop.stop)
+
+
+# --- first principles -----------------------------------------------------------------------
+def test_kv_formula_matches_vllm_log():
+    m = specs.QWEN25["Qwen/Qwen2.5-1.5B-Instruct"]
+    assert m.kv_bytes_per_token() == 28672
+    pred = specs.kv_cache_tokens(8.56 * specs.GiB, m)
+    assert abs(pred - 320736) / 320736 < 0.002  # vLLM: "GPU KV cache size: 320,736 tokens"
+
+
+def test_param_count_close_to_published():
+    assert abs(specs.QWEN25["Qwen/Qwen2.5-1.5B-Instruct"].params_total / 1.54e9 - 1) < 0.01
+    assert abs(specs.QWEN25["Qwen/Qwen2.5-7B-Instruct"].params_total / 7.62e9 - 1) < 0.01
+
+
+def test_decode_is_memory_bound_on_t4():
+    m, g = specs.QWEN25["Qwen/Qwen2.5-1.5B-Instruct"], specs.GPUS["T4"]
+    assert specs.decode_arithmetic_intensity(m, 32, 1500) < g.ridge_point
+
+
+# --- workloads ------------------------------------------------------------------------------
+def test_prompts_unique_across_levels_and_reuse_fraction():
+    spec = WorkloadSpec("t", "doc", input_tokens=300, output_tokens=8, reuse=0.5)
+    f = RequestFactory(spec, "runA", TokenCounter())
+    a = [f.build("L0", i) for i in range(200)]
+    b = [f.build("L1", i) for i in range(200)]
+    assert all(x[0][0]["content"] != y[0][0]["content"] for x, y in zip(a, b))  # no cross-level reuse
+    shared = np.mean([t["shared"] for _, t in a])
+    assert 0.4 < shared < 0.6
+    doc = f.shared_document()
+    assert all(m[0]["content"].startswith(doc) for m, t in a if t["shared"])
+
+
+def test_document_length_close_to_target():
+    f = RequestFactory(WorkloadSpec("t", "doc", input_tokens=1500, reuse=0.0), "r", TokenCounter())
+    msgs, _ = f.build("L0", 0)
+    assert abs(TokenCounter().count(msgs[0]["content"]) - 1500) < 60
+
+
+# --- SLO and statistics ---------------------------------------------------------------------
+def test_capacity_interpolation():
+    d = pd.DataFrame({"concurrency": [1, 2, 4, 8], "ttft_p95": [0.1, 0.2, 0.5, 1.5],
+                      "tpot_mean_ms": [20, 22, 30, 60], "lat_p95": [1, 2, 4, 12]})
+    users, how = slo.capacity(d, slo.STRICT)  # TTFT crosses 1 s at 6, TPOT crosses 50 ms at ~6.7
+    assert how == "interpolated" and abs(users - 6.0) < 1e-9
+    users, how = slo.capacity(d, slo.E2E_10S)
+    assert abs(users - 7.0) < 1e-9
+
+
+def test_bootstrap_ci_contains_median():
+    x = np.random.default_rng(1).lognormal(size=500)
+    v, lo, hi = stats.bootstrap_ci(x)
+    assert lo < v < hi
+
+
+# --- simulator ------------------------------------------------------------------------------
+def test_simulator_saturates_at_prefill_bound():
+    p = EngineParams(1.8e-4, 3.2e-7, 0.0, 0.018, 7e-7, 0.027)
+    d = 1408 * 1.8e-4 + 3.2e-7 * 1408**2 / 2  # GPU seconds of prefill per request
+    r = simulate_closed_loop(p, Workload(1408, 100, 0, 20), 64, prefix_caching=False, n_requests=300)
+    assert r.throughput_rps < 1 / d  # can never beat the bottleneck
+    assert r.throughput_rps > 0.8 / d  # and is close to it when saturated
+
+
+def test_littles_law_in_simulator():
+    p = EngineParams(1.8e-4, 3.2e-7, 0.0, 0.018, 7e-7, 0.0)
+    r = simulate_closed_loop(p, Workload(500, 50, 10, 20), 16, prefix_caching=False, n_requests=400)
+    assert abs(r.throughput_rps * r.latency.mean() / 16 - 1) < 0.1  # N = X * R (Z = 0)
+
+
+# --- legacy data ----------------------------------------------------------------------------
+def test_legacy_ingest_and_log_parse():
+    df = legacy.load_legacy(include_invalid=True)
+    assert len(df) == 40 and df.valid.sum() == 35
+    log = legacy.parse_vllm_log(legacy.LEGACY_DIR / "vllm_cache_OFF.log")
+    assert log.prompt_tps.max() > 2000 and (log.waiting > 0).any()
+    facts = legacy.parse_server_facts(legacy.LEGACY_DIR / "vllm_cache_OFF.log")
+    assert facts["attention_backend"] == "TRITON_ATTN" and facts["prefix_caching"] == "False"
+
+
+# --- end to end against the fake server ------------------------------------------------------
+@pytest.mark.parametrize("mode,levels", [("closed", "1,4"), ("open", "5,20")])
+def test_loadgen_end_to_end(server_url, tmp_path, mode, levels):
+    out = tmp_path / mode
+    loadgen.main(["--base-url", server_url, "--model", "fake-model", "--workload", "doc1500-reuse50",
+                  "--output-tokens", "8", "--mode", mode, "--levels", levels, "--warmup-s", "0.5",
+                  "--measure-s", "2", "--settle-s", "0.1", "--stagger-s", "0.1", "--out", str(out)])
+    req = stats.load_requests(out)
+    lv = pd.read_csv(out / "levels.csv")
+    man = json.loads((out / "manifest.json").read_text())
+    assert req.ok.all() and (req.output_tokens == 8).all()
+    assert set(req.phase) >= {"warmup", "measure"}
+    assert len(lv) == 2 and (lv.req_per_s > 0).all()
+    assert man["fixed_output"] and man["workload"]["reuse"] == 0.5
+    if mode == "closed":
+        assert lv.req_per_s.iloc[1] > lv.req_per_s.iloc[0]  # 4 users beat 1 user
+        # Little's law: in-flight ~= throughput x latency (loose: short window).
+        assert abs(lv.littles_law_N.iloc[1] / lv.in_flight_mean.iloc[1] - 1) < 0.35
+    assert (out / "vllm_metrics.csv").exists()
+
+
+# --- data-parallel router --------------------------------------------------------------------
+sys.path.insert(0, str(ROOT / "servers"))
+from router import Router, add_label, make_app as make_router  # noqa: E402
+
+
+def _serve(app, port):
+    loop = asyncio.new_event_loop()
+    runner = web.AppRunner(app)
+
+    def run():
+        asyncio.set_event_loop(loop)
+        loop.run_until_complete(runner.setup())
+        loop.run_until_complete(web.TCPSite(runner, "127.0.0.1", port).start())
+        loop.run_forever()
+
+    threading.Thread(target=run, daemon=True).start()
+    return loop
+
+
+def test_router_policies():
+    r = Router(["a", "b", "c"], "jsq")
+    r.inflight = [3, 1, 2]
+    assert r.pick() == 1
+    r.policy = "round_robin"
+    assert [r.pick() for _ in range(4)] == [0, 1, 2, 0]
+    r.policy = "p2c"
+    r.inflight = [0, 9, 9]
+    picks = [r.pick() for _ in range(200)]
+    assert picks.count(0) > 100  # replica 0 wins whenever it is sampled
+    assert add_label('vllm:x{model="m"} 3', "replica", "1") == 'vllm:x{model="m",replica="1"} 3'
+    assert add_label("vllm:y 2.5", "replica", "0") == 'vllm:y{replica="0"} 2.5'
+
+
+@pytest.mark.parametrize("policy", ["round_robin", "jsq"])
+def test_router_end_to_end(tmp_path, policy):
+    p1, p2, pr = _free_port(), _free_port(), _free_port()
+    loops = [_serve(make_app(), p1), _serve(make_app(), p2)]
+    time.sleep(0.5)
+    loops.append(_serve(make_router(Router([f"http://127.0.0.1:{p1}", f"http://127.0.0.1:{p2}"], policy)), pr))
+    time.sleep(0.5)
+    out = tmp_path / policy
+    loadgen.main(["--base-url", f"http://127.0.0.1:{pr}", "--model", "fake-model", "--workload", "chat",
+                  "--output-tokens", "8", "--levels", "4", "--warmup-s", "0.3", "--measure-s", "1.5",
+                  "--settle-s", "0.1", "--stagger-s", "0.1", "--reset-cache-between-levels", "--out", str(out)])
+    req = stats.load_requests(out)
+    assert req.ok.all() and (req.output_tokens == 8).all()
+    m = pd.read_csv(out / "vllm_metrics.csv")
+    assert set(m.labels.str.extract(r'replica="(\d)"')[0].dropna()) == {"0", "1"}
+    man = json.loads((out / "manifest.json").read_text())
+    assert man["cache_resets"] == ["HTTP 200"]
+    for lp in loops:
+        lp.call_soon_threadsafe(lp.stop)

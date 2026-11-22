@@ -1,0 +1,40 @@
+{
+  "prefill": {
+    "a_s": 0.011242574141287414,
+    "t_w_s": 0.016664586022258104,
+    "c1_s_per_token": 6.721612184491781e-05,
+    "c2_s_per_token_ctx": 2.9083061519366985e-09,
+    "rmse_rel": 0.03241109044691068
+  },
+  "decode_wall": {
+    "t0_s": 0.03322582544249484,
+    "b1_s_per_ctx_token": 2.9201845415601903e-08,
+    "b0_s_per_seq": 0.0,
+    "rmse_rel": 0.06221296818622255
+  },
+  "decode": {
+    "t0_s": 0.008237037940378916,
+    "b1_s_per_ctx_token": 3.326619224207624e-07,
+    "b0_s_per_seq": 3.681933915011535e-05,
+    "rmse_rel": 0.04978773468097633
+  },
+  "meta": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "gpu_spec": "RTX3050TiLaptop",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "torch": "2.14.1+cu126",
+    "attn": "sdpa",
+    "weight_bytes": 987922432,
+    "kv_bytes_per_token": 12288
+  },
+  "interpretation": {
+    "linear_layers_TFLOPs": 10.647045684235803,
+    "pct_of_peak_flops": 70.04635318576186,
+    "decode_floor_ms_gpu_busy_vs_wall_vs_roofline": [
+      8.237037940378917,
+      33.22582544249484,
+      5.145429333333333
+    ],
+    "kv_read_GBps_effective": 36.93840253967422
+  }
+}

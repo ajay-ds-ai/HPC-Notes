@@ -1,0 +1,132 @@
+
+=== L3_prefix_reuse / ON-reuse0 / rep1
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L3_prefix_reuse-ON-reuse0-r1] level L0 = 1 (closed)
+[L3_prefix_reuse-ON-reuse0-r1] level L1 = 4 (closed)
+[L3_prefix_reuse-ON-reuse0-r1] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       1.15     0.190     0.208    0.883    0.915        10.916       0
+         4.0       2.80     0.488     0.687    1.425    1.470        15.214       0
+        16.0       4.00     1.025     1.282    3.931    4.190        43.947       0
+[1/12] L3_prefix_reuse/ON-reuse0/rep1: ok  (2.6 min elapsed)
+
+=== L7_cuda_graphs / graphs / rep1
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L7_cuda_graphs-graphs-r1] level L0 = 1 (closed)
+[L7_cuda_graphs-graphs-r1] level L1 = 8 (closed)
+[L7_cuda_graphs-graphs-r1] level L2 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.95     0.020     0.024    1.068    1.233         8.521       0
+         8.0       6.40     0.038     0.047    1.284    1.304         9.798       0
+        32.0      14.85     0.109     0.135    2.228    2.273        16.378       0
+[2/12] L7_cuda_graphs/graphs/rep1: ok  (5.0 min elapsed)
+
+=== L7_cuda_graphs / graphs / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L7_cuda_graphs-graphs-r0] level L0 = 1 (closed)
+[L7_cuda_graphs-graphs-r0] level L1 = 8 (closed)
+[L7_cuda_graphs-graphs-r0] level L2 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0        1.0     0.019     0.020    1.001    1.063         7.794       0
+         8.0        7.2     0.042     0.048    1.170    1.181         8.894       0
+        32.0       17.6     0.101     0.120    1.757    1.895        13.081       0
+[3/12] L7_cuda_graphs/graphs/rep0: ok  (7.4 min elapsed)
+
+=== L3_prefix_reuse / ON-reuse100 / rep1
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L3_prefix_reuse-ON-reuse100-r1] level L0 = 1 (closed)
+[L3_prefix_reuse-ON-reuse100-r1] level L1 = 4 (closed)
+[L3_prefix_reuse-ON-reuse100-r1] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       1.55     0.028     0.037    0.636    0.674         9.673       0
+         4.0       5.20     0.052     0.060    0.770    0.788        11.343       0
+        16.0      12.05     0.135     0.167    1.343    1.410        19.150       0
+[4/12] L3_prefix_reuse/ON-reuse100/rep1: ok  (9.8 min elapsed)
+
+=== L7_cuda_graphs / eager / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031 --enforce-eager
+[L7_cuda_graphs-eager-r0] level L0 = 1 (closed)
+[L7_cuda_graphs-eager-r0] level L1 = 8 (closed)
+[L7_cuda_graphs-eager-r0] level L2 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.45     0.043     0.048    2.387    2.687        18.846       0
+         8.0       3.45     0.056     0.061    2.503    2.555        19.280       0
+        32.0      11.85     0.066     0.073    2.747    2.826        21.148       0
+[5/12] L7_cuda_graphs/eager/rep0: ok  (12.2 min elapsed)
+
+=== L3_prefix_reuse / ON-reuse50 / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L3_prefix_reuse-ON-reuse50-r0] level L0 = 1 (closed)
+[L3_prefix_reuse-ON-reuse50-r0] level L1 = 4 (closed)
+[L3_prefix_reuse-ON-reuse50-r0] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       1.40     0.159     0.165    0.747    0.771         9.479       0
+         4.0       4.20     0.183     0.353    0.940    1.198        11.994       0
+        16.0       7.55     0.545     1.096    2.114    2.626        23.229       0
+[6/12] L3_prefix_reuse/ON-reuse50/rep0: ok  (14.6 min elapsed)
+
+=== L3_prefix_reuse / ON-reuse50 / rep1
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L3_prefix_reuse-ON-reuse50-r1] level L0 = 1 (closed)
+[L3_prefix_reuse-ON-reuse50-r1] level L1 = 4 (closed)
+[L3_prefix_reuse-ON-reuse50-r1] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       1.60     0.026     0.163    0.589    0.723         8.737       0
+         4.0       3.70     0.199     0.372    1.098    1.415        14.874       0
+        16.0       6.15     0.748     1.403    2.611    3.418        31.196       0
+[7/12] L3_prefix_reuse/ON-reuse50/rep1: ok  (17.0 min elapsed)
+
+=== L3_prefix_reuse / OFF-reuse50 / rep1
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031 --no-enable-prefix-caching
+[L3_prefix_reuse-OFF-reuse50-r1] level L0 = 1 (closed)
+[L3_prefix_reuse-OFF-reuse50-r1] level L1 = 4 (closed)
+[L3_prefix_reuse-OFF-reuse50-r1] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0        1.2     0.200     0.216    0.851    0.891        10.322       0
+         4.0        2.6     0.451     0.745    1.444    1.607        15.317       0
+        16.0        3.6     0.884     1.323    4.189    4.494        48.977       0
+[8/12] L3_prefix_reuse/OFF-reuse50/rep1: ok  (19.4 min elapsed)
+
+=== L3_prefix_reuse / ON-reuse100 / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L3_prefix_reuse-ON-reuse100-r0] level L0 = 1 (closed)
+[L3_prefix_reuse-ON-reuse100-r0] level L1 = 4 (closed)
+[L3_prefix_reuse-ON-reuse100-r0] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       1.75     0.026     0.029    0.590    0.605         8.969       0
+         4.0       5.80     0.050     0.060    0.718    0.734        10.608       0
+        16.0      12.40     0.115     0.125    1.315    1.347        18.896       0
+[9/12] L3_prefix_reuse/ON-reuse100/rep0: ok  (21.8 min elapsed)
+
+=== L3_prefix_reuse / ON-reuse0 / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L3_prefix_reuse-ON-reuse0-r0] level L0 = 1 (closed)
+[L3_prefix_reuse-ON-reuse0-r0] level L1 = 4 (closed)
+[L3_prefix_reuse-ON-reuse0-r0] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0        1.5     0.157     0.160    0.668    0.682         8.127       0
+         4.0        3.4     0.397     0.566    1.205    1.219        13.080       0
+        16.0        4.9     0.996     1.593    3.269    3.824        35.175       0
+[10/12] L3_prefix_reuse/ON-reuse0/rep0: ok  (24.2 min elapsed)
+
+=== L7_cuda_graphs / eager / rep1
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031 --enforce-eager
+[L7_cuda_graphs-eager-r1] level L0 = 1 (closed)
+[L7_cuda_graphs-eager-r1] level L1 = 8 (closed)
+[L7_cuda_graphs-eager-r1] level L2 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       0.45     0.041     0.044    2.364    2.386        18.274       0
+         8.0       3.45     0.058     0.064    2.515    2.586        19.403       0
+        32.0      12.80     0.063     0.069    2.690    2.711        20.690       0
+[11/12] L7_cuda_graphs/eager/rep1: ok  (26.6 min elapsed)
+
+=== L3_prefix_reuse / OFF-reuse50 / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031 --no-enable-prefix-caching
+[L3_prefix_reuse-OFF-reuse50-r0] level L0 = 1 (closed)
+[L3_prefix_reuse-OFF-reuse50-r0] level L1 = 4 (closed)
+[L3_prefix_reuse-OFF-reuse50-r0] level L2 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0       1.45     0.166     0.173    0.694    0.708         8.385       0
+         4.0       3.55     0.359     0.590    1.172    1.238        12.276       0
+        16.0       4.55     0.822     1.276    3.426    3.924        40.000       0
+[12/12] L3_prefix_reuse/OFF-reuse50/rep0: ok  (29.0 min elapsed)
