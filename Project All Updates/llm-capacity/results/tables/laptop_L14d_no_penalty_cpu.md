@@ -1,0 +1,9 @@
+**L14d_no_penalty: CPU use per level in percent of one core (server process tree, load generator, whole machine), mean and 95% CI over repeats**
+
+| config         |   level_value |   n_repeats |   req_per_s |   cpu_total_pct |   cpu_total_pct_ci95 |   cpu_busiest_core_pct |   cpu_busiest_core_pct_ci95 |   cpu_server_pct |   cpu_server_pct_ci95 |   cpu_client_pct |   cpu_client_pct_ci95 |
+|:---------------|--------------:|------------:|------------:|----------------:|---------------------:|-----------------------:|----------------------------:|-----------------:|----------------------:|-----------------:|----------------------:|
+| doc0-nopenalty |            16 |           1 |         5.3 |           191.2 |                  nan |                   65.4 |                         nan |            152.6 |                   nan |              7.2 |                   nan |
+| doc0-nopenalty |            32 |           1 |        10   |           204.1 |                  nan |                   65.7 |                         nan |            162.4 |                   nan |             12.1 |                   nan |
+| doc0-nopenalty |            64 |           1 |        16.4 |           202.5 |                  nan |                   67.9 |                         nan |            158.6 |                   nan |             16.8 |                   nan |
+| doc0-nopenalty |           128 |           1 |        14   |           179.7 |                  nan |                   79.2 |                         nan |            137.4 |                   nan |             14.4 |                   nan |
+| doc0-nopenalty |           256 |           1 |        10.5 |           165.2 |                  nan |                   86   |                         nan |            124.7 |                   nan |             11.1 |                   nan |

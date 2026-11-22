@@ -1,0 +1,9 @@
+**L14d_no_penalty: power, energy efficiency and clocks per level (active GPUs only), mean and 95% CI over repeats**
+
+| config         |   level_value |   n_repeats |   power_w |   power_w_ci95 |   output_tokens_per_j |   output_tokens_per_j_ci95 |   j_per_request |   j_per_request_ci95 |   sm_clock_mhz |   sm_clock_mhz_ci95 |   power_capped_share |   power_capped_share_ci95 |
+|:---------------|--------------:|------------:|----------:|---------------:|----------------------:|---------------------------:|----------------:|---------------------:|---------------:|--------------------:|---------------------:|--------------------------:|
+| doc0-nopenalty |            16 |           1 |    69.872 |            nan |                10.061 |                        nan |          13.267 |                  nan |        1907.05 |                 nan |                0.856 |                       nan |
+| doc0-nopenalty |            32 |           1 |    68.446 |            nan |                19.909 |                        nan |           6.822 |                  nan |        1865.12 |                 nan |                0.923 |                       nan |
+| doc0-nopenalty |            64 |           1 |    60.147 |            nan |                35.866 |                        nan |           3.675 |                  nan |        1888.6  |                 nan |                0.492 |                       nan |
+| doc0-nopenalty |           128 |           1 |    51.824 |            nan |                37.081 |                        nan |           3.689 |                  nan |        1902.76 |                 nan |                0.178 |                       nan |
+| doc0-nopenalty |           256 |           1 |    47.467 |            nan |                30.729 |                        nan |           4.528 |                  nan |        1913.69 |                 nan |                0.119 |                       nan |

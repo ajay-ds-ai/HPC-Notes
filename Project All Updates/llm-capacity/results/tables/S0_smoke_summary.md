@@ -1,0 +1,10 @@
+**S0_smoke: mean, 95% CI half-width and CV over repeats**
+
+| config         |   level_value |   n_repeats |   req_per_s |   req_per_s_ci95 |   req_per_s_cv |   lat_p95 |   lat_p95_ci95 |   lat_p95_cv |   ttft_p95 |   ttft_p95_ci95 |   ttft_p95_cv |   tpot_mean_ms |   tpot_mean_ms_ci95 |   tpot_mean_ms_cv |
+|:---------------|--------------:|------------:|------------:|-----------------:|---------------:|----------:|---------------:|-------------:|-----------:|----------------:|--------------:|---------------:|--------------------:|------------------:|
+| hf-serial-chat |             1 |           1 |        0.25 |              nan |            nan |     3.766 |            nan |          nan |      0.035 |             nan |           nan |         29.117 |                 nan |               nan |
+| hf-serial-chat |             4 |           1 |        0.25 |              nan |            nan |    14.988 |            nan |          nan |     11.258 |             nan |           nan |         29.098 |                 nan |               nan |
+| hf-static-chat |             4 |           1 |        0.8  |              nan |            nan |     4.321 |            nan |          nan |      0.09  |             nan |           nan |         33.042 |                 nan |               nan |
+| vllm-chat      |             1 |           1 |        0.5  |              nan |            nan |     1.916 |            nan |          nan |      0.032 |             nan |           nan |         14.814 |                 nan |               nan |
+| vllm-chat      |             4 |           1 |        1.9  |              nan |            nan |     2.027 |            nan |          nan |      0.053 |             nan |           nan |         15.506 |                 nan |               nan |
+| vllm-doc       |             2 |           1 |        0.7  |              nan |            nan |     2.891 |            nan |          nan |      0.61  |             nan |           nan |         18.329 |                 nan |               nan |

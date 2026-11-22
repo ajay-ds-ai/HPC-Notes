@@ -1,0 +1,7 @@
+config,level_value,n_repeats,req_per_s,req_per_s_ci95,req_per_s_cv,lat_p95,lat_p95_ci95,lat_p95_cv,ttft_p95,ttft_p95_ci95,ttft_p95_cv,tpot_mean_ms,tpot_mean_ms_ci95,tpot_mean_ms_cv
+hf-serial-chat,1.0,1,0.25,,,3.766,,,0.035,,,29.117,,
+hf-serial-chat,4.0,1,0.25,,,14.988,,,11.258,,,29.098,,
+hf-static-chat,4.0,1,0.8,,,4.321,,,0.09,,,33.042,,
+vllm-chat,1.0,1,0.5,,,1.916,,,0.032,,,14.814,,
+vllm-chat,4.0,1,1.9,,,2.027,,,0.053,,,15.506,,
+vllm-doc,2.0,1,0.7,,,2.891,,,0.61,,,18.329,,

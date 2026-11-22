@@ -1,0 +1,9 @@
+**L14b_quiet: power, energy efficiency and clocks per level (active GPUs only), mean and 95% CI over repeats**
+
+| config   |   level_value |   n_repeats |   power_w |   power_w_ci95 |   output_tokens_per_j |   output_tokens_per_j_ci95 |   j_per_request |   j_per_request_ci95 |   sm_clock_mhz |   sm_clock_mhz_ci95 |   power_capped_share |   power_capped_share_ci95 |
+|:---------|--------------:|------------:|----------:|---------------:|----------------------:|---------------------------:|----------------:|---------------------:|---------------:|--------------------:|---------------------:|--------------------------:|
+| doc0     |            16 |           1 |    69.846 |            nan |                 9.793 |                        nan |          13.969 |                  nan |        1907.38 |                 nan |                0.873 |                       nan |
+| doc0     |            32 |           1 |    68.222 |            nan |                18.29  |                        nan |           7.156 |                  nan |        1883.2  |                 nan |                0.864 |                       nan |
+| doc0     |            64 |           1 |    59.774 |            nan |                31.384 |                        nan |           4.347 |                  nan |        1901.9  |                 nan |                0.381 |                       nan |
+| doc0     |           128 |           1 |    51.483 |            nan |                28.551 |                        nan |           4.752 |                  nan |        1910.21 |                 nan |                0.169 |                       nan |
+| doc0     |           256 |           1 |    39.784 |            nan |                 7.833 |                        nan |          12.903 |                  nan |        1919.68 |                 nan |                0.017 |                       nan |

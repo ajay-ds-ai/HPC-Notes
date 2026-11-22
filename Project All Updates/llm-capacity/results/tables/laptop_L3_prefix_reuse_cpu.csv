@@ -1,0 +1,13 @@
+config,level_value,n_repeats,req_per_s,cpu_total_pct,cpu_total_pct_ci95,cpu_busiest_core_pct,cpu_busiest_core_pct_ci95,cpu_server_pct,cpu_server_pct_ci95,cpu_client_pct,cpu_client_pct_ci95
+OFF-reuse50,1.0,2,1.3,,,,,,,,
+OFF-reuse50,4.0,2,3.1,,,,,,,,
+OFF-reuse50,16.0,2,4.1,,,,,,,,
+ON-reuse0,1.0,2,1.3,,,,,,,,
+ON-reuse0,4.0,2,3.1,,,,,,,,
+ON-reuse0,16.0,2,4.4,,,,,,,,
+ON-reuse100,1.0,2,1.6,,,,,,,,
+ON-reuse100,4.0,2,5.5,,,,,,,,
+ON-reuse100,16.0,2,12.2,,,,,,,,
+ON-reuse50,1.0,2,1.5,,,,,,,,
+ON-reuse50,4.0,2,4.0,,,,,,,,
+ON-reuse50,16.0,2,6.8,,,,,,,,

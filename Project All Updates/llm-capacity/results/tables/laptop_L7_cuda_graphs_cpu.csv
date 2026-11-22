@@ -1,0 +1,7 @@
+config,level_value,n_repeats,req_per_s,cpu_total_pct,cpu_total_pct_ci95,cpu_busiest_core_pct,cpu_busiest_core_pct_ci95,cpu_server_pct,cpu_server_pct_ci95,cpu_client_pct,cpu_client_pct_ci95
+eager,1.0,2,0.4,,,,,,,,
+eager,8.0,2,3.4,,,,,,,,
+eager,32.0,2,12.3,,,,,,,,
+graphs,1.0,2,1.0,,,,,,,,
+graphs,8.0,2,6.8,,,,,,,,
+graphs,32.0,2,16.2,,,,,,,,

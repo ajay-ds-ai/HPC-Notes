@@ -1,0 +1,10 @@
+**L1_calib_prefill: power, energy efficiency and clocks per level (active GPUs only), mean and 95% CI over repeats**
+
+| config   |   level_value |   n_repeats |   power_w |   power_w_ci95 |   output_tokens_per_j |   output_tokens_per_j_ci95 |   j_per_request |   j_per_request_ci95 |   sm_clock_mhz |   sm_clock_mhz_ci95 |   power_capped_share |   power_capped_share_ci95 |
+|:---------|--------------:|------------:|----------:|---------------:|----------------------:|---------------------------:|----------------:|---------------------:|---------------:|--------------------:|---------------------:|--------------------------:|
+| isl1024  |             1 |           1 |    62.227 |            nan |                 0.72  |                        nan |          11.112 |                  nan |        1926.05 |                 nan |                0.231 |                       nan |
+| isl128   |             1 |           1 |    59.257 |            nan |                 1.364 |                        nan |           5.867 |                  nan |        1930.36 |                 nan |                0.077 |                       nan |
+| isl1536  |             1 |           1 |    62.287 |            nan |                 0.546 |                        nan |          14.656 |                  nan |        1924.88 |                 nan |                0.075 |                       nan |
+| isl1900  |             1 |           1 |    62.461 |            nan |                 0.48  |                        nan |          16.656 |                  nan |        1927.62 |                 nan |                0.2   |                       nan |
+| isl256   |             1 |           1 |    60.153 |            nan |                 1.283 |                        nan |           6.233 |                  nan |        1929.7  |                 nan |                0.425 |                       nan |
+| isl512   |             1 |           1 |    62.034 |            nan |                 1.045 |                        nan |           7.658 |                  nan |        1927.67 |                 nan |                0.425 |                       nan |

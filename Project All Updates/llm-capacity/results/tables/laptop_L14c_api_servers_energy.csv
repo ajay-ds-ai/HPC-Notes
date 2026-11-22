@@ -1,0 +1,6 @@
+config,level_value,n_repeats,power_w,power_w_ci95,output_tokens_per_j,output_tokens_per_j_ci95,j_per_request,j_per_request_ci95,sm_clock_mhz,sm_clock_mhz_ci95,power_capped_share,power_capped_share_ci95
+doc0-asc2,16.0,1,69.628,,9.817,,14.066,,1902.915,,0.881,
+doc0-asc2,32.0,1,68.168,,18.054,,7.396,,1873.381,,0.898,
+doc0-asc2,64.0,1,59.108,,30.958,,4.352,,1891.805,,0.441,
+doc0-asc2,128.0,1,51.731,,28.727,,4.551,,1904.686,,0.178,
+doc0-asc2,256.0,1,39.721,,7.258,,13.619,,1926.619,,0.008,

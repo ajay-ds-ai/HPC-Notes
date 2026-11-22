@@ -1,0 +1,9 @@
+**L14c_api_servers: power, energy efficiency and clocks per level (active GPUs only), mean and 95% CI over repeats**
+
+| config    |   level_value |   n_repeats |   power_w |   power_w_ci95 |   output_tokens_per_j |   output_tokens_per_j_ci95 |   j_per_request |   j_per_request_ci95 |   sm_clock_mhz |   sm_clock_mhz_ci95 |   power_capped_share |   power_capped_share_ci95 |
+|:----------|--------------:|------------:|----------:|---------------:|----------------------:|---------------------------:|----------------:|---------------------:|---------------:|--------------------:|---------------------:|--------------------------:|
+| doc0-asc2 |            16 |           1 |    69.628 |            nan |                 9.817 |                        nan |          14.066 |                  nan |        1902.91 |                 nan |                0.881 |                       nan |
+| doc0-asc2 |            32 |           1 |    68.168 |            nan |                18.054 |                        nan |           7.396 |                  nan |        1873.38 |                 nan |                0.898 |                       nan |
+| doc0-asc2 |            64 |           1 |    59.108 |            nan |                30.958 |                        nan |           4.352 |                  nan |        1891.81 |                 nan |                0.441 |                       nan |
+| doc0-asc2 |           128 |           1 |    51.731 |            nan |                28.727 |                        nan |           4.551 |                  nan |        1904.69 |                 nan |                0.178 |                       nan |
+| doc0-asc2 |           256 |           1 |    39.721 |            nan |                 7.258 |                        nan |          13.619 |                  nan |        1926.62 |                 nan |                0.008 |                       nan |

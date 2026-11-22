@@ -119,6 +119,8 @@ def main():
         cm, cp = capacities(m), capacities(g)
         caps.append({"Doc share": f"{share:.0%}", "Strict, measured": cm["strict"], "Strict, predicted": cp["strict"],
                      "Relaxed, measured": cm["relaxed"], "Relaxed, predicted": cp["relaxed"]})
+    if not caps:
+        sys.exit(f"no runs under {runs} yet")
     t = pd.DataFrame(rows)
     c = pd.DataFrame(caps)
     print(t.to_string(index=False))

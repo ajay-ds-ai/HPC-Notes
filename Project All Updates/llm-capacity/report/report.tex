@@ -84,7 +84,9 @@ analysis~\cite{denning1978operational}, and validates a predictive model on held
 
 \textbf{Initial configuration.} vLLM~0.33.0 with default settings (continuous batching, paged KV
 cache, chunked prefill, prefix caching and CUDA graphs on), FP16, \texttt{max-model-len} 2048,
-\texttt{gpu-memory-utilization} 0.85, one T4. A closed-loop load generator ran $N$ simulated users at
+\texttt{gpu-memory-utilization} 0.85, one T4. vLLM applies the model's
+\texttt{generation\_config.json} by default, so every served request carried Qwen's repetition penalty
+of 1.1. Our load generator sends temperature 0, so top-$k$/top-$p$ have no effect (Section~\ref{sec:results}). A closed-loop load generator ran $N$ simulated users at
 1--80 concurrency with four workloads (Table~\ref{tab:workloads}); every number in
 Fig.~\ref{fig:workloads} comes from this smoke test (15~Nov~2026).
 
@@ -571,19 +573,49 @@ highest measured load and is an extrapolation until the T4 runs cover it.
 (Table~\ref{tab:planner}). The ordering held: more documents, fewer users. The magnitude did not:
 the planner was optimistic by 1.7--2.7$\times$, so the prediction is falsified as registered. Up to
 32 users, throughput agreed within 1--7\%. From 64 users, measured throughput \emph{fell} as load rose
-(chat: 12.2\,req/s at 64 users, 2.8 at 256) and per-token time reached 331\,ms against a predicted 22\,ms.
-The KV cache was at most 20\% full, with no preemption. GPU power dropped from 65 to 39\,W, so the GPU was waiting.
-Run without HTTP or a client, the same engine decodes a batch of 256 at 6,900--7,700\,tokens/s
-(33--37\,ms per step), about 15$\times$ what the served run delivered with 250 requests running. The
-missing capacity is in the serving front end: vLLM's API server (HTTP, detokenisation, one streamed event
-per token) and our load generator, sharing 4 CPU cores. The planner models only the GPU engine. It is
-reliable while the GPU is the bottleneck and needs a CPU-side cost per streamed token beyond that.
-The T4 VM also has 4 vCPUs, so the T4 repetition logs client and server CPU.
+(chat: 12.2\,req/s at 64 users, 2.8 at 256), and per-token time reached 331\,ms against a predicted 22\,ms.
+The KV cache was at most 20\% full, with no preemption, and GPU power dropped from 65 to 39\,W, so the GPU
+was waiting. Without HTTP or a client, the same engine decodes a batch of 256 in 37\,ms per step,
+about 15$\times$ faster than the served run with 250 requests running.
+
+\textbf{Finding the bottleneck, one variable at a time} (Table~\ref{tab:fediag}). A CPU log
+(server process tree, load generator, every core) showed that the load generator used under 20\% of one
+core, while one core ran at 92--98\%. Repeating the run on a quiet machine changed iteration time by only
+10--20\%, and splitting vLLM's API server over two processes changed nothing. A sampling profile
+(\texttt{py-spy}) of the engine process at 256 users put 73\% of its loop in one function that only runs
+when sampling needs every request's output history. That history is needed because vLLM silently
+inherits Qwen's \texttt{generation\_config.json}: repetition penalty 1.1 on every request. Without it,
+throughput at 256 users rose 3.4$\times$ (3.1 to 10.5\,req/s). A residual serving cost of 3--5$\times$ the
+bare engine remains above about 100 streams and is unexplained. All our vLLM measurements, on both GPUs,
+include this default penalty. This is what a default deployment does, and it is the same in every vLLM
+comparison. Our Hugging Face servers apply no penalty, so the vLLM-over-HF gaps we report are, if anything,
+understated.
+
+\textbf{Adding the front end to the planner.} We modelled the CPU side as a per-iteration cost
+$k_1 n + k_2 n^2$ for $n$ running streams, and took the iteration time as the larger of GPU and CPU.
+Fitted on the chat-only run's engine counters (Fig.~\ref{fig:frontend}), the CPU takes over at 23 streams.
+Post hoc, the corrected planner is within 13\% on the 20 and 50\% mixes it was not fitted on. On a blind
+test with new mixes (10 and 35\% documents) and a 1\,s think time, it predicted 69 users at 35\% documents
+(measured 69). At 10\% documents it predicted 74 (measured 131), while the GPU-only planner said
+131 and 253. The CPU cost is not a function of $n$ alone: at about 105 streams it ranged from 46 to 72\,ms
+across mixes. On a small host, the honest planning output is therefore a bracket, from the GPU-only
+bound to the CPU-limited curve, together with the instruction to measure the front end on the target machine.
 
 \begin{table}[t]
 \centering\caption{Planner (frozen before the runs) vs.\ measurement on the laptop: users within SLO.}\label{tab:planner}
 \resizebox{\columnwidth}{!}{\tab{t15_planner_validation_laptop}}
 \end{table}
+
+\begin{table}[t]
+\centering\caption{Why served chat collapses on the 4-core laptop, one variable at a time (0.5B; $n$ = running streams).}\label{tab:fediag}
+\resizebox{\columnwidth}{!}{\tab{t18_frontend_diagnosis}}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.85\columnwidth]{f13_frontend_fit.pdf}
+\caption{Per-iteration time of served chat vs.\ running streams (laptop): GPU-only model and with the fitted CPU front end.}
+\label{fig:frontend}
+\end{figure}
 
 \begin{figure}[t]
 \centering\includegraphics[width=0.95\columnwidth]{f8_fleet_plan.pdf}
@@ -649,7 +681,7 @@ second GPU within 13\%, and as a fleet planner it shows that GPUs should be boug
 share of the traffic, not for its headcount. \pending{final conclusions after E2--E11}
 
 \textbf{Reproducibility.} Code, raw data, the protocol and the journal are in the project
-repository; \texttt{python scripts/make\_report\_assets.py} regenerates every figure and table
+repository; \texttt{bash scripts/rebuild\_all.sh} regenerates every figure and table
 in this report from raw data.
 
 \bibliographystyle{IEEEtran}

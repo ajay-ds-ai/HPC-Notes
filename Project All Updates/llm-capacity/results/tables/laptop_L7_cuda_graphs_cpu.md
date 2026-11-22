@@ -1,0 +1,10 @@
+**L7_cuda_graphs: CPU use per level in percent of one core (server process tree, load generator, whole machine), mean and 95% CI over repeats**
+
+| config   |   level_value |   n_repeats |   req_per_s |   cpu_total_pct |   cpu_total_pct_ci95 |   cpu_busiest_core_pct |   cpu_busiest_core_pct_ci95 |   cpu_server_pct |   cpu_server_pct_ci95 |   cpu_client_pct |   cpu_client_pct_ci95 |
+|:---------|--------------:|------------:|------------:|----------------:|---------------------:|-----------------------:|----------------------------:|-----------------:|----------------------:|-----------------:|----------------------:|
+| eager    |             1 |           2 |         0.4 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
+| eager    |             8 |           2 |         3.4 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
+| eager    |            32 |           2 |        12.3 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
+| graphs   |             1 |           2 |         1   |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
+| graphs   |             8 |           2 |         6.8 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
+| graphs   |            32 |           2 |        16.2 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |

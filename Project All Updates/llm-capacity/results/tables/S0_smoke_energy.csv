@@ -1,0 +1,7 @@
+config,level_value,n_repeats,power_w,power_w_ci95,output_tokens_per_j,output_tokens_per_j_ci95,j_per_request,j_per_request_ci95,sm_clock_mhz,sm_clock_mhz_ci95,power_capped_share,power_capped_share_ci95
+hf-serial-chat,1.0,1,65.031,,0.492,,260.123,,1589.143,,0.086,
+hf-serial-chat,4.0,1,65.837,,0.486,,263.348,,1579.583,,0.472,
+hf-static-chat,4.0,1,65.207,,1.57,,81.509,,1576.25,,0.056,
+vllm-chat,1.0,1,68.0,,0.941,,135.999,,1020.0,,1.0,
+vllm-chat,4.0,1,67.822,,3.586,,35.696,,1164.167,,1.0,
+vllm-doc,2.0,1,67.63,,1.325,,96.614,,1357.5,,1.0,

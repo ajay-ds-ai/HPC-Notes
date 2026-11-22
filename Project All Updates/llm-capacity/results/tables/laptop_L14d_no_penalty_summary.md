@@ -1,0 +1,9 @@
+**L14d_no_penalty: mean, 95% CI half-width and CV over repeats**
+
+| config         |   level_value |   n_repeats |   req_per_s |   req_per_s_ci95 |   req_per_s_cv |   lat_p95 |   lat_p95_ci95 |   lat_p95_cv |   ttft_p95 |   ttft_p95_ci95 |   ttft_p95_cv |   tpot_mean_ms |   tpot_mean_ms_ci95 |   tpot_mean_ms_cv |
+|:---------------|--------------:|------------:|------------:|-----------------:|---------------:|----------:|---------------:|-------------:|-----------:|----------------:|--------------:|---------------:|--------------------:|------------------:|
+| doc0-nopenalty |            16 |           1 |       5.267 |              nan |            nan |     1.964 |            nan |          nan |      0.041 |             nan |           nan |          7.964 |                 nan |               nan |
+| doc0-nopenalty |            32 |           1 |      10.033 |              nan |            nan |     2.184 |            nan |          nan |      0.056 |             nan |           nan |          8.756 |                 nan |               nan |
+| doc0-nopenalty |            64 |           1 |      16.367 |              nan |            nan |     3.697 |            nan |          nan |      0.124 |             nan |           nan |         14.956 |                 nan |               nan |
+| doc0-nopenalty |           128 |           1 |      14.05  |              nan |            nan |    12.633 |            nan |          nan |      0.338 |             nan |           nan |         49.922 |                 nan |               nan |
+| doc0-nopenalty |           256 |           1 |      10.483 |              nan |            nan |    36.997 |            nan |          nan |      0.784 |             nan |           nan |        137.143 |                 nan |               nan |

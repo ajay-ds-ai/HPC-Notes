@@ -1,0 +1,9 @@
+**L14c_api_servers: CPU use per level in percent of one core (server process tree, load generator, whole machine), mean and 95% CI over repeats**
+
+| config    |   level_value |   n_repeats |   req_per_s |   cpu_total_pct |   cpu_total_pct_ci95 |   cpu_busiest_core_pct |   cpu_busiest_core_pct_ci95 |   cpu_server_pct |   cpu_server_pct_ci95 |   cpu_client_pct |   cpu_client_pct_ci95 |
+|:----------|--------------:|------------:|------------:|----------------:|---------------------:|-----------------------:|----------------------------:|-----------------:|----------------------:|-----------------:|----------------------:|
+| doc0-asc2 |            16 |           1 |         5   |           233.5 |                  nan |                   73.2 |                         nan |            199.3 |                   nan |              8.2 |                   nan |
+| doc0-asc2 |            32 |           1 |         9.2 |           243.2 |                  nan |                   73   |                         nan |            206.4 |                   nan |             11.8 |                   nan |
+| doc0-asc2 |            64 |           1 |        13.6 |           252.7 |                  nan |                   79   |                         nan |            215.4 |                   nan |             13.5 |                   nan |
+| doc0-asc2 |           128 |           1 |        11.4 |           255.7 |                  nan |                   89.9 |                         nan |            215.6 |                   nan |             10   |                   nan |
+| doc0-asc2 |           256 |           1 |         2.9 |           246.7 |                  nan |                   95   |                         nan |            207.1 |                   nan |              4.6 |                   nan |

@@ -15,7 +15,7 @@ predicts capacity for unseen workloads.
 | First-principles KV sizing | within **0.05%** of vLLM's reported KV capacity |
 | Simulator on held-out runs | **4–15%** median throughput error, 4–12% p50 latency error |
 
-All numbers regenerate from raw data with `python scripts/make_report_assets.py`.
+All numbers regenerate from raw data with `bash scripts/rebuild_all.sh` (analysis scripts in order, then the PDF).
 
 ## Layout
 

@@ -1,0 +1,7 @@
+config,level_value,n_repeats,power_w,power_w_ci95,output_tokens_per_j,output_tokens_per_j_ci95,j_per_request,j_per_request_ci95,sm_clock_mhz,sm_clock_mhz_ci95,power_capped_share,power_capped_share_ci95
+isl1024,1.0,1,64.022,,0.262,,30.487,,1139.167,,1.0,
+isl128,1.0,1,65.394,,0.689,,11.608,,695.556,,1.0,
+isl1536,1.0,1,70.03,,0.156,,51.241,,1284.818,,1.0,
+isl1900,1.0,1,66.094,,0.121,,66.094,,1247.727,,1.0,
+isl256,1.0,1,64.513,,0.583,,13.726,,777.222,,1.0,
+isl512,1.0,1,64.915,,0.444,,18.032,,943.611,,1.0,

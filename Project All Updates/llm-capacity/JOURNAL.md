@@ -304,3 +304,30 @@ changed. Mistakes stay in: they are part of the method.
   front end capped near 1,600. If the T4 VM's front end is similar, the GPU-only planner over-predicts the chat-heavy mixes
   again and the CPU log will show it.
 - New experiment E14_planner_mix (2 repeats, 8–256 users, think 2 s).
+
+## 2026-11-23 (night): step 2, the planner's CPU front end, and what actually limits served chat
+- **Front-end term** (simulator `frontend_per_seq_s`, `frontend_per_seq2_s`; iteration = max(GPU, k1·n + k2·n²)), fitted by
+  `scripts/fit_frontend.py` on L14 doc0's engine counters: k1 = 0.32 ms, k2 = 5.9 µs; CPU takes over at 23 streams;
+  log error 1.57 → 0.16 (f13). Post hoc on L14's held-out mixes: strict 86 / 81 / 74 vs measured 96 / 80 / 65.
+- **Blind test L15** (10 / 35% documents, think 1 s; both variants frozen in 1511a32): 35% → predicted 69, measured 69;
+  10% → predicted 74, measured 131 (GPU-only: 253 / 131). Half a pass. The CPU cost is not a function of n alone.
+- **First CPU log** (L15): load generator 4–18% of one core; vLLM's process tree ~200% from the lowest load (two
+  busy-polling processes); the busiest core climbs 77 → 98% while the machine stays below 260 / 400%. One saturated
+  single-threaded process, not total CPU.
+- **One variable at a time** (t18, `scripts/frontend_diagnosis.py`), chat only, 0.5B:
+  - L14b, quiet machine: iteration at ~105 streams 81 → 72 ms. Contention from my own work during L14 explains only 10–20%.
+  - L14c, `--api-server-count 2`: within 4% of L14b at every level. Not the API server.
+  - py-spy on the engine process at 256 users (server launched under py-spy, since ptrace_scope = 1): **73% of the engine
+    loop in `InputBatch.update_async_output_token_ids`**, which only runs when sampling needs output-token histories.
+    The server log says why: vLLM applies Qwen's `generation_config.json` by default, so **every served request carried
+    repetition_penalty 1.1** (temperature/top-k/top-p are moot because we send temperature 0).
+  - L14d, `--generation-config vllm`: 256 users 3.1 → 10.5 req/s (3.4×), iteration 466 → 171 ms; 128 users 1.3×.
+    Registered "≥ 1.5× at 128–256": met at 256, not at 128. A residual 3–5× over the bare engine remains above
+    ~100 streams; unexplained.
+- **Consequences:** (1) every vLLM number in this project (T4 sessions 1–3 too) includes the inherited penalty, which is
+  what a default deployment does and is constant across vLLM configs; HF servers apply none, so vLLM-over-HF gaps are
+  if anything understated. Both stated in the report. (2) E14 gains `doc0-nopenalty` so the T4 shows the same split.
+  (3) The planner on a small host should report a bracket (GPU-only bound to CPU-limited curve) and say "measure
+  the front end on the target machine"; the quadratic fit is a description, not a mechanism.
+- `scripts/rebuild_all.sh` regenerates every table and figure (≈ 7 min) and builds the PDF; it deliberately does
+  not re-run validate_transfer.py (which rewrites the frozen calibration).

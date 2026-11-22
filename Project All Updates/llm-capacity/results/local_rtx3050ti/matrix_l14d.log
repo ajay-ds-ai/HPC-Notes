@@ -1,0 +1,15 @@
+
+=== L14d_no_penalty / doc0-nopenalty / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031 --generation-config vllm
+[L14d_no_penalty-doc0-nopenalty-r0] level L0 = 16 (closed)
+[L14d_no_penalty-doc0-nopenalty-r0] level L1 = 32 (closed)
+[L14d_no_penalty-doc0-nopenalty-r0] level L2 = 64 (closed)
+[L14d_no_penalty-doc0-nopenalty-r0] level L3 = 128 (closed)
+[L14d_no_penalty-doc0-nopenalty-r0] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      5.267     0.034     0.041    1.040    1.964         7.964       0
+        32.0     10.033     0.043     0.056    1.182    2.184         8.756       0
+        64.0     16.367     0.077     0.124    1.996    3.697        14.956       0
+       128.0     14.050     0.228     0.338    6.729   12.633        49.922       0
+       256.0     10.483     0.545     0.784   16.483   36.997       137.143       0
+[1/1] L14d_no_penalty/doc0-nopenalty/rep0: ok  (8.7 min elapsed)

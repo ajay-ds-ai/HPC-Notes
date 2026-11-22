@@ -1,0 +1,9 @@
+**Why served chat collapses on the 4-core laptop, one variable at a time (0.5B, vLLM 0.19; n = running streams)**
+
+| Case                       | req/s @128   | ms/iter @128 (n)   | req/s @256   | ms/iter @256 (n)   | Busiest core @256 (%)   |
+|:---------------------------|:-------------|:-------------------|:-------------|:-------------------|:------------------------|
+| L14: as first run          | 9.25         | 81 (107)           | 2.78         | 515 (248)          | -                       |
+| L14b: quiet machine        | 10.83        | 72 (105)           | 3.08         | 466 (248)          | 98                      |
+| L14c: + 2 API servers      | 11.37        | 71 (103)           | 2.92         | 468 (247)          | 95                      |
+| L14d: no inherited penalty | 14.05        | 54 (101)           | 10.48        | 171 (233)          | 86                      |
+| Bare engine (batch = n)    | -            | 19 (128)           | -            | 37 (256)           | -                       |

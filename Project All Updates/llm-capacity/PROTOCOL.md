@@ -145,4 +145,8 @@ result and still goes in the report.
   falsified (chat 1.37×, docs 1.10× vs registered ≥ 2×; the weight-stream bound 1.64× explains it); H13 holds for prefill
   (−11% TTFT) while decode is 1.7–3× slower. Added E2 `hf-cb16-graphs-chat-L512` with a frozen expectation: single-user
   TPOT < 35 ms if full-width attention explains the batcher's 89 ms (> 60 ms falsifies). AIPerf install fixed for session 3.
+- 23 Nov 2026 (night): front-end planner term added and tested blind (L15: one of two mixes within 1%, the other −43%).
+  Diagnosis chain L14b/L14c/L14d registered one at a time before each run. Main cause found: the repetition penalty
+  vLLM inherits from the model's generation_config.json (3.4× throughput at 256 users when removed). Measurement
+  policy unchanged (default deployment, penalty on) for comparability with sessions 1–3; E14 adds a no-penalty twin.
 

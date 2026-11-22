@@ -1,0 +1,6 @@
+config,level_value,n_repeats,req_per_s,req_per_s_ci95,req_per_s_cv,lat_p95,lat_p95_ci95,lat_p95_cv,ttft_p95,ttft_p95_ci95,ttft_p95_cv,tpot_mean_ms,tpot_mean_ms_ci95,tpot_mean_ms_cv
+doc0-asc2,16.0,1,4.95,,,2.124,,,0.045,,,8.478,,
+doc0-asc2,32.0,1,9.217,,,2.429,,,0.06,,,9.795,,
+doc0-asc2,64.0,1,13.583,,,4.774,,,0.134,,,18.6,,
+doc0-asc2,128.0,1,11.367,,,17.222,,,0.384,,,66.441,,
+doc0-asc2,256.0,1,2.917,,,66.617,,,1.558,,,301.152,,

@@ -1,0 +1,10 @@
+**L1_calib_prefill: mean, 95% CI half-width and CV over repeats**
+
+| config   |   level_value |   n_repeats |   req_per_s |   req_per_s_ci95 |   req_per_s_cv |   lat_p95 |   lat_p95_ci95 |   lat_p95_cv |   ttft_p95 |   ttft_p95_ci95 |   ttft_p95_cv |   tpot_mean_ms |   tpot_mean_ms_ci95 |   tpot_mean_ms_cv |
+|:---------|--------------:|------------:|------------:|-----------------:|---------------:|----------:|---------------:|-------------:|-----------:|----------------:|--------------:|---------------:|--------------------:|------------------:|
+| isl1024  |             1 |           1 |        5.6  |              nan |            nan |     0.169 |            nan |          nan |      0.119 |             nan |           nan |          6.896 |                 nan |               nan |
+| isl128   |             1 |           1 |       10.1  |              nan |            nan |     0.094 |            nan |          nan |      0.036 |             nan |           nan |          8.167 |                 nan |               nan |
+| isl1536  |             1 |           1 |        4.25 |              nan |            nan |     0.231 |            nan |          nan |      0.173 |             nan |           nan |          7.985 |                 nan |               nan |
+| isl1900  |             1 |           1 |        3.75 |              nan |            nan |     0.26  |            nan |          nan |      0.204 |             nan |           nan |          7.729 |                 nan |               nan |
+| isl256   |             1 |           1 |        9.65 |              nan |            nan |     0.103 |            nan |          nan |      0.043 |             nan |           nan |          7.845 |                 nan |               nan |
+| isl512   |             1 |           1 |        8.1  |              nan |            nan |     0.117 |            nan |          nan |      0.068 |             nan |           nan |          6.876 |                 nan |               nan |

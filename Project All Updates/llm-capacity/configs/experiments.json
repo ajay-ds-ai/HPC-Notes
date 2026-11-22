@@ -458,6 +458,11 @@
         {
           "name": "doc50",
           "load": "--mix chat-varlen:0.5,doc1500-reuse50:0.5 --think-s 2 --levels 8,16,32,64,128,256 --warmup-s 20 --measure-s 60"
+        },
+        {
+          "name": "doc0-nopenalty",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --generation-config vllm",
+          "load": "--mix chat-varlen:1.0 --think-s 2 --levels 8,16,32,64,128,256 --warmup-s 20 --measure-s 60"
         }
       ]
     }

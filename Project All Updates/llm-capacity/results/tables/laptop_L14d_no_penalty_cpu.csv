@@ -1,0 +1,6 @@
+config,level_value,n_repeats,req_per_s,cpu_total_pct,cpu_total_pct_ci95,cpu_busiest_core_pct,cpu_busiest_core_pct_ci95,cpu_server_pct,cpu_server_pct_ci95,cpu_client_pct,cpu_client_pct_ci95
+doc0-nopenalty,16.0,1,5.3,191.2,,65.4,,152.6,,7.2,
+doc0-nopenalty,32.0,1,10.0,204.1,,65.7,,162.4,,12.1,
+doc0-nopenalty,64.0,1,16.4,202.5,,67.9,,158.6,,16.8,
+doc0-nopenalty,128.0,1,14.0,179.7,,79.2,,137.4,,14.4,
+doc0-nopenalty,256.0,1,10.5,165.2,,86.0,,124.7,,11.1,

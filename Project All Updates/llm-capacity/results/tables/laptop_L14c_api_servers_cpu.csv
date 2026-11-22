@@ -1,0 +1,6 @@
+config,level_value,n_repeats,req_per_s,cpu_total_pct,cpu_total_pct_ci95,cpu_busiest_core_pct,cpu_busiest_core_pct_ci95,cpu_server_pct,cpu_server_pct_ci95,cpu_client_pct,cpu_client_pct_ci95
+doc0-asc2,16.0,1,5.0,233.5,,73.2,,199.3,,8.2,
+doc0-asc2,32.0,1,9.2,243.2,,73.0,,206.4,,11.8,
+doc0-asc2,64.0,1,13.6,252.7,,79.0,,215.4,,13.5,
+doc0-asc2,128.0,1,11.4,255.7,,89.9,,215.6,,10.0,
+doc0-asc2,256.0,1,2.9,246.7,,95.0,,207.1,,4.6,

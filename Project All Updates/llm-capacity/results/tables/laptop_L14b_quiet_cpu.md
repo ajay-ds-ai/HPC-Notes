@@ -1,0 +1,9 @@
+**L14b_quiet: CPU use per level in percent of one core (server process tree, load generator, whole machine), mean and 95% CI over repeats**
+
+| config   |   level_value |   n_repeats |   req_per_s |   cpu_total_pct |   cpu_total_pct_ci95 |   cpu_busiest_core_pct |   cpu_busiest_core_pct_ci95 |   cpu_server_pct |   cpu_server_pct_ci95 |   cpu_client_pct |   cpu_client_pct_ci95 |
+|:---------|--------------:|------------:|------------:|----------------:|---------------------:|-----------------------:|----------------------------:|-----------------:|----------------------:|-----------------:|----------------------:|
+| doc0     |            16 |           1 |         5   |           229.8 |                  nan |                   75   |                         nan |            195.5 |                   nan |              7.3 |                   nan |
+| doc0     |            32 |           1 |         9.5 |           239.8 |                  nan |                   76.2 |                         nan |            201.8 |                   nan |             11.2 |                   nan |
+| doc0     |            64 |           1 |        13.8 |           250.4 |                  nan |                   82   |                         nan |            212.3 |                   nan |             14.5 |                   nan |
+| doc0     |           128 |           1 |        10.8 |           252.5 |                  nan |                   92.3 |                         nan |            212.9 |                   nan |             11   |                   nan |
+| doc0     |           256 |           1 |         3.1 |           244.6 |                  nan |                   97.7 |                         nan |            206   |                   nan |              4.6 |                   nan |

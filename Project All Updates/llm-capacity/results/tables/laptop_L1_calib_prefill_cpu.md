@@ -1,0 +1,10 @@
+**L1_calib_prefill: CPU use per level in percent of one core (server process tree, load generator, whole machine), mean and 95% CI over repeats**
+
+| config   |   level_value |   n_repeats |   req_per_s |   cpu_total_pct |   cpu_total_pct_ci95 |   cpu_busiest_core_pct |   cpu_busiest_core_pct_ci95 |   cpu_server_pct |   cpu_server_pct_ci95 |   cpu_client_pct |   cpu_client_pct_ci95 |
+|:---------|--------------:|------------:|------------:|----------------:|---------------------:|-----------------------:|----------------------------:|-----------------:|----------------------:|-----------------:|----------------------:|
+| isl1024  |             1 |           1 |         5.6 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
+| isl128   |             1 |           1 |        10.1 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
+| isl1536  |             1 |           1 |         4.2 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
+| isl1900  |             1 |           1 |         3.8 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
+| isl256   |             1 |           1 |         9.6 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
+| isl512   |             1 |           1 |         8.1 |             nan |                  nan |                    nan |                         nan |              nan |                   nan |              nan |                   nan |
