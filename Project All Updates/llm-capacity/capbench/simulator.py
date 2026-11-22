@@ -101,6 +101,8 @@ def simulate_closed_loop(
     seed: int = 0,
     measure: str = "steady",
     cache_warm: bool = True,
+    arrival_times: np.ndarray | None = None,
+    window: tuple[float, float] | None = None,
 ) -> SimResult:
     """Simulate N closed-loop users.
 
@@ -114,15 +116,21 @@ def simulate_closed_loop(
         prefill the full prompt, because in-flight requests cannot share blocks that are not yet computed.
     w: one Workload, or a mix [(weight, Workload), ...]; each request draws its class by weight, and
         each class keeps its own shared prefix in the cache.
+    arrival_times + measure="window": open loop (see simulate_open_loop). Request i arrives at
+        arrival_times[i] whatever the engine does; ``window`` = (t0, t1) mirrors the harness: throughput
+        counts completions inside it, latency percentiles use requests that arrived inside it.
     """
-    if measure not in ("steady", "legacy"):
+    if measure not in ("steady", "legacy", "window"):
         raise ValueError(measure)
     rng = np.random.default_rng(seed)
     mix = w if isinstance(w, list) else [(1.0, w)]
     classes = [c for _, c in mix]
     weights = np.array([x for x, _ in mix], dtype=float)
     weights /= weights.sum()
-    if measure == "legacy":
+    if arrival_times is not None:
+        concurrency, warmup = len(arrival_times), 0
+        n_requests = len(arrival_times)
+    elif measure == "legacy":
         warmup = 0
     else:
         warmup = concurrency if warmup_requests is None else warmup_requests
@@ -132,7 +140,8 @@ def simulate_closed_loop(
     waiting: list[_Req] = []
     running: list[_Req] = []
     done: list[tuple[float, float, float, int, float]] = []  # arrival, ttft, latency, out_tokens, end
-    next_send = [0.0] * concurrency  # time each user's next request reaches the engine
+    # time each user's next request reaches the engine (open loop: each "user" sends exactly once)
+    next_send = [0.0] * concurrency if arrival_times is None else [float(x) for x in arrival_times]
     issued = 0
     busy_prefill = busy_total = 0.0
     batch_acc = wait_acc = steps = 0
@@ -220,11 +229,22 @@ def simulate_closed_loop(
             ttft = r.first_token - r.arrival + p.client_overhead_s
             lat = t - r.arrival + p.client_overhead_s
             done.append((r.arrival, ttft, lat, r.out_total, t + p.client_overhead_s))
-            z = classes[r.cls].think_time_s
-            next_send[r.user] = t + p.client_overhead_s + (rng.exponential(z) if z > 0 else 0.0)
-            pending.append(r.user)
+            if arrival_times is None:
+                z = classes[r.cls].think_time_s
+                next_send[r.user] = t + p.client_overhead_s + (rng.exponential(z) if z > 0 else 0.0)
+                pending.append(r.user)
 
     arr = np.array(done)
+    if measure == "window":
+        t0, t1 = window
+        steady = arr[(arr[:, 0] >= t0) & (arr[:, 0] < t1)]
+        n_end = int(((arr[:, 4] >= t0) & (arr[:, 4] < t1)).sum())
+        ttft, lat, out = steady[:, 1], steady[:, 2], steady[:, 3]
+        tpot = (lat - ttft) / np.maximum(out - 1, 1)
+        rps = n_end / (t1 - t0)
+        return SimResult(concurrency, rps, rps * float(out.mean()), ttft, lat, tpot,
+                         mean_batch=batch_acc / max(steps, 1), mean_waiting=wait_acc / max(steps, 1),
+                         prefill_time_share=busy_prefill / busy_total if busy_total else 0.0)
     if measure == "legacy":
         span = arr[:, 4].max()  # every worker sends its first request at t = 0
         steady = arr
@@ -242,3 +262,41 @@ def simulate_closed_loop(
         mean_batch=batch_acc / max(steps, 1), mean_waiting=wait_acc / max(steps, 1),
         prefill_time_share=busy_prefill / busy_total if busy_total else 0.0,
     )
+
+
+def simulate_open_loop(
+    p: EngineParams,
+    w: Workload | list[tuple[float, Workload]],
+    rate: float,
+    prefix_caching: bool,
+    arrival: str = "poisson",
+    cv: float = 1.0,
+    warmup_s: float = 15.0,
+    measure_s: float = 60.0,
+    seed: int = 0,
+) -> SimResult:
+    """Open loop, as capbench.loadgen --mode open sends it: requests arrive at ``rate`` per second for
+    warmup_s + measure_s seconds, regardless of completions. Gaps are exponential (poisson), gamma with
+    coefficient of variation ``cv`` (shape 1/cv^2, the loadgen's bursty mode) or constant. Past
+    capacity the queue grows for the whole window, so latency depends on the window length, as in the
+    measurement. ``concurrency`` in the result is the number of requests sent."""
+    rng = np.random.default_rng(seed + 7919)
+    horizon = warmup_s + measure_s
+    times, t = [], 0.0
+    while True:
+        if arrival == "poisson":
+            gap = rng.exponential(1.0 / rate)
+        elif arrival == "gamma":
+            k = 1.0 / cv ** 2
+            gap = rng.gamma(k, 1.0 / (k * rate))
+        elif arrival == "constant":
+            gap = 1.0 / rate
+        else:
+            raise ValueError(arrival)
+        t += gap
+        if t >= horizon:
+            break
+        times.append(t)
+    return simulate_closed_loop(p, w, len(times), prefix_caching, seed=seed, measure="window",
+                                arrival_times=np.array(times), window=(warmup_s, horizon))
+

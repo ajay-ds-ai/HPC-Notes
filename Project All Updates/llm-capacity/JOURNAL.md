@@ -276,3 +276,15 @@ changed. Mistakes stay in: they are part of the method.
   dominates the step on Turing for the 1.5B model. The T4 graph check points the same way (0.5B, B=16: 25 ms at 1,024 columns
   vs 18 ms at 512). Frozen test for session 3: `hf-cb16-graphs-chat-L512` (same server, 512-column cache) should bring
   single-user TPOT below 35 ms; if it stays above 60 ms, the hypothesis is wrong.
+
+## 2026-11-23 (early): session 3 frozen and launched
+- Simulator gained an open-loop mode (`simulate_open_loop`: Poisson, gamma with CV, constant arrivals over the harness's
+  warm-up + measure window; throughput = completions in the window, latency over requests sent in it). freeze_predictions
+  now reads `--max-num-seqs` and `--mode open` (mean of 5 arrival seeds).
+- Frozen before the run: `frozen_20261123T010543_E5_max_num_seqs_E6_quantisation_E8_open_loop.csv`. Notable claims:
+  E5 seqs8 caps chat at 3.4 req/s, seqs32 at 11.4, seqs128 = seqs256 (never binds at ≤ 128 users); E8 Poisson
+  throughput peaks near 1.5 req/s and then *collapses* (0.45 at 2.5, 0.10 at 3 req/s) because the model admits every
+  arrival and they all decode slowly together. The simulator has no KV-capacity limit, so the real engine may cap
+  admission earlier and degrade less; that is a known model limit, written down before the data.
+- Kaggle runner: E6 quality check automated (`quality_t4`: FP16 reference then AWQ on GPU 0). Session 3 slice: E5, E6,
+  E8, E0 aiperf-* (compared with session 2's native twins; cross-session CV 2–3%), E2 hf-cb16-graphs-chat-L512.

@@ -83,6 +83,25 @@ def profile_t4(root):
     os.killpg(server.pid, 9)
 
 
+def quality_t4(root):
+    """E6 quality guard: perplexity and greedy answers of the AWQ model against the FP16 reference
+    (scripts/quality_check.py), one server at a time on GPU 0."""
+    out = os.path.join(WORK, "results", "quality")
+    os.makedirs(out, exist_ok=True)
+    for tag, model, extra, ref in (("fp16", "Qwen/Qwen2.5-1.5B-Instruct", "", ""),
+                                   ("awq", "Qwen/Qwen2.5-1.5B-Instruct-AWQ", "--quantization awq",
+                                    f"--reference {out}/quality_fp16.json")):
+        server = subprocess.Popen(f"CUDA_VISIBLE_DEVICES=0 vllm serve {model} {extra} --dtype half --max-model-len 2048 "
+                                  f"--port 8000 > {out}/server_{tag}.log 2>&1", shell=True, start_new_session=True)
+        for _ in range(120):
+            if sh("curl -s -m 3 localhost:8000/v1/models > /dev/null") == 0:
+                break
+            time.sleep(5)
+        sh(f"python scripts/quality_check.py --model {model} {ref} --out {out}/quality_{tag}.json", cwd=root)
+        os.killpg(server.pid, 9)
+        time.sleep(10)
+
+
 def main():
     t0 = time.time()
     code_dir, stage_root = locate_code()
@@ -127,6 +146,8 @@ def main():
         sh(f"python scripts/run_matrix.py {MATRIX} --only {matrix_ids}", cwd=root)
     if "E12_profile" in ONLY.split():
         profile_t4(root)
+    if "E6_quantisation" in ONLY.split():
+        quality_t4(root)
     say(f"session finished in {(time.time() - t0) / 60:.1f} min")
 
 

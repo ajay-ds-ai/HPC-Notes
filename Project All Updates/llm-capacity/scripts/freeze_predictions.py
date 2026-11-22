@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from capbench.model import Calibration  # noqa: E402
-from capbench.simulator import EngineParams, Workload, simulate_closed_loop  # noqa: E402
+from capbench.simulator import EngineParams, Workload, simulate_closed_loop, simulate_open_loop  # noqa: E402
 from capbench.workloads import STANDARD  # noqa: E402
 
 PROMPT_OVERHEAD = {"chat": 56, "doc": 40}  # measured on the T4: chat template + salt + question (E2, E1)
@@ -75,10 +75,19 @@ def main():
                          shared, reuse if spec.kind == "doc" else 1.0)
             p = cal.engine()
             budget = arg(shlex.split(server), "--max-num-batched-tokens", p.max_num_batched_tokens, int)
-            p = EngineParams(**{**p.__dict__, "max_num_batched_tokens": budget})
+            seqs = arg(shlex.split(server), "--max-num-seqs", p.max_num_seqs, int)
+            p = EngineParams(**{**p.__dict__, "max_num_batched_tokens": budget, "max_num_seqs": seqs})
             caching = "--no-enable-prefix-caching" not in server
             for lv in levels:
-                s = simulate_closed_loop(p, w, int(lv), caching, n_requests=max(300, 6 * int(lv)), measure="steady").summary()
+                if arg(load, "--mode", "closed") == "open":
+                    # Open loop: the mean of 5 arrival seeds (bursty gamma arrivals are noisy in one window).
+                    runs = [simulate_open_loop(p, w, lv, caching, arrival=arg(load, "--arrival", "poisson"),
+                                               cv=arg(load, "--cv", 2.0, float), warmup_s=arg(load, "--warmup-s", 15.0, float),
+                                               measure_s=arg(load, "--measure-s", 60.0, float), seed=k).summary()
+                            for k in range(5)]
+                    s = {key: float(pd.Series([r[key] for r in runs]).mean()) for key in runs[0]}
+                else:
+                    s = simulate_closed_loop(p, w, int(lv), caching, n_requests=max(300, 6 * int(lv)), measure="steady").summary()
                 rows.append({"experiment": e["id"], "config": cfg["name"], "level": lv, "modelled": True, "reason": "",
                              "pred_req_per_s": s["req_per_s"], "pred_lat_p50": s["lat_p50"], "pred_lat_p95": s["lat_p95"],
                              "pred_ttft_p50": s["ttft_p50"], "pred_ttft_p95": s["ttft_p95"], "pred_tpot_ms": s["tpot_mean_ms"]})
