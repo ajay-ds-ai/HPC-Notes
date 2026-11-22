@@ -1,0 +1,504 @@
+[09:13:26] code at /kaggle/input/llm-capacity-code/stage/llm-capacity
+[09:13:30] $ nvidia-smi; nvidia-smi --query-gpu=name,driver_version,power.limit,clocks.max.sm,clocks.max.mem --format=csv > /kaggle/working/results/nvidia_smi_20261122_0913.csv
+Sun Nov 22 09:13:30 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   55C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   55C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+[09:13:30] exit 0
+[09:13:30] $ pip install -q vllm==0.33.0 2>&1 | tail -5
+cuml-cu13 26.6.0 requires numba<0.65.0,>=0.60.0, but you have numba 0.65.0 which is incompatible.
+cudf-cu13 26.6.0 requires numba<0.65.0,>=0.60.0, but you have numba 0.65.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-api<=1.42.1,>=1.39, but you have opentelemetry-api 1.45.2 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-sdk<=1.42.1,>=1.39, but you have opentelemetry-sdk 1.45.2 which is incompatible.
+[09:17:35] exit 0
+[09:17:35] $ python -c "import vllm, torch, transformers; print('vllm', vllm.__version__, 'torch', torch.__version__, 'transformers', transformers.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.device_count())"
+vllm 0.33.0 torch 2.14.0+cu130 transformers 5.20.2 cuda True 2
+[09:17:56] exit 0
+[09:17:56] $ pip freeze > /kaggle/working/results/requirements_frozen_20261122_0917.txt
+[09:17:57] exit 0
+[09:17:57] $ python -m pytest -q tests 2>&1 | tail -15
+............                                                             [100%]
+12 passed in 26.42s
+[09:18:28] exit 0
+[09:18:28] $ python scripts/run_matrix.py configs/experiments.json --only E0_repro E1_calib_prefill E1_calib_decode E2_baseline_ladder
+
+=== E0_repro / cacheON-reuse100 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E0_repro-cacheON-reuse100-r0] level L0 = 2 (closed)
+[E0_repro-cacheON-reuse100-r0] level L1 = 8 (closed)
+[E0_repro-cacheON-reuse100-r0] level L2 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         2.0      0.844     0.088     0.106    2.404    2.448        18.231       0
+         8.0      2.311     0.114     0.165    3.564    3.626        26.989       0
+        32.0      4.267     0.246     0.347    7.535    7.775        57.319       0
+[1/38] E0_repro/cacheON-reuse100/rep0: ok  (5.9 min elapsed)
+
+=== E1_calib_decode / ctx-1500 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E1_calib_decode-ctx-1500-r0] level L0 = 1 (closed)
+[E1_calib_decode-ctx-1500-r0] level L1 = 2 (closed)
+[E1_calib_decode-ctx-1500-r0] level L2 = 4 (closed)
+[E1_calib_decode-ctx-1500-r0] level L3 = 8 (closed)
+[E1_calib_decode-ctx-1500-r0] level L4 = 16 (closed)
+[E1_calib_decode-ctx-1500-r0] level L5 = 32 (closed)
+[E1_calib_decode-ctx-1500-r0] level L6 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.233     0.060     0.065    4.669    5.196        18.558       0
+         2.0      0.400     0.088     0.090    5.065    5.133        19.525       0
+         4.0      0.800     0.087     0.109    5.462    5.509        21.079       0
+         8.0      1.067     0.128     0.162    6.980    6.993        26.751       0
+        16.0      1.600     0.195     0.226    9.465    9.473        36.168       0
+        32.0      2.133     0.281     0.329   15.277   15.285        58.339       0
+        64.0      2.133     0.651     0.822   25.121   25.435        96.204       0
+[2/38] E1_calib_decode/ctx-1500/rep0: ok  (12.9 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-graphs-chat / rep2
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --cuda-graphs --port 8000
+[E2_baseline_ladder-hf-static16-graphs-chat-r2] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-graphs-chat-r2] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-static16-graphs-chat-r2] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-static16-graphs-chat-r2] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.289     0.087     0.088    3.981    6.091        26.063       0
+         4.0      0.533     3.279     7.114    7.511   12.747        35.514       0
+        16.0      0.756     9.302    18.310   20.908   32.195        83.412       0
+        32.0      0.600    33.314    41.252   43.208   56.129        84.715       0
+[3/38] E2_baseline_ladder/hf-static16-graphs-chat/rep2: ok  (18.6 min elapsed)
+
+=== E2_baseline_ladder / hf-serial-doc / rep2
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching serial --port 8000
+[E2_baseline_ladder-hf-serial-doc-r2] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-serial-doc-r2] level L1 = 2 (closed)
+[E2_baseline_ladder-hf-serial-doc-r2] level L2 = 4 (closed)
+[E2_baseline_ladder-hf-serial-doc-r2] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.244     0.344     0.375    4.102    4.125        29.367       0
+         2.0      0.244     4.332     4.396    8.031    8.083        29.059       0
+         4.0      0.244    12.386    12.436   16.072   16.125        29.015       0
+         8.0      0.244    28.435    28.553   32.104   32.192        28.956       0
+[4/38] E2_baseline_ladder/hf-serial-doc/rep2: ok  (23.9 min elapsed)
+
+=== E2_baseline_ladder / vllm-chat / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E2_baseline_ladder-vllm-chat-r0] level L0 = 1 (closed)
+[E2_baseline_ladder-vllm-chat-r0] level L1 = 4 (closed)
+[E2_baseline_ladder-vllm-chat-r0] level L2 = 16 (closed)
+[E2_baseline_ladder-vllm-chat-r0] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.333     0.034     0.035    3.215    5.379        22.604       0
+         4.0      1.822     0.054     0.057    2.094    3.938        16.261       0
+        16.0      5.933     0.067     0.075    2.734    4.878        20.021       0
+        32.0      8.156     0.086     0.092    4.050    6.690        26.844       0
+[5/38] E2_baseline_ladder/vllm-chat/rep0: ok  (29.4 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-graphs-doc / rep2
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --cuda-graphs --port 8000
+[E2_baseline_ladder-hf-static16-graphs-doc-r2] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-graphs-doc-r2] level L1 = 2 (closed)
+[E2_baseline_ladder-hf-static16-graphs-doc-r2] level L2 = 4 (closed)
+[E2_baseline_ladder-hf-static16-graphs-doc-r2] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.267     0.361     0.380    3.767    3.813        26.764       0
+         2.0      0.444     0.722     0.753    4.417    4.489        29.106       0
+         4.0      0.711     1.445     1.468    6.238    6.287        37.754       0
+         8.0      0.533     2.866    13.107   10.316   20.529        56.037       0
+[6/38] E2_baseline_ladder/hf-static16-graphs-doc/rep2: ok  (34.1 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-graphs-doc / rep0
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --cuda-graphs --port 8000
+[E2_baseline_ladder-hf-static16-graphs-doc-r0] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-graphs-doc-r0] level L1 = 2 (closed)
+[E2_baseline_ladder-hf-static16-graphs-doc-r0] level L2 = 4 (closed)
+[E2_baseline_ladder-hf-static16-graphs-doc-r0] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.267     0.363     0.383    3.766    3.815        26.694       0
+         2.0      0.444     0.718     0.737    4.397    4.451        29.024       0
+         4.0      0.711     1.443     1.464    6.233    6.278        37.730       0
+         8.0      0.689     2.864    13.037   10.312   20.447        53.692       0
+[7/38] E2_baseline_ladder/hf-static16-graphs-doc/rep0: ok  (38.9 min elapsed)
+
+=== E1_calib_decode / ctx-short / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E1_calib_decode-ctx-short-r0] level L0 = 1 (closed)
+[E1_calib_decode-ctx-short-r0] level L1 = 2 (closed)
+[E1_calib_decode-ctx-short-r0] level L2 = 4 (closed)
+[E1_calib_decode-ctx-short-r0] level L3 = 8 (closed)
+[E1_calib_decode-ctx-short-r0] level L4 = 16 (closed)
+[E1_calib_decode-ctx-short-r0] level L5 = 32 (closed)
+[E1_calib_decode-ctx-short-r0] level L6 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.167     0.033     0.033    5.344    5.970        21.303       0
+         2.0      0.467     0.059     0.062    4.232    4.315        16.309       0
+         4.0      0.967     0.056     0.058    4.221    4.305        16.374       0
+         8.0      1.733     0.061     0.069    4.611    4.629        17.790       0
+        16.0      3.133     0.070     0.076    5.174    5.185        19.968       0
+        32.0      4.267     0.090     0.098    7.089    7.135        27.376       0
+        64.0      6.400     0.123     0.140    9.057    9.074        34.860       0
+[8/38] E1_calib_decode/ctx-short/rep0: ok  (45.1 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-chat / rep0
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --port 8000
+[E2_baseline_ladder-hf-static16-chat-r0] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-chat-r0] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-static16-chat-r0] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-static16-chat-r0] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.222     0.083     0.084    5.321    6.853        28.337       0
+         4.0      0.556     2.038     5.327    7.729   10.604        32.757       0
+        16.0      1.978     3.992     7.276    8.137   13.546        34.632       0
+        32.0      1.867    12.387    16.416   16.733   22.286        34.550       0
+[9/38] E2_baseline_ladder/hf-static16-chat/rep0: ok  (50.2 min elapsed)
+
+=== E1_calib_prefill / isl256 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --no-enable-prefix-caching
+[E1_calib_prefill-isl256-r0] level L0 = 1 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0        4.7     0.085     0.092    0.206    0.221        17.227       0
+[10/38] E1_calib_prefill/isl256/rep0: ok  (52.3 min elapsed)
+
+=== E0_repro / cacheOFF-reuse100 / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --no-enable-prefix-caching
+[E0_repro-cacheOFF-reuse100-r2] level L0 = 2 (closed)
+[E0_repro-cacheOFF-reuse100-r2] level L1 = 8 (closed)
+[E0_repro-cacheOFF-reuse100-r2] level L2 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         2.0      0.578     0.900     1.200    3.632    3.678        21.439       0
+         8.0      0.956     1.697     1.714    7.750    7.799        47.753       0
+        32.0      0.889     3.032     3.321   21.484   26.747       133.056       0
+[11/38] E0_repro/cacheOFF-reuse100/rep2: ok  (56.8 min elapsed)
+
+=== E1_calib_prefill / isl1536 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --no-enable-prefix-caching
+[E1_calib_prefill-isl1536-r0] level L0 = 1 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      1.367     0.602     0.643    0.725    0.777        17.918       0
+[12/38] E1_calib_prefill/isl1536/rep0: ok  (58.9 min elapsed)
+
+=== E2_baseline_ladder / hf-serial-chat / rep0
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching serial --port 8000
+[E2_baseline_ladder-hf-serial-chat-r0] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-serial-chat-r0] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-serial-chat-r0] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-serial-chat-r0] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.311     0.035     0.036    3.461    6.548        29.590       0
+         4.0      0.222    11.672    18.106   16.230   21.876        29.402       0
+        16.0      0.289    55.483    59.288   59.002   63.727        29.537       0
+        32.0      0.267   112.164   114.283  115.395  120.499        29.425       0
+[13/38] E2_baseline_ladder/hf-serial-chat/rep0: ok  (66.5 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-doc / rep1
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --port 8000
+[E2_baseline_ladder-hf-static16-doc-r1] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-doc-r1] level L1 = 2 (closed)
+[E2_baseline_ladder-hf-static16-doc-r1] level L2 = 4 (closed)
+[E2_baseline_ladder-hf-static16-doc-r1] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.244     0.394     0.417    4.094    4.155        29.218       0
+         2.0      0.356     0.763     0.810    5.033    5.090        33.593       0
+         4.0      0.711     1.582     1.608    6.212    6.250        35.637       0
+         8.0      0.778     2.253     9.726    7.856   14.901        41.854       0
+[14/38] E2_baseline_ladder/hf-static16-doc/rep1: ok  (71.3 min elapsed)
+
+=== E0_repro / cacheON-reuse100 / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E0_repro-cacheON-reuse100-r1] level L0 = 2 (closed)
+[E0_repro-cacheON-reuse100-r1] level L1 = 8 (closed)
+[E0_repro-cacheON-reuse100-r1] level L2 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         2.0      0.778     0.085     0.088    2.542    2.576        19.273       0
+         8.0      2.311     0.121     0.136    3.528    3.545        26.792       0
+        32.0      3.756     0.258     0.371    7.820    7.856        57.549       0
+[15/38] E0_repro/cacheON-reuse100/rep1: ok  (75.7 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-graphs-chat / rep0
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --cuda-graphs --port 8000
+[E2_baseline_ladder-hf-static16-graphs-chat-r0] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-graphs-chat-r0] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-static16-graphs-chat-r0] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-static16-graphs-chat-r0] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.267     0.085     0.090    4.030    5.794        26.184       0
+         4.0      0.556     1.356     6.662    7.698   12.872        35.368       0
+        16.0      0.689    10.613    20.770   22.174   31.351        84.053       0
+        32.0      0.756    32.900    41.874   42.930   56.510        85.280       0
+[16/38] E2_baseline_ladder/hf-static16-graphs-chat/rep0: ok  (81.5 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-chat / rep2
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --port 8000
+[E2_baseline_ladder-hf-static16-chat-r2] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-chat-r2] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-static16-chat-r2] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-static16-chat-r2] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.289     0.083     0.085    3.151    6.163        28.443       0
+         4.0      0.600     2.417     5.557    6.143   12.256        32.895       0
+        16.0      1.822     4.380     7.770    8.182   14.507        34.329       0
+        32.0      1.778    13.027    16.483   17.725   22.856        34.551       0
+[17/38] E2_baseline_ladder/hf-static16-chat/rep2: ok  (86.6 min elapsed)
+
+=== E1_calib_prefill / isl512 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --no-enable-prefix-caching
+[E1_calib_prefill-isl512-r0] level L0 = 1 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0        3.6     0.151     0.161    0.271     0.29        16.979       0
+[18/38] E1_calib_prefill/isl512/rep0: ok  (88.6 min elapsed)
+
+=== E0_repro / cacheOFF-reuse100 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --no-enable-prefix-caching
+[E0_repro-cacheOFF-reuse100-r0] level L0 = 2 (closed)
+[E0_repro-cacheOFF-reuse100-r0] level L1 = 8 (closed)
+[E0_repro-cacheOFF-reuse100-r0] level L2 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         2.0      0.578     0.888     1.190    3.620    3.661        21.404       0
+         8.0      0.978     1.697     1.712    7.730    7.743        47.064       0
+        32.0      0.911     2.818     3.325   21.326   26.583       133.256       0
+[19/38] E0_repro/cacheOFF-reuse100/rep0: ok  (93.2 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-graphs-chat / rep1
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --cuda-graphs --port 8000
+[E2_baseline_ladder-hf-static16-graphs-chat-r1] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-graphs-chat-r1] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-static16-graphs-chat-r1] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-static16-graphs-chat-r1] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.267     0.086     0.088    4.158    5.926        26.141       0
+         4.0      0.533     1.037     6.333    7.216   11.618        35.892       0
+        16.0      0.644    10.377    18.135   19.326   30.430        79.943       0
+        32.0      0.711    33.673    41.760   45.381   58.429        89.273       0
+[20/38] E2_baseline_ladder/hf-static16-graphs-chat/rep1: ok  (98.9 min elapsed)
+
+=== E2_baseline_ladder / hf-serial-doc / rep1
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching serial --port 8000
+[E2_baseline_ladder-hf-serial-doc-r1] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-serial-doc-r1] level L1 = 2 (closed)
+[E2_baseline_ladder-hf-serial-doc-r1] level L2 = 4 (closed)
+[E2_baseline_ladder-hf-serial-doc-r1] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.244     0.352     0.368    4.087    4.129        29.438       0
+         2.0      0.244     4.391     4.460    8.155    8.243        29.648       0
+         4.0      0.244    12.565    12.608   16.322   16.346        29.540       0
+         8.0      0.244    28.934    28.984   32.702   32.731        29.546       0
+[21/38] E2_baseline_ladder/hf-serial-doc/rep1: ok  (104.2 min elapsed)
+
+=== E0_repro / cacheOFF-reuse100 / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --no-enable-prefix-caching
+[E0_repro-cacheOFF-reuse100-r1] level L0 = 2 (closed)
+[E0_repro-cacheOFF-reuse100-r1] level L1 = 8 (closed)
+[E0_repro-cacheOFF-reuse100-r1] level L2 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         2.0      0.578     0.891     1.177    3.596    3.647        21.272       0
+         8.0      0.978     1.700     1.807    7.716    7.785        46.922       0
+        32.0      0.933     2.766     3.276   21.622   26.412       132.502       0
+[22/38] E0_repro/cacheOFF-reuse100/rep1: ok  (108.8 min elapsed)
+
+=== E2_baseline_ladder / vllm-doc / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E2_baseline_ladder-vllm-doc-r2] level L0 = 1 (closed)
+[E2_baseline_ladder-vllm-doc-r2] level L1 = 2 (closed)
+[E2_baseline_ladder-vllm-doc-r2] level L2 = 4 (closed)
+[E2_baseline_ladder-vllm-doc-r2] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.311     0.582     0.600    3.138    3.369        19.913       0
+         2.0      0.578     0.860     1.139    3.533    3.548        21.026       0
+         4.0      0.844     1.543     2.349    4.971    5.025        26.658       0
+         8.0      0.978     1.690     2.359    7.722    8.277        46.299       0
+[23/38] E2_baseline_ladder/vllm-doc/rep2: ok  (114.3 min elapsed)
+
+=== E1_calib_prefill / isl128 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --no-enable-prefix-caching
+[E1_calib_prefill-isl128-r0] level L0 = 1 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      5.633     0.053     0.058    0.172     0.19        17.265       0
+[24/38] E1_calib_prefill/isl128/rep0: ok  (116.3 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-chat / rep1
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --port 8000
+[E2_baseline_ladder-hf-static16-chat-r1] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-chat-r1] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-static16-chat-r1] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-static16-chat-r1] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.222     0.084     0.085    5.882    7.296        29.065       0
+         4.0      0.600     1.915     5.106    5.942   11.398        33.739       0
+        16.0      1.844     3.108     7.721    8.589   15.070        35.292       0
+        32.0      1.911    12.669    16.666   16.340   24.079        35.305       0
+[25/38] E2_baseline_ladder/hf-static16-chat/rep1: ok  (121.4 min elapsed)
+
+=== E1_calib_prefill / isl1900 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --no-enable-prefix-caching
+[E1_calib_prefill-isl1900-r0] level L0 = 1 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0        1.0     0.869     0.908    0.989    1.039         17.83       0
+[26/38] E1_calib_prefill/isl1900/rep0: ok  (123.4 min elapsed)
+
+=== E2_baseline_ladder / hf-serial-chat / rep1
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching serial --port 8000
+[E2_baseline_ladder-hf-serial-chat-r1] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-serial-chat-r1] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-serial-chat-r1] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-serial-chat-r1] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.244     0.033     0.034    4.552    6.580        28.301       0
+         4.0      0.222    12.715    16.216   16.752   20.389        28.352       0
+        16.0      0.267    58.236    61.755   61.862   65.940        28.288       0
+        32.0      0.356   105.413   113.842  111.174  117.032        28.456       0
+[27/38] E2_baseline_ladder/hf-serial-chat/rep1: ok  (131.0 min elapsed)
+
+=== E1_calib_prefill / isl1024 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --no-enable-prefix-caching
+[E1_calib_prefill-isl1024-r0] level L0 = 1 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0        2.1     0.349     0.362    0.467    0.488        17.027       0
+[28/38] E1_calib_prefill/isl1024/rep0: ok  (133.0 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-graphs-doc / rep1
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --cuda-graphs --port 8000
+[E2_baseline_ladder-hf-static16-graphs-doc-r1] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-graphs-doc-r1] level L1 = 2 (closed)
+[E2_baseline_ladder-hf-static16-graphs-doc-r1] level L2 = 4 (closed)
+[E2_baseline_ladder-hf-static16-graphs-doc-r1] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.267     0.364     0.377    3.777    3.804        26.654       0
+         2.0      0.444     0.747     0.767    4.473    4.510        29.231       0
+         4.0      0.711     1.435     1.464    6.226    6.257        37.648       0
+         8.0      0.689     2.842    13.009   10.225   20.355        56.185       0
+[29/38] E2_baseline_ladder/hf-static16-graphs-doc/rep1: ok  (137.9 min elapsed)
+
+=== E2_baseline_ladder / vllm-doc / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E2_baseline_ladder-vllm-doc-r1] level L0 = 1 (closed)
+[E2_baseline_ladder-vllm-doc-r1] level L1 = 2 (closed)
+[E2_baseline_ladder-vllm-doc-r1] level L2 = 4 (closed)
+[E2_baseline_ladder-vllm-doc-r1] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.311     0.580     0.591    3.137    3.416        20.188       0
+         2.0      0.578     0.859     1.138    3.529    3.547        21.043       0
+         4.0      0.800     1.611     2.358    4.971    5.026        26.302       0
+         8.0      0.956     1.683     2.178    7.706    7.828        47.462       0
+[30/38] E2_baseline_ladder/vllm-doc/rep1: ok  (143.3 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-doc / rep0
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --port 8000
+[E2_baseline_ladder-hf-static16-doc-r0] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-doc-r0] level L1 = 2 (closed)
+[E2_baseline_ladder-hf-static16-doc-r0] level L2 = 4 (closed)
+[E2_baseline_ladder-hf-static16-doc-r0] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.244     0.397     0.421    4.027    4.053        28.565       0
+         2.0      0.400     0.778     0.803    4.981    5.036        33.141       0
+         4.0      0.711     1.584     1.613    6.208    6.248        36.401       0
+         8.0      0.756     2.641     9.838    9.134   15.276        45.091       0
+[31/38] E2_baseline_ladder/hf-static16-doc/rep0: ok  (148.1 min elapsed)
+
+=== E2_baseline_ladder / vllm-chat / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E2_baseline_ladder-vllm-chat-r2] level L0 = 1 (closed)
+[E2_baseline_ladder-vllm-chat-r2] level L1 = 4 (closed)
+[E2_baseline_ladder-vllm-chat-r2] level L2 = 16 (closed)
+[E2_baseline_ladder-vllm-chat-r2] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.400     0.034     0.037    2.739    5.272        23.164       0
+         4.0      1.778     0.054     0.056    2.370    4.092        16.246       0
+        16.0      5.422     0.066     0.074    2.995    4.949        19.895       0
+        32.0      8.733     0.086     0.092    3.736    6.644        26.663       0
+[32/38] E2_baseline_ladder/vllm-chat/rep2: ok  (153.6 min elapsed)
+
+=== E2_baseline_ladder / hf-static16-doc / rep2
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching static --max-batch 16 --port 8000
+[E2_baseline_ladder-hf-static16-doc-r2] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-static16-doc-r2] level L1 = 2 (closed)
+[E2_baseline_ladder-hf-static16-doc-r2] level L2 = 4 (closed)
+[E2_baseline_ladder-hf-static16-doc-r2] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.244     0.402     0.422    4.055    4.094        28.727       0
+         2.0      0.400     0.798     0.822    4.965    5.029        32.996       0
+         4.0      0.711     1.577     1.674    6.193    6.307        36.364       0
+         8.0      0.778     2.623     9.723    9.130   15.240        43.931       0
+[33/38] E2_baseline_ladder/hf-static16-doc/rep2: ok  (158.4 min elapsed)
+
+=== E2_baseline_ladder / vllm-doc / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E2_baseline_ladder-vllm-doc-r0] level L0 = 1 (closed)
+[E2_baseline_ladder-vllm-doc-r0] level L1 = 2 (closed)
+[E2_baseline_ladder-vllm-doc-r0] level L2 = 4 (closed)
+[E2_baseline_ladder-vllm-doc-r0] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.311     0.583     0.596    3.136    3.381        20.189       0
+         2.0      0.578     0.860     1.140    3.528    3.550        21.047       0
+         4.0      0.800     1.809     2.369    5.002    5.040        26.549       0
+         8.0      0.956     1.680     2.165    7.715    7.780        47.415       0
+[34/38] E2_baseline_ladder/vllm-doc/rep0: ok  (163.8 min elapsed)
+
+=== E2_baseline_ladder / hf-serial-chat / rep2
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching serial --port 8000
+[E2_baseline_ladder-hf-serial-chat-r2] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-serial-chat-r2] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-serial-chat-r2] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-serial-chat-r2] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.311     0.033     0.034    3.011    6.608        28.281       0
+         4.0      0.267    11.107    17.142   16.430   20.028        28.329       0
+        16.0      0.267    58.499    63.024   63.275   67.919        28.528       0
+        32.0      0.267   120.988   122.630  124.715  127.236        28.402       0
+[35/38] E2_baseline_ladder/hf-serial-chat/rep2: ok  (171.7 min elapsed)
+
+=== E0_repro / cacheON-reuse100 / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E0_repro-cacheON-reuse100-r2] level L0 = 2 (closed)
+[E0_repro-cacheON-reuse100-r2] level L1 = 8 (closed)
+[E0_repro-cacheON-reuse100-r2] level L2 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         2.0      0.800     0.098     0.116    2.530    2.563        19.090       0
+         8.0      2.311     0.135     0.173    3.516    3.537        26.609       0
+        32.0      3.733     0.317     0.387    7.822    7.870        57.649       0
+[36/38] E0_repro/cacheON-reuse100/rep2: ok  (176.1 min elapsed)
+
+=== E2_baseline_ladder / hf-serial-doc / rep0
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching serial --port 8000
+[E2_baseline_ladder-hf-serial-doc-r0] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-serial-doc-r0] level L1 = 2 (closed)
+[E2_baseline_ladder-hf-serial-doc-r0] level L2 = 4 (closed)
+[E2_baseline_ladder-hf-serial-doc-r0] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.244     0.347     0.371    4.057    4.114        29.297       0
+         2.0      0.244     4.346     4.401    8.068    8.106        29.242       0
+         4.0      0.244    12.452    12.503   16.167   16.226        29.215       0
+         8.0      0.244    28.681    28.726   32.404   32.441        29.281       0
+[37/38] E2_baseline_ladder/hf-serial-doc/rep0: ok  (181.5 min elapsed)
+
+=== E2_baseline_ladder / vllm-chat / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E2_baseline_ladder-vllm-chat-r1] level L0 = 1 (closed)
+[E2_baseline_ladder-vllm-chat-r1] level L1 = 4 (closed)
+[E2_baseline_ladder-vllm-chat-r1] level L2 = 16 (closed)
+[E2_baseline_ladder-vllm-chat-r1] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.333     0.033     0.035    2.532    5.632        22.323       0
+         4.0      1.822     0.054     0.056    2.263    4.050        16.251       0
+        16.0      5.844     0.066     0.074    2.705    4.947        19.942       0
+        32.0      8.800     0.086     0.093    3.504    6.562        26.728       0
+[38/38] E2_baseline_ladder/vllm-chat/rep1: ok  (187.0 min elapsed)
+[12:25:26] exit 0
+[12:25:26] session finished in 192.0 min

@@ -71,11 +71,18 @@ def log_run(row: dict):
 def expand(matrix: dict, only: set[str] | None, repeats_override: int | None):
     defaults = matrix.get("defaults", {})
     jobs = []
+    # --only accepts experiment ids, or "EXP:cfgA,cfgB" to run just those configs of an experiment.
+    wanted = {}
+    for item in only or []:
+        exp_id, _, cfgs = item.partition(":")
+        wanted.setdefault(exp_id, set()).update(c for c in cfgs.split(",") if c)
     for exp in matrix["experiments"]:
-        if only and exp["id"] not in only:
+        if only and exp["id"] not in wanted:
             continue
         reps = repeats_override or exp.get("repeats", defaults.get("repeats", 3))
         for cfg in exp["configs"]:
+            if only and wanted[exp["id"]] and cfg["name"] not in wanted[exp["id"]]:
+                continue
             merged = {**defaults, **exp.get("common", {}), **cfg}
             for r in range(reps):
                 jobs.append((exp["id"], merged, r))

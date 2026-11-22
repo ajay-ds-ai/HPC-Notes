@@ -1,0 +1,3 @@
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<02:49,  1.99it/s]Loading weights:  40%|████      | 136/338 [00:00<00:00, 283.37it/s]Loading weights:  59%|█████▉    | 199/338 [00:00<00:00, 281.57it/s]Loading weights:  73%|███████▎  | 246/338 [00:01<00:00, 282.04it/s]Loading weights:  85%|████████▍ | 286/338 [00:01<00:00, 289.83it/s]Loading weights:  96%|█████████▌| 323/338 [00:01<00:00, 283.87it/s]Loading weights: 100%|██████████| 338/338 [00:01<00:00, 256.23it/s]
+======== Running on http://0.0.0.0:8000 ========
+(Press CTRL+C to quit)

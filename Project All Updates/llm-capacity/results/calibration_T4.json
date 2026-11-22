@@ -1,0 +1,24 @@
+{
+  "frozen_at": "2026-11-22T18:01:42",
+  "gpu": "T4",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "fitted_on": [
+    "E1_calib_prefill",
+    "E1_calib_decode"
+  ],
+  "prefill_per_token_s": 0.00016439842203293337,
+  "prefill_per_token_ctx_s": 2.697137845534217e-07,
+  "step_overhead_s": 0.0,
+  "weight_stream_s": 0.017489840390100125,
+  "decode_per_ctx_token_s": 7.615467854010139e-07,
+  "client_overhead_s": 0.022308374280510433,
+  "train_rmsle": 0.08945106565110712,
+  "interpretation": {
+    "linear_TFLOPs": 15.93927357450588,
+    "linear_pct_of_peak": 24.521959345393658,
+    "t_w_ms": 17.489840390100124,
+    "t_w_floor_ms": 9.647308800000001,
+    "kv_read_GBps": 37.6496894867752,
+    "attention_share_at_1500": 0.5516615684532146
+  }
+}

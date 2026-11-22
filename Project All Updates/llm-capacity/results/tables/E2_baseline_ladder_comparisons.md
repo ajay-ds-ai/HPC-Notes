@@ -1,0 +1,24 @@
+**E2_baseline_ladder: throughput vs hf-serial-chat (ratio, bootstrap CI, Hedges' g, Welch p)**
+
+| config                  | vs             |   level |   throughput_ratio | ratio_ci95     |   hedges_g |   p_welch | n   |
+|:------------------------|:---------------|--------:|-------------------:|:---------------|-----------:|----------:|:----|
+| hf-serial-doc           | hf-serial-chat |       1 |               0.85 | [0.79, 1.00]   |      -1.31 |    0.1835 | 3/3 |
+| hf-serial-doc           | hf-serial-chat |       4 |               1.03 | [0.92, 1.10]   |       0.33 |    0.6667 | 3/3 |
+| hf-static16-chat        | hf-serial-chat |       1 |               0.85 | [0.71, 1.00]   |      -0.92 |    0.2302 | 3/3 |
+| hf-static16-chat        | hf-serial-chat |       4 |               2.47 | [2.21, 2.70]   |      10.85 |    0.0001 | 3/3 |
+| hf-static16-chat        | hf-serial-chat |      16 |               6.86 | [6.50, 7.25]   |      21.37 |    0.0007 | 3/3 |
+| hf-static16-chat        | hf-serial-chat |      32 |               6.25 | [5.21, 7.11]   |      20.68 |    0      | 3/3 |
+| hf-static16-doc         | hf-serial-chat |       1 |               0.85 | [0.79, 1.00]   |      -1.31 |    0.1835 | 3/3 |
+| hf-static16-doc         | hf-serial-chat |       4 |               3    | [2.67, 3.20]   |      20.9  |    0.001  | 3/3 |
+| hf-static16-graphs-chat | hf-serial-chat |       1 |               0.95 | [0.86, 1.12]   |      -0.41 |    0.5813 | 3/3 |
+| hf-static16-graphs-chat | hf-serial-chat |       4 |               2.28 | [2.06, 2.47]   |      11.98 |    0.0004 | 3/3 |
+| hf-static16-graphs-chat | hf-serial-chat |      16 |               2.54 | [2.34, 2.75]   |       8.33 |    0.0041 | 3/3 |
+| hf-static16-graphs-chat | hf-serial-chat |      32 |               2.33 | [1.94, 2.78]   |       4.67 |    0.0037 | 3/3 |
+| hf-static16-graphs-doc  | hf-serial-chat |       1 |               0.92 | [0.86, 1.09]   |      -0.65 |    0.4226 | 3/3 |
+| hf-static16-graphs-doc  | hf-serial-chat |       4 |               3    | [2.67, 3.20]   |      20.9  |    0.001  | 3/3 |
+| vllm-chat               | hf-serial-chat |       1 |               1.23 | [1.07, 1.45]   |       1.39 |    0.1012 | 3/3 |
+| vllm-chat               | hf-serial-chat |       4 |               7.63 | [6.83, 8.20]   |      48.96 |    0      | 3/3 |
+| vllm-chat               | hf-serial-chat |      16 |              20.92 | [19.76, 22.14] |      22.59 |    0.0008 | 3/3 |
+| vllm-chat               | hf-serial-chat |      32 |              28.9  | [24.08, 32.92] |      26.12 |    0.0005 | 3/3 |
+| vllm-doc                | hf-serial-chat |       1 |               1.08 | [1.00, 1.27]   |       0.65 |    0.4226 | 3/3 |
+| vllm-doc                | hf-serial-chat |       4 |               3.44 | [3.06, 3.73]   |      18.01 |    0      | 3/3 |

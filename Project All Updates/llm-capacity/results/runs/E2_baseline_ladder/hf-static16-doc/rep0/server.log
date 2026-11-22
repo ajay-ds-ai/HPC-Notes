@@ -1,0 +1,4 @@
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<03:00,  1.87it/s]Loading weights:  40%|███▉      | 135/338 [00:00<00:00, 281.67it/s]Loading weights:  62%|██████▏   | 211/338 [00:00<00:00, 270.65it/s]Loading weights:  78%|███████▊  | 264/338 [00:01<00:00, 279.47it/s]Loading weights:  91%|█████████ | 308/338 [00:01<00:00, 269.04it/s]Loading weights: 100%|██████████| 338/338 [00:01<00:00, 248.18it/s]
+[W1122 11:45:21.215371664 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 3760193536 bytes (free: 3062693888, total: 15636037632).
+======== Running on http://0.0.0.0:8000 ========
+(Press CTRL+C to quit)
