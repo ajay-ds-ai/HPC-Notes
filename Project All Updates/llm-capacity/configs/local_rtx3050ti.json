@@ -191,6 +191,19 @@
           "load": "--mix chat-varlen:1.0 --think-s 2 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
         }
       ]
+    },
+    {
+      "id": "L14d_no_penalty",
+      "question": "Is the engine-core slowdown under many streams caused by the repetition penalty that vLLM inherits from Qwen's generation_config.json (py-spy: 73% of the engine loop in update_async_output_token_ids, which only runs when penalties need output-token histories)?",
+      "hypothesis": "With --generation-config vllm (no inherited penalty) iteration time at ~105 streams falls well below L14b's 72 ms toward the offline engine (~17 ms at batch 128) and throughput at 128-256 users rises at least 1.5x; if it stays within ~15 percent of L14b, the penalty is not the cause.",
+      "repeats": 1,
+      "configs": [
+        {
+          "name": "doc0-nopenalty",
+          "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port {port} --generation-config vllm",
+          "load": "--mix chat-varlen:1.0 --think-s 2 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
+        }
+      ]
     }
   ]
 }

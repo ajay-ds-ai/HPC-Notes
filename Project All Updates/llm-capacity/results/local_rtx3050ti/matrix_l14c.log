@@ -1,0 +1,15 @@
+
+=== L14c_api_servers / doc0-asc2 / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031 --api-server-count 2
+[L14c_api_servers-doc0-asc2-r0] level L0 = 16 (closed)
+[L14c_api_servers-doc0-asc2-r0] level L1 = 32 (closed)
+[L14c_api_servers-doc0-asc2-r0] level L2 = 64 (closed)
+[L14c_api_servers-doc0-asc2-r0] level L3 = 128 (closed)
+[L14c_api_servers-doc0-asc2-r0] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      4.950     0.037     0.045    1.208    2.124         8.478       0
+        32.0      9.217     0.046     0.060    1.335    2.429         9.795       0
+        64.0     13.583     0.088     0.134    2.554    4.774        18.600       0
+       128.0     11.367     0.270     0.384    8.060   17.222        66.441       0
+       256.0      2.917     1.300     1.558   34.728   66.617       301.152       0
+[1/1] L14c_api_servers/doc0-asc2/rep0: ok  (9.4 min elapsed)
