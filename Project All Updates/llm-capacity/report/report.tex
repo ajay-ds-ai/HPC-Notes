@@ -36,7 +36,13 @@ on Turing; the linear layers reach 23\% of the tensor-core peak. Prefix caching 
 1.9--5.7$\times$ when requests share a document and also cuts per-token latency 5$\times$, because
 prefill chunks stop stealing decode iterations. An iteration-level simulator of continuous
 batching, calibrated on single-user runs plus two training runs, predicts five held-out runs with
-4--15\% median throughput error. First-principles KV-cache sizing matches vLLM to within 0.05\%.
+4--15\% median throughput error; recalibrated from microbenchmarks alone on a second GPU (an Ampere
+laptop), it predicts that platform's held-out load tests within 13\%. First-principles KV-cache sizing
+matches vLLM to within 0.05\%. We also built our own optimisation: a CUDA-graph decoder for a plain
+Hugging Face server removes the CPU launch overhead that made up $\sim$75\% of each decode step and
+speeds decode 2.8--3.4$\times$ with bit-identical output. A fleet planner built on the calibrated model
+shows that the share of long-document requests changes the GPUs needed by an order of magnitude,
+far more than headcount or the latency target.
 \end{abstract}
 
 %=================================================================================================
@@ -111,7 +117,11 @@ workload behaved like the unique one (1.40\,req/s plateau).
 measured against something we control. We wrote a Hugging Face server with a hand-written KV-cache
 decode loop (\texttt{servers/hf\_baseline\_server.py}) in two modes: \emph{serial} (no batching)
 and \emph{static} batching (a batch runs until its longest member finishes). Together with vLLM this
-forms a ladder that isolates continuous batching and paged memory. \pending{E2 baseline-ladder results}
+forms a ladder that isolates continuous batching and paged memory. On the laptop platform
+(Section~\ref{sec:hw}) the serial server sustains 0.25\,req/s at any load and serves 1.7 users within a
+10\,s p95 target; vLLM serves at least 16 (Table~\ref{tab:ladder}). Profiling the serial server showed
+that most of its per-token time is not GPU work at all (Section~\ref{sec:launch}), which motivated
+our own optimisation. \pending{E2 ladder on the T4}
 
 %=================================================================================================
 \section{Hardware Specifications}
@@ -133,6 +143,13 @@ records GPU model, driver, power limit, clocks and package versions in its manif
 \centering\caption{First-principles sizing vs.\ what vLLM reports.}\label{tab:fp}
 \resizebox{\columnwidth}{!}{\tab{t2_first_principles}}
 \end{table}
+
+\textbf{Second platform.} To test whether conclusions depend on the GPU, we repeated the
+calibration, the ladder and two ablations on an NVIDIA RTX 3050 Ti Laptop GPU (Ampere, sm\_86, 4\,GB,
+192\,GB/s, $\approx$15\,TFLOP/s FP16 with FP32 accumulation) under WSL2, with Qwen2.5-0.5B and vLLM~0.19
+(the newest release built for the laptop driver's CUDA~12). vLLM selects FlashAttention there. Laptop
+clocks vary with temperature and power source, so its run-to-run noise is higher (median throughput
+CV 13.5\%), and its numbers are reported separately, never mixed with the T4's.
 
 \textbf{First-principles sizing.} Per token, the KV cache stores keys and values for every layer and
 KV head:
@@ -199,8 +216,25 @@ attention. Adding a quadratic term but charging decode cost \emph{on top of} pre
 held-out error; replacing the sum with the per-iteration $\max$ of Eq.~\eqref{eq:iter} and modelling the
 warm prefix cache and the old harness's measurement procedure brought it to 4--15\%.
 
+\subsection{Our own optimisation: CUDA-graph decoding}
+\label{sec:graphs}
+Eager PyTorch launches every kernel of a decode step from Python: for Qwen2.5-0.5B about 24 layers
+$\times$ $\sim$15 kernels. A CUDA graph records the step once and replays it with a single launch. Graphs
+replay fixed addresses and shapes, so our decoder (\texttt{servers/graph\_decoder.py}) keeps the KV
+cache in a pre-allocated static cache, updates token, position and mask buffers in place, and captures
+one graph per (batch bucket, cache-length bucket); left padding lets the whole batch write its next
+token at one cache column. Correctness is checked token by token against an independent greedy decoder
+(100\% identical, including padded batches).
+
+\subsection{Scale-out: a data-parallel router}
+For 2$\times$T4 we wrote a streaming reverse proxy (\texttt{servers/router.py}) that spreads requests
+over one vLLM replica per GPU with round-robin, join-the-shortest-queue or power-of-two-choices routing,
+and aggregates the replicas' metrics. It lets E11 compare scale-out with scale-up (tensor parallelism,
+whose per-layer all-reduce must cross PCIe). \pending{E11 results}
+
 \subsection{Optimisations}
-\textbf{Done:} prefix caching on/off (Section~\ref{sec:post}).
+\textbf{Done:} prefix caching on/off (Section~\ref{sec:post}); our CUDA-graph decoder (Section~\ref{sec:graphs});
+attention-kernel choice (E13, Section~\ref{sec:h2}).
 \textbf{Planned and scripted}, each with a pre-registered hypothesis (\texttt{PROTOCOL.md}) and about
 11\,GPU-hours in total: the baseline ladder (E2), prefix-reuse ratio (E3), chunked-prefill token budget
 (E4), maximum running sequences (E5), AWQ INT4 weights with a quality check~\cite{lin2024awq} (E6),
@@ -217,7 +251,9 @@ Following Hoefler and Belli~\cite{hoefler2015scientific} and Jain~\cite{jain1991
 full latency distribution (p50/p95/p99), use a steady-state window, fix the output length, run at
 least three independent repeats per headline configuration in shuffled order, report Student-t 95\%
 confidence intervals and the coefficient of variation, and use Welch's t-test before calling a
-difference real. The SLOs (Table~\ref{tab:slo}) sit above the single-user floor: one user already sees
+difference real. Each comparison reports the ratio with a bootstrap CI, Hedges' $g$ and the Welch
+$p$-value together; capacity itself gets a CI from a two-level bootstrap (resampling repeats, then
+requests within each load level), and the measured CV fixes how many repeats a claim needs. The SLOs (Table~\ref{tab:slo}) sit above the single-user floor: one user already sees
 about 20\,ms per token, so the originally proposed 20\,ms inter-token target would make capacity
 zero by construction.
 
@@ -246,7 +282,7 @@ cache at about 41\,GB/s effective, 13\% of peak bandwidth, and the weight-stream
 overhead. Our hypothesis H2 is that the Triton attention kernel on Turing, without FlashAttention-2,
 is the real bottleneck for long prompts.
 
-\textbf{Cross-hardware evidence for H2.} On an Ampere laptop GPU (RTX 3050 Ti, sm\_86) we profiled one
+\textbf{Cross-hardware evidence for H2.}\label{sec:h2} On an Ampere laptop GPU (RTX 3050 Ti, sm\_86) we profiled one
 prefill forward pass of Qwen2.5-0.5B with PyTorch's attention operator forced to three kernels
 (\texttt{scripts/profile\_kernels.py}), measuring the attention operator's inclusive GPU time
 (Fig.~\ref{fig:attnshare}). With a fused kernel (FlashAttention or memory-efficient), attention is
@@ -287,6 +323,19 @@ they stay memory-bound. Prefill linear layers reach 23\% of peak; prefill attent
 under 1\,TFLOP/s despite high arithmetic intensity.}
 \label{fig:roofline}
 \end{figure}
+
+\subsection{Decode on a small model is launch-bound}
+\label{sec:launch}
+Timing a Hugging Face decode step with CUDA events gave 28--36\,ms for every batch size and context
+length on the laptop, while the summed duration of the step's GPU kernels was only
+8.2\,ms\,+\,0.33\,$\mu$s per cached token in the batch. About 75\% of each step was the GPU idling
+between kernel launches issued from Python; wall-clock timing of a launch-bound step measures the CPU,
+not the GPU. The GPU-side floor (8.2\,ms) is 62\% of the bandwidth roofline (5.1\,ms), so decode is
+memory-bound as expected once the launches are removed. vLLM, which replays CUDA graphs, decoded a
+single stream in 9.2\,ms, and disabling its graphs (\texttt{--enforce-eager}) more than doubled per-token
+time at one user (18.6 vs 8.2\,ms) while the gap shrank to 1.4$\times$ at 32 users: launch overhead is
+paid per step, so batching amortises it. Our graph decoder brings the baseline's single-stream
+per-token time from 30.6 to 9.5\,ms, within 15\% of vLLM.
 
 \subsection{Post-modification: prefix caching}
 \label{sec:post}
@@ -337,6 +386,18 @@ alone would over-estimate capacity by about 30$\times$ for long prompts. Memory-
 \resizebox{\columnwidth}{!}{\tab{t7_memory_vs_latency_ceiling}}
 \end{table}
 
+\textbf{Baseline ladder.} Table~\ref{tab:ladder} separates the optimisations. Our CUDA graphs cut
+per-token time 3.2$\times$ at one user and raise 16-user throughput 1.9$\times$ over static batching,
+lifting 10\,s-SLO capacity from 2.4 to at least 16 users. The remaining gap to vLLM at 16 users
+(3$\times$ throughput, 4.5\,s vs 0.07\,s p95 TTFT) is static batching's head-of-line blocking: a new
+request waits for the slowest answer in the running batch, which only continuous batching removes.
+
+\begin{table*}[t]
+\centering\caption{Baseline ladder on the laptop (Qwen2.5-0.5B, chat with 16--256-token answers; 95\% CIs from the two-level bootstrap).}
+\label{tab:ladder}
+\tab{t11_laptop_ladder}
+\end{table*}
+
 \textbf{Prediction.} Calibrated on two single-user TTFTs plus two training runs, the simulator
 predicts the five held-out runs with 4--15\% median throughput error and 4--12\% median p50-latency
 error (Fig.~\ref{fig:validation}, Table~\ref{tab:val}). The largest misses are TTFT under load (up to 36\%):
@@ -345,6 +406,40 @@ reproduces only approximately; and short-chat latency, where answer lengths vari
 mean was recorded. Model-predicted steady-state capacities, free of the old harness's ramp-up bias,
 are in \texttt{results/tables/t8}. A calculator (\texttt{scripts/capacity\_calculator.py}) reports
 the memory and latency ceilings for any prompt/output length, reuse fraction and SLO.
+
+\textbf{Prediction on a second GPU.} The stronger test is a platform the model has never seen. On the
+laptop we calibrated from microbenchmarks only (a single-user TTFT sweep and a decode batch sweep),
+froze the parameters, and predicted the held-out reuse-sweep and CUDA-graph load tests: median error
+12.6\% for throughput and 10.9\% for p50 latency (Fig.~\ref{fig:transfer}). The same calibration
+attributes 9.5\% of a 1,500-token prefill to attention under FlashAttention, against 56\% on the T4:
+with the profiler (Fig.~\ref{fig:attnshare}) this is a third, independent line of evidence for H2.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{f9_laptop_transfer_validation.pdf}
+\caption{Second GPU (RTX 3050 Ti): model calibrated on microbenchmarks only, predicting held-out load tests.}
+\label{fig:transfer}
+\end{figure}
+
+\textbf{From users per GPU to a fleet.} \texttt{scripts/plan\_fleet.py} finds, by bisection on the
+simulator, the largest population one GPU serves inside the SLO when users alternate between asking
+(a chat/document mix) and thinking (exponential, mean 30\,s), then sizes the fleet. With 10\% of staff
+active at peak, 20\% document questions (half on shared documents) and the strict SLO, one T4 serves
+134 users, so 1,000 employees fit on one T4 and 5,000 need four (Fig.~\ref{fig:fleet}). One assumption
+at a time (Table~\ref{tab:sens}): raising the document share from 0 to 50\% cuts users per T4 from 576 to
+47, document reuse from 0 to 100\% raises it from 60 to 440, think time from 10 to 60\,s from 70 to 256, and
+relaxing the SLO from 134 to 328. The workload mix decides the fleet. The chat-only point lies beyond the
+highest measured load and is an extrapolation until the T4 runs cover it.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.95\columnwidth]{f8_fleet_plan.pdf}
+\caption{T4s needed vs.\ organisation size for three workload mixes (strict SLO; assumptions on the plot).}
+\label{fig:fleet}
+\end{figure}
+
+\begin{table}[t]
+\centering\caption{Sensitivity of the 1,000-employee plan to one assumption at a time.}\label{tab:sens}
+\resizebox{\columnwidth}{!}{\tab{t10_fleet_sensitivity}}
+\end{table}
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{f4_model_validation.pdf}
@@ -361,13 +456,23 @@ the memory and latency ceilings for any prompt/output length, reuse fraction and
 TTFT fell while load rose, which is impossible; it is excluded but kept on record. Interrupting a
 notebook cell killed the server until it ran in its own session. Single-user per-token time
 (21--23\,ms) was \emph{higher} than at 5 users (17\,ms), an anomaly we attribute provisionally to
-GPU clock scaling at low utilisation; the new harness logs clocks to test this.
+GPU clock scaling at low utilisation; the new harness logs clocks, and the first Kaggle run shows the
+T4 idling at 585\,MHz. Two of our own conclusions were wrong at first and were caught by isolating one
+variable at a time. (i) Comparing the graph decoder with \texttt{model.generate()} showed only 55\%
+token agreement, but \texttt{generate()} applies Qwen2.5's repetition penalty (1.1) even without
+sampling; against plain greedy decoding, agreement is 100\%. (ii) At 16 users the first graph server
+was slower than eager decoding, which we attributed to attention reading an oversized static cache.
+A controlled test showed that costs only $\sim$8\% per step; the real cause was memory oversubscription on
+the 4\,GB laptop, where the WSL driver silently spills GPU allocations to host RAM. Right-sized
+cache buckets fixed both, and the superseded run is kept as evidence.
 
 \textbf{Observations.}
 (1)~Prompt length and reuse, not concurrency, decide capacity.
 (2)~On a T4, long-prompt serving is prefill-bound and prefill is attention-heavy.
 (3)~A two-parameter queueing bound explains latency past the knee to within a few percent.
-(4)~A simple per-iteration roofline model is enough to predict capacity within $\sim$15\%.
+(4)~A simple per-iteration roofline model is enough to predict capacity within $\sim$15\%, on two GPUs.
+(5)~On a small model, decode is launch-bound before it is bandwidth-bound; CUDA graphs fix that.
+(6)~For fleet sizing, the share of long, unshared documents matters more than headcount.
 \pending{E2--E11 observations, repeat-based confidence intervals}
 
 %=================================================================================================
@@ -381,7 +486,11 @@ capability. Prefix caching is the most effective optimisation when content repea
 for capacity planning is to size by latency under the real prompt-length and reuse mix, not by
 memory or peak throughput. Methodologically, the study shows the value of tying every measurement
 to a first-principles bound: the bounds caught a contaminated run, a biased harness, and a wrong
-cost model before they reached a conclusion. \pending{final conclusions after E2--E11}
+cost model before they reached a conclusion. The same discipline applied to our own optimisation:
+the CUDA-graph decoder is 2.8--3.4$\times$ faster at every batch size only after a controlled test
+replaced a plausible but wrong explanation of an early slowdown. The calibrated model transferred to a
+second GPU within 13\%, and as a fleet planner it shows that GPUs should be bought for the document
+share of the traffic, not for its headcount. \pending{final conclusions after E2--E11}
 
 \textbf{Reproducibility.} Code, raw data, the protocol and the journal are in the project
 repository; \texttt{python scripts/make\_report\_assets.py} regenerates every figure and table

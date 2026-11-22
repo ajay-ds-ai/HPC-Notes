@@ -161,7 +161,10 @@ def main():
             p = {**base, key: v}
             r = plan(cal, m, kv_tokens, 1000, p["peak_active"], p["think_s"], p["doc_share"], p["doc_reuse"],
                      SLOS[p["slo"]], a.price_per_gpu_hour, a.replica_efficiency)
-            sens.append({"Varied": key, "Value": v, "Users per T4": r["users_per_gpu"], "T4s for 1,000 employees": r["gpus"],
+            label = {"doc_share": "Document share of requests", "doc_reuse": "Share of documents that are shared",
+                     "think_s": "Mean think time (s)", "slo": "SLO"}[key]
+            shown = f"{v:.0%}" if key in ("doc_share", "doc_reuse") else v
+            sens.append({"Varied": label, "Value": shown, "Users per T4": r["users_per_gpu"], "T4s for 1,000 employees": r["gpus"],
                          "USD / hour": round(r["usd_per_hour"], 2)})
             print(sens[-1])
     write_table(pd.DataFrame(sens), "t10_fleet_sensitivity",

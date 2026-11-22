@@ -251,6 +251,47 @@ def fig_attention_share(cal: model.Calibration):
     save(fig, "f7_attention_share_by_kernel")
 
 
+def laptop_assets():
+    """Second platform (RTX 3050 Ti laptop, vLLM 0.19): ladder table and cross-hardware prediction scatter."""
+    lap = ROOT / "results" / "local_rtx3050ti"
+    summ = ROOT / "results" / "tables" / "laptop_L2_baseline_ladder_summary.csv"
+    cap = ROOT / "results" / "tables" / "laptop_L2_baseline_ladder_capacity.csv"
+    if summ.exists() and cap.exists():
+        d, c = pd.read_csv(summ), pd.read_csv(cap).set_index("config")
+        names = {"hf-serial": "HF, serial", "hf-static16": "HF, static batch 16",
+                 "hf-static16-graphs": "HF, static 16 + our CUDA graphs", "vllm": "vLLM 0.19"}
+        rows = []
+        for cfg, label in names.items():
+            g = d[d.config == cfg].set_index("level_value")
+            rows.append({"Server": label, "TPOT @1 (ms)": round(g.loc[1, "tpot_mean_ms"], 1),
+                         "req/s @16": round(g.loc[16, "req_per_s"], 2), "TPOT @16 (ms)": round(g.loc[16, "tpot_mean_ms"], 1),
+                         "TTFT p95 @16 (s)": round(g.loc[16, "ttft_p95"], 2),
+                         "Users, p95<=10s": c.loc[cfg, "p95<=10s"]})
+        write_table(pd.DataFrame(rows), "t11_laptop_ladder",
+                    "Baseline ladder on the RTX 3050 Ti laptop (Qwen2.5-0.5B, chat with 16-256-token answers, 2 repeats)")
+    val = lap / "validation_RTX3050TiLaptop.csv"
+    if val.exists():
+        v = pd.read_csv(val)
+        fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.0))
+        for ax, metric, label in [(axes[0], "rps", "Requests / s"), (axes[1], "lat_p50", "p50 latency (s)")]:
+            fam = np.where(v.config.str.contains("reuse"), "1,500-token documents, 4 reuse/cache settings",
+                           "chat, CUDA graphs on")
+            for (name, g), color, mk in zip(v.groupby(fam), [BLUE, ORANGE], ["o", "s"]):
+                ax.plot(g[f"{metric}_meas"], g[f"{metric}_pred"], marker=mk, linestyle="none", color=color, label=name)
+            lo = min(v[f"{metric}_meas"].min(), v[f"{metric}_pred"].min()) * 0.8
+            hi = max(v[f"{metric}_meas"].max(), v[f"{metric}_pred"].max()) * 1.2
+            x = np.array([lo, hi])
+            ax.plot(x, x, color=INK, linewidth=1)
+            ax.fill_between(x, x * 0.85, x * 1.15, color=GRID, alpha=0.7, linewidth=0, label="±15%")
+            ax.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(lo, hi), xlabel=f"Measured {label}",
+                   ylabel=f"Predicted {label}")
+        axes[0].legend(frameon=False, fontsize=7, loc="lower right")
+        fig.suptitle("Second GPU: calibrated on microbenchmarks only, predicting held-out load tests",
+                     x=0.01, ha="left", color=INK)
+        fig.tight_layout()
+        save(fig, "f9_laptop_transfer_validation")
+
+
 # --------------------------------------------------------------------------------------------
 def tables(df: pd.DataFrame, cal: model.Calibration, v: pd.DataFrame):
     facts = legacy.parse_server_facts(legacy.LEGACY_DIR / "vllm_cache_ON.log")
@@ -375,6 +416,7 @@ def main():
     fig_engine_timeline()
     fig_prefill_breakdown(cal, df)
     fig_attention_share(cal)
+    laptop_assets()
     tables(df, cal, v)
     steady_state_capacity(cal)
     print(f"Wrote figures to {FIG} and tables to {TAB}")
