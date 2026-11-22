@@ -179,3 +179,15 @@ changed. Mistakes stay in: they are part of the method.
   PyTorch 2.14 but 48.4 ms on 4.57 / 2.10 (30 ms at L = 1,024). It scales with cache length, so it is the attention path chosen
   for a masked static cache. The ladder's HF rungs were first run under 4.57 by accident (the vLLM venv's `python`). They are
   re-run on the 5.24 stack (closest to Kaggle's 5.20), and the 4.57 runs are kept in `runs_superseded_transformers457/`.
+
+## 2026-11-22 (late evening): D5, closed-form capacity by exact MVA
+- **`capbench/mva.py`:** closed system = delay centre (think time + client overhead) + one load-dependent GPU with
+  mu(j) = j / (j·D_prefill + OSL·t_step(j)) from the calibrated per-iteration cost model; exact load-dependent MVA
+  (Reiser–Lavenberg) gives X(N) and mean R(N) for N = 1..80 in 2 ms (the simulator takes seconds).
+- **Validation (`scripts/mva_validation.py`, Table t12):** laptop L3 runs, true mean latency from per-request logs: MVA
+  throughput 9.7% / mean latency 9.1% median abs. error, vs 10.8% throughput for the simulator: the formula is as good as the
+  simulator for means. T4 legacy runs: MVA 9.3% vs simulator 5.3% on throughput. The simulator's legacy mode reproduces the old
+  harness's ramp-up and drain, which no steady-state formula can. Comparing MVA means with legacy p50s inflates latency
+  error for skewed short-chat runs (30–40%); on clean data with means it is 9%.
+- Use: MVA for fast what-if sweeps and the viva ("capacity = f(D_prefill, t_step)"); the simulator when percentiles (p95 SLOs) matter.
+- The new harness now also records mean latency per level (`lat_mean`).

@@ -82,6 +82,7 @@ def summarize_level(req: pd.DataFrame, level_meta: dict, slos: tuple[SLO, ...] =
         suffix = "_ms" if col == "tpot" else ""
         out[name + suffix], out[name + suffix + "_lo"], out[name + suffix + "_hi"] = v * scale, lo * scale, hi * scale
     out["lat_p99"] = float(np.percentile(ok["latency"], 99)) if len(ok) else float("nan")
+    out["lat_mean"] = float(ok["latency"].mean()) if len(ok) else float("nan")  # what MVA predicts
     itl = np.concatenate([np.asarray(x, dtype=float) for x in ok.get("itl", []) if x]) if len(ok) and "itl" in ok else np.array([])
     out["itl_p50_ms"] = 1e3 * float(np.median(itl)) if itl.size else float("nan")
     out["itl_p99_ms"] = 1e3 * float(np.percentile(itl, 99)) if itl.size else float("nan")
