@@ -43,7 +43,9 @@ Hugging Face server removes the CPU launch overhead that made up $\sim$75\% of e
 speeds decode 2.8--3.4$\times$ with bit-identical output, and our continuous batching on top cuts p95
 time-to-first-token 32$\times$, close to vLLM. A fleet planner built on the calibrated model
 shows that the share of long-document requests changes the GPUs needed by an order of magnitude,
-far more than headcount or the latency target.
+far more than headcount or the latency target. Each optimisation is also an energy saving: from a serial
+server to vLLM, output tokens per joule rise 20$\times$, and an independent load generator (NVIDIA
+AIPerf) confirms our per-request latencies within $\sim$10\% once sampling settings match.
 \end{abstract}
 
 %=================================================================================================
@@ -181,7 +183,9 @@ logs every request with token-level timestamps, supports open-loop Poisson and b
 well as closed loops~\cite{schroeder2006open}, and samples GPU clocks, power and vLLM's scheduler
 metrics alongside. A runner starts a fresh server per repeat, shuffles run order, resumes after
 session loss and logs every run. A pytest suite, including a fake streaming server, checks the
-harness end to end without a GPU.
+harness end to end without a GPU. To guard against a biased harness we can swap in an independent load
+generator, NVIDIA AIPerf: its per-request records are converted to our schema
+(\texttt{capbench/aiperf\_adapter.py}), so every statistic is computed the same way for both tools.
 
 \subsection{Analytical models}
 \textbf{Operational bounds.} For a closed system of $N$ users with no think time, the
@@ -209,6 +213,16 @@ $t_w$ the time to stream the weights once (memory-bound floor), $c_2$ the causal
 chunk of $n$ tokens starting at context $s$, and $b_1$ the cost of reading one cached token's keys and
 values during decode. The $\max$ term encodes why chunked prefill is cheap: decode tokens that share
 an iteration with a prompt chunk ride along in the same weight read.
+
+\textbf{Closed form.} The simulator gives distributions; for means there is a formula. Treating the GPU as
+one load-dependent server whose completion rate with $j$ requests resident is
+\begin{equation}
+\mu(j) = \frac{j}{j\,D_{pf} + \mathrm{OSL}\cdot t_{it}(j)},
+\label{eq:mu}
+\end{equation}
+with $D_{pf}$ the prefill time of one prompt and $t_{it}$ from Eq.~\eqref{eq:iter}, exact mean value
+analysis for a load-dependent centre~\cite{jain1991art} gives throughput and mean latency for
+$N=1\ldots80$ users in 2\,ms (\texttt{capbench/mva.py}).
 
 \textbf{What did not work.} We report the model's history because the failures located the physics.
 A single prefill rate fitted on long prompts predicted 0.44\,s TTFT for 40 concurrent short prompts
@@ -348,6 +362,30 @@ time at one user (18.6 vs 8.2\,ms) while the gap shrank to 1.4$\times$ at 32 use
 paid per step, so batching amortises it. Our graph decoder brings the baseline's single-stream
 per-token time from 30.6 to 9.5\,ms, within 15\% of vLLM.
 
+\subsection{Energy and the 70\,W power cap}
+Every run logs power, clocks and throttle reasons at 2\,Hz. Under load the T4 is power-limited, not thermally
+limited: vLLM keeps it at 68\,W of 70\,W with the software power cap active in every sample, and the SM clock
+falls to 1,020--1,360\,MHz from a 1,590\,MHz maximum (Table~\ref{tab:energy}). Part of the ``23\% of peak''
+of Section~\ref{sec:analysis} is therefore the clock the cap allows. Batching is the main energy lever: one
+vLLM user costs 1.06\,J per output token, four users 0.28\,J. The serial Hugging Face server draws almost the
+same power while its GPU idles between launches, costing 2.0\,J per token. On the laptop every rung of the
+ladder raises output tokens per joule, from 1.05 (serial) to 11.4 (our CUDA graphs), 13.9 (our continuous
+batching) and 21.0 (vLLM): a 20$\times$ gain in useful work per joule.
+
+\begin{table*}[t]
+\centering\caption{Power, clocks and energy efficiency, active GPU only.}\label{tab:energy}
+\tab{t13_energy}
+\end{table*}
+
+\subsection{Scaling across two GPUs: method and a frozen prediction}
+E11 measures strong scaling (the same load on one and two T4s) and weak scaling (twice the users on twice
+the GPUs) for tensor parallelism and for two replicas behind our router, with parallel efficiency and the
+Amdahl serial fraction of a single request (\texttt{capbench/scaling.py}). Before any data, a communication
+model fixed the expectation: Megatron-style TP all-reduces 172\,KB of activations per token per layer pair;
+its communication intensity (7,616\,FLOP/byte) exceeds the PCIe ridge (5,417\,FLOP/byte at 12\,GB/s), so
+prefill should scale 1.74--1.86$\times$ and a single-stream decode step only 1.54--1.68$\times$, where the
+latency of 56 small all-reduces dominates. \pending{E11 results}
+
 \subsection{Post-modification: prefix caching}
 \label{sec:post}
 With all requests sharing one 1,547-token document, prefix caching raised throughput from 0.87 to
@@ -420,6 +458,35 @@ reproduces only approximately; and short-chat latency, where answer lengths vari
 mean was recorded. Model-predicted steady-state capacities, free of the old harness's ramp-up bias,
 are in \texttt{results/tables/t8}. A calculator (\texttt{scripts/capacity\_calculator.py}) reports
 the memory and latency ceilings for any prompt/output length, reuse fraction and SLO.
+
+\textbf{Closed form vs.\ simulator.} On the laptop's clean runs, where per-request logs give true mean
+latencies, the closed form of Eq.~\eqref{eq:mu} predicts throughput within 9.7\% and mean latency within
+9.1\%, as accurate as the simulator (10.8\%) for means (Table~\ref{tab:mva}, Fig.~\ref{fig:mva}). On the T4
+smoke-test data the simulator wins (5.3\% vs 9.3\%) because it can replay the old harness's ramp-up and drain.
+
+\begin{table}[t]
+\centering\caption{Closed-form MVA vs.\ simulator vs.\ measurement (median absolute \% error).}\label{tab:mva}
+\resizebox{\columnwidth}{!}{\tab{t12_mva_validation}}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{f11_mva.pdf}
+\caption{Unique long documents on a T4: the closed form tracks the measured plateau and the linear latency growth.}
+\label{fig:mva}
+\end{figure}
+
+\textbf{Is our harness the bottleneck?} We measured the same vLLM server with our load generator and with
+AIPerf (Table~\ref{tab:xcheck}). They first disagreed by 31\% in throughput and 19\% in per-token time.
+Pinning server and client to separate cores changed nothing; AIPerf leaves the sampling temperature at
+vLLM's default of 1.0, so it measured random sampling while we decode greedily. With temperature 0 the
+two agree within $\sim$10\% on TTFT and TPOT. The remaining throughput gap is AIPerf's own: by Little's law
+it keeps 7.3 requests in flight when asked for 8, while ours keeps 8.06. A throughput figure is
+meaningless without the sampling settings and the concurrency actually achieved. \pending{T4 cross-check (E0)}
+
+\begin{table*}[t]
+\centering\caption{Same vLLM server, two independent load generators (laptop, Qwen2.5-0.5B, chat, 64-token answers).}\label{tab:xcheck}
+\tab{t14_harness_crosscheck}
+\end{table*}
 
 \textbf{Prediction on a second GPU.} The stronger test is a platform the model has never seen. On the
 laptop we calibrated from microbenchmarks only (a single-user TTFT sweep and a decode batch sweep),

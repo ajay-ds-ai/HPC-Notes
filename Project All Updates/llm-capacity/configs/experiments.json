@@ -11,7 +11,7 @@
     {
       "id": "E0_repro",
       "question": "Does the 15 Nov prefix-caching result reproduce, and how noisy is a T4 on Kaggle? Cross-check: does an independent load generator (NVIDIA AIPerf) give the same TTFT, TPOT, throughput and p95?",
-      "hypothesis": "Throughput within 10% of the smoke test at 8 and 32 users; repeat CV below 5%. AIPerf (temperature 0) agrees with our harness within ~10% on TTFT and TPOT; closed-loop throughput may read lower if AIPerf drives fewer requests in flight than requested (laptop: 6.6-7.3 of 8), which Little's law exposes.",
+      "hypothesis": "Throughput within 10% of the smoke test at 8 and 32 users; repeat CV below 5%. AIPerf (temperature 0) agrees with our harness within ~10% on TTFT and TPOT; closed-loop throughput may read lower if AIPerf drives fewer requests in flight than requested (laptop: 7.3 of 8), which Little's law exposes.",
       "configs": [
         {
           "name": "cacheON-reuse100",

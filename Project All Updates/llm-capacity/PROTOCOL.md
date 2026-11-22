@@ -123,7 +123,7 @@ result and still goes in the report.
   ~75% of an eager HF decode step is CPU launch overhead; E2 gains two `--cuda-graphs` configurations.
 - 22 Nov 2026 (evening): harness cross-check. E0 gains native vs NVIDIA AIPerf configs (same server, same workloads,
   AIPerf with temperature 0 to match). Pass criterion: TTFT p50 and TPOT within 10%; throughput compared through
-  Little's law, because AIPerf drove only 6.6–7.3 of 8 requested concurrent requests on the laptop.
+  Little's law, because AIPerf drove only 7.3 of 8 requested concurrent requests on the laptop.
 - 22 Nov 2026 (evening): deeper work D1/D2. E11 gains level 1 (single-request TP speed-up) and doubled-load levels for weak
   scaling; `capbench/scaling.py` and `scripts/scaling_analysis.py` compute strong/weak efficiency and the Amdahl serial fraction.
   **First-principles TP prediction, frozen before any E11 data** (`capbench/specs.py`, Megatron split, two all-reduces of

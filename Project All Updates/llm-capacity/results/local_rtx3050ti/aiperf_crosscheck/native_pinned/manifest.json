@@ -1,0 +1,75 @@
+{
+  "run_id": "run-20261122-174359",
+  "argv": [
+    "/home/anrd/git/HPC-Notes/Project All Updates/llm-capacity/capbench/loadgen.py",
+    "--base-url",
+    "http://localhost:8050",
+    "--model",
+    "Qwen/Qwen2.5-0.5B-Instruct",
+    "--workload",
+    "chat",
+    "--output-tokens",
+    "64",
+    "--levels",
+    "1,8",
+    "--warmup-s",
+    "5",
+    "--measure-s",
+    "20",
+    "--out",
+    "/tmp/claude-1000/-home-anrd-git-HPC-Notes/b252c991-f371-4c00-8869-98efac17787f/scratchpad/native_pin"
+  ],
+  "workload": {
+    "name": "chat",
+    "kind": "chat",
+    "input_tokens": 0,
+    "output_tokens": 64,
+    "output_tokens_min": 0,
+    "reuse": 0.0,
+    "dataset_path": null
+  },
+  "mode": "closed",
+  "levels": "1,8",
+  "warmup_s": 5.0,
+  "measure_s": 20.0,
+  "think_s": 0.0,
+  "arrival": "poisson",
+  "cv": 2.0,
+  "fixed_output": true,
+  "server_cmd": "",
+  "tags": {},
+  "env": {
+    "timestamp_utc": "2026-11-22T12:13:59+00:00",
+    "python": "3.12.2",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "cpu_count": 4,
+    "cpu_model": "AMD Ryzen 9 5900HX with Radeon Graphics",
+    "hostname": "AndroiddhGamor",
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU, 4096 MiB, 566.07, 8.6, [N/A], 2100 MHz, 6001 MHz",
+    "torch": "not installed",
+    "vllm": "not installed",
+    "transformers": "not installed",
+    "aiohttp": "3.10.5"
+  },
+  "levels_meta": [
+    {
+      "level": "L0",
+      "level_value": 1.0,
+      "mode": "closed",
+      "level_start": 1795349639.787348,
+      "warmup_s": 5.0,
+      "measure_s": 20.0,
+      "in_flight_mean": 1.0
+    },
+    {
+      "level": "L1",
+      "level_value": 8.0,
+      "mode": "closed",
+      "level_start": 1795349667.947218,
+      "warmup_s": 5.0,
+      "measure_s": 20.0,
+      "in_flight_mean": 8.0
+    }
+  ],
+  "server_version": "{\"version\":\"0.19.0\"}"
+}

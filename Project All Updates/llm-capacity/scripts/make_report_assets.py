@@ -293,6 +293,54 @@ def laptop_assets():
         save(fig, "f9_laptop_transfer_validation")
 
 
+def energy_and_crosscheck_tables():
+    """t13: energy per token and clocks (T4 smoke runs + laptop ladder); t14: native vs AIPerf cross-check."""
+    from capbench import energy
+    rows = []
+    for label, run, platform in [("vLLM, chat", "results/runs/S0_smoke/vllm-chat/rep0", "T4"),
+                                 ("HF serial, chat", "results/runs/S0_smoke/hf-serial-chat/rep0", "T4")]:
+        d = ROOT / run
+        if (d / "gpu.csv").exists():
+            for _, e in energy.level_energy(d).iterrows():
+                rows.append({"Platform": platform, "Server": label, "Users": int(e.level_value), "Power (W)": round(e.power_w, 1),
+                             "SM clock (MHz)": round(e.sm_clock_mhz), "Power-capped": f"{100 * e.power_capped_share:.0f}%",
+                             "J / output token": round(e.j_per_output_token, 3), "Tokens / J": round(e.output_tokens_per_j, 2)})
+    lad = ROOT / "results" / "tables" / "laptop_L2_baseline_ladder_energy.csv"
+    if lad.exists():
+        names = {"hf-serial": "HF serial", "hf-static16": "HF static 16", "hf-static16-graphs": "HF static + our graphs",
+                 "hf-cb16-graphs": "HF our continuous batching + graphs", "vllm": "vLLM"}
+        d = pd.read_csv(lad)
+        for cfg, label in names.items():
+            g = d[(d.config == cfg) & (d.level_value == 16)]
+            if len(g):
+                g = g.iloc[0]
+                rows.append({"Platform": "RTX 3050 Ti", "Server": label, "Users": 16, "Power (W)": round(g.power_w, 1),
+                             "SM clock (MHz)": round(g.sm_clock_mhz), "Power-capped": f"{100 * g.power_capped_share:.0f}%",
+                             "J / output token": round(1 / g.output_tokens_per_j, 3), "Tokens / J": round(g.output_tokens_per_j, 2)})
+    if rows:
+        write_table(pd.DataFrame(rows), "t13_energy", "Power, clocks and energy efficiency (active GPU only)")
+
+    cc = ROOT / "results" / "local_rtx3050ti" / "aiperf_crosscheck"
+    runs = [("Ours (capbench)", "native"), ("AIPerf, defaults", "aiperf_default"), ("AIPerf, temperature 0", "aiperf_temp0")]
+    out = []
+    for label, sub in runs:
+        lv = cc / sub / "levels.csv"
+        if not lv.exists():
+            continue
+        d = pd.read_csv(lv)
+        r = pd.read_json(cc / sub / "requests.jsonl", lines=True)
+        for _, row in d.iterrows():
+            g = r[(r.level == row.level) & r.ok]
+            span = g.t_end.max() - g.t_send.min()
+            n_eff = len(g) / span * g.latency.mean() if span > 0 else float("nan")
+            out.append({"Harness": label, "Users": int(row.level_value), "req/s": round(row.req_per_s, 2),
+                        "TTFT p50 (ms)": round(1e3 * row.ttft_p50, 1), "TPOT (ms)": round(row.tpot_mean_ms, 2),
+                        "p50 latency (s)": round(row.lat_p50, 3), "In flight (Little)": round(n_eff, 2)})
+    if out:
+        write_table(pd.DataFrame(out), "t14_harness_crosscheck",
+                    "Same vLLM server, two independent load generators (laptop, Qwen2.5-0.5B, chat, 64-token answers)")
+
+
 # --------------------------------------------------------------------------------------------
 def tables(df: pd.DataFrame, cal: model.Calibration, v: pd.DataFrame):
     facts = legacy.parse_server_facts(legacy.LEGACY_DIR / "vllm_cache_ON.log")
@@ -418,6 +466,7 @@ def main():
     fig_prefill_breakdown(cal, df)
     fig_attention_share(cal)
     laptop_assets()
+    energy_and_crosscheck_tables()
     tables(df, cal, v)
     steady_state_capacity(cal)
     print(f"Wrote figures to {FIG} and tables to {TAB}")

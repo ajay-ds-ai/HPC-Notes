@@ -211,7 +211,7 @@ changed. Mistakes stay in: they are part of the method.
   3. **Sampling:** AIPerf does not set temperature, so vLLM samples at its default 1.0; our harness decodes greedily. With
      `temperature:0` AIPerf's TPOT drops 11.0 → 9.9 ms (ours 9.0) and p50 0.739 → 0.663 s (ours 0.611). The wrapper now always
      sends temperature 0.
-  4. **Closed-loop drive:** Little's law gives AIPerf only 6.6–7.3 requests in flight at concurrency 8 (ours 8.06), so its throughput
+  4. **Closed-loop drive:** Little's law gives AIPerf only 7.3 requests in flight at concurrency 8 (ours 8.06), so its throughput
      reads ~25% lower. Per-request metrics agree within ~10%; throughput comparisons must use Little's law.
 - Lesson for the report: two independent harnesses agree on per-request latency once request semantics match. "Benchmark X says
   Y req/s" is meaningless without the sampling settings and the achieved concurrency. E0 on the T4 now carries native vs AIPerf configs.
