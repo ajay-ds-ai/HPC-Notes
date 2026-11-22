@@ -1,0 +1,13 @@
+{
+  "source_runs": [
+    "results/local_rtx3050ti/runs/L14_planner_mix/doc0"
+  ],
+  "calibration": "calibration_RTX3050TiLaptop.json",
+  "frontend_per_seq_s": 0.00032303484663976577,
+  "frontend_per_seq2_s": 5.919110527119328e-06,
+  "n_bins": 30,
+  "rmsle": 0.1621535633903731,
+  "rmsle_gpu_only": 1.574117743105183,
+  "median_abs_pct_err": 12.717911404955851,
+  "crossover_streams": 23.0
+}

@@ -150,6 +150,22 @@
           "load": "--mix chat-varlen:0.5,doc1500-reuse50:0.5 --think-s 2 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
         }
       ]
+    },
+    {
+      "id": "L15_planner_frontend",
+      "question": "F1 follow-up, blind test: does the planner with the CPU front-end term (fitted on L14 chat only) predict capacity at new mixes and a new think time?",
+      "hypothesis": "Frozen: frozen_20261123T011527_planner_mix_laptop_L15.csv (GPU-only; strict 253 / 131 users at 10 / 35 percent documents) and frozen_20261123T011529_planner_mix_laptop_L15_fe.csv (with front end; strict 74 / 69). The front-end variant should be within 20 percent on strict-SLO capacity; the GPU-only variant should over-predict.",
+      "repeats": 1,
+      "configs": [
+        {
+          "name": "doc10",
+          "load": "--mix chat-varlen:0.9,doc1500-reuse50:0.1 --think-s 1 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
+        },
+        {
+          "name": "doc35",
+          "load": "--mix chat-varlen:0.65,doc1500-reuse50:0.35 --think-s 1 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
+        }
+      ]
     }
   ]
 }

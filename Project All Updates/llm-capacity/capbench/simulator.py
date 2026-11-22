@@ -38,6 +38,12 @@ class EngineParams:
     max_num_batched_tokens: int = 2048
     max_num_seqs: int = 256
     block_size: int = 16
+    # CPU serving front end (API server, detokenisation, streaming, scheduler, load generator) on the same
+    # machine: per-iteration CPU time frontend_per_seq_s * n + frontend_per_seq2_s * n^2 for n running
+    # streams. The iteration takes max(GPU time, front-end time); 0 = GPU-only model (F1 showed this
+    # matters on a 4-core host; scripts/fit_frontend.py fits it).
+    frontend_per_seq_s: float = 0.0
+    frontend_per_seq2_s: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -200,6 +206,8 @@ def simulate_closed_loop(
         t_attn_dec = sum(p.decode_per_ctx_token_s * r.context for r in decoding)
         t_pf = t_attn_pf + (t_linear if chunks else 0.0)  # time attributable to prompt processing
         dt = p.step_overhead_s + t_linear + t_attn_pf + t_attn_dec
+        n_run = len(running)
+        dt = max(dt, p.frontend_per_seq_s * n_run + p.frontend_per_seq2_s * n_run * n_run)
         t += dt
         busy_prefill += t_pf
         busy_total += dt

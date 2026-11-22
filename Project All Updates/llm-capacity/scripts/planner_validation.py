@@ -17,6 +17,7 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +26,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from capbench import slo  # noqa: E402
 from capbench.model import Calibration  # noqa: E402
-from capbench.simulator import Workload, simulate_closed_loop  # noqa: E402
+from capbench.simulator import EngineParams, Workload, simulate_closed_loop  # noqa: E402
 from make_report_assets import write_table  # noqa: E402
 
 PLATFORMS = {
@@ -48,12 +49,17 @@ def load_cal(path: Path) -> Calibration:
     return Calibration(**{k: raw[k] for k in Calibration.__dataclass_fields__})
 
 
-def predict(platform: str, think_s: float) -> pd.DataFrame:
+def predict(platform: str, think_s: float, frontend: Path | None = None, shares=SHARES, levels=None) -> pd.DataFrame:
     cal = load_cal(PLATFORMS[platform]["calibration"])
+    eng = cal.engine()
+    if frontend:  # CPU serving front end fitted by scripts/fit_frontend.py
+        fe = json.loads(Path(frontend).read_text())
+        eng = EngineParams(**{**eng.__dict__, "frontend_per_seq_s": fe["frontend_per_seq_s"],
+                              "frontend_per_seq2_s": fe["frontend_per_seq2_s"]})
     rows = []
-    for share in SHARES:
-        for n in PLATFORMS[platform]["levels"]:
-            s = simulate_closed_loop(cal.engine(), mix(share, think_s), n, True, n_requests=max(600, 8 * n),
+    for share in shares:
+        for n in levels or PLATFORMS[platform]["levels"]:
+            s = simulate_closed_loop(eng, mix(share, think_s), n, True, n_requests=max(600, 8 * n),
                                      warmup_requests=max(2 * n, 100), measure="steady").summary()
             rows.append({"platform": platform, "doc_share": share, "concurrency": n, **{k: s[k] for k in (
                 "req_per_s", "ttft_p50", "ttft_p95", "lat_p50", "lat_p95", "tpot_mean_ms")}})
@@ -69,30 +75,41 @@ def main():
     ap.add_argument("action", choices=["predict", "compare"])
     ap.add_argument("--platform", choices=sorted(PLATFORMS), default="laptop")
     ap.add_argument("--think-s", type=float, default=10.0)
+    ap.add_argument("--frontend", help="CPU front-end fit (scripts/fit_frontend.py) to add to the GPU-only model")
+    ap.add_argument("--tag", default="", help="variant name, e.g. _fe; part of the prediction file and table names")
+    ap.add_argument("--runs", help="config dirs doc<share>/rep*/ (default: the platform's experiment)")
+    ap.add_argument("--shares", default=",".join(str(x) for x in SHARES))
+    ap.add_argument("--levels", help="comma-separated users (default: the platform's levels)")
+    ap.add_argument("--posthoc", action="store_true",
+                    help="the runs already exist: write posthoc_*.csv, never frozen_*.csv")
     a = ap.parse_args()
+    shares = tuple(float(x) for x in a.shares.split(","))
+    levels = tuple(int(x) for x in a.levels.split(",")) if a.levels else None
     pred_dir = ROOT / "results" / "predictions"
+    kind = "posthoc" if a.posthoc else "frozen"
     if a.action == "predict":
-        p = predict(a.platform, a.think_s)
-        out = pred_dir / f"frozen_{time.strftime('%Y%m%dT%H%M%S')}_planner_mix_{a.platform}.csv"
+        p = predict(a.platform, a.think_s, a.frontend, shares, levels)
+        out = pred_dir / f"{kind}_{time.strftime('%Y%m%dT%H%M%S')}_planner_mix_{a.platform}{a.tag}.csv"
         out.parent.mkdir(parents=True, exist_ok=True)
         p.to_csv(out, index=False)
         print(p.round(3).to_string(index=False))
         for share, g in p.groupby("doc_share"):
             print(f"doc share {share:.0%}: predicted capacity {capacities(g)}")
-        print(f"frozen -> {out}")
+        print(f"{kind} -> {out}")
         return
-    frozen = sorted(pred_dir.glob(f"frozen_*_planner_mix_{a.platform}.csv"))
-    if not frozen:
-        sys.exit("no frozen prediction; run `predict` before the experiment")
-    p = pd.read_csv(frozen[0])  # the EARLIEST frozen prediction is the one that counts
+    files = sorted(pred_dir.glob(f"{kind}_*_planner_mix_{a.platform}{a.tag}.csv"))
+    if not files:
+        sys.exit(f"no {kind} prediction; run `predict` first")
+    p = pd.read_csv(files[0])  # the EARLIEST prediction is the one that counts
+    runs = Path(a.runs) if a.runs else PLATFORMS[a.platform]["runs"]
     rows, caps = [], []
-    for share in SHARES:
-        reps = sorted((PLATFORMS[a.platform]["runs"] / f"doc{int(100 * share)}").glob("rep*/levels.csv"))
+    for share in shares:
+        reps = sorted((runs / f"doc{int(round(100 * share))}").glob("rep*/levels.csv"))
         if not reps:
             continue
         m = (pd.concat([pd.read_csv(f) for f in reps]).groupby("level_value", as_index=False).mean(numeric_only=True)
              .rename(columns={"level_value": "concurrency"}))  # mean over repeats
-        g = p[p.doc_share == share]
+        g = p[np.isclose(p.doc_share, share)]
         for _, r in m.iterrows():
             q = g[g.concurrency == r.concurrency].iloc[0]
             rows.append({"Doc share": f"{share:.0%}", "Users": int(r.concurrency),
@@ -106,11 +123,12 @@ def main():
     c = pd.DataFrame(caps)
     print(t.to_string(index=False))
     print(c.to_string(index=False))
-    write_table(c, f"t15_planner_validation_{a.platform}",
-                f"Fleet planner vs measurement ({a.platform}): users within SLO as the document share changes "
-                f"(predictions frozen before the runs: {frozen[0].name})")
-    write_table(t, f"t15b_planner_levels_{a.platform}", f"Per-level predicted vs measured ({a.platform})")
-
+    name = f"{a.platform}{a.tag}" + ("_" + runs.name if a.runs else "")
+    when = "made after the runs (post hoc)" if a.posthoc else "frozen before the runs"
+    write_table(c, f"t15_planner_validation_{name}",
+                f"Fleet planner vs measurement ({name}): users within SLO as the document share changes "
+                f"(predictions {when}: {files[0].name})")
+    write_table(t, f"t15b_planner_levels_{name}", f"Per-level predicted vs measured ({name})")
 
 if __name__ == "__main__":
     main()
