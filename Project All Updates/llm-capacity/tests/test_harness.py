@@ -322,3 +322,18 @@ def test_workload_mix_shares_and_end_to_end(server_url, tmp_path):
     req = stats.load_requests(out)
     assert set(req["class"]) == {"chat", "doc1500-unique"} and req.ok.all()
     assert req.groupby("class").prompt_tokens.median()["doc1500-unique"] > 10 * req.groupby("class").prompt_tokens.median()["chat"]
+
+
+# --- G1: Universal Scalability Law and Karp-Flatt ------------------------------------------------
+def test_usl_recovers_parameters_and_peak():
+    from capbench.usl import fit_usl, karp_flatt, usl
+    n = np.array([1, 2, 4, 8, 16, 32, 64, 128])
+    x = usl(n, 2.0, 0.05, 0.002)
+    f = fit_usl(n, x, lam=2.0)
+    assert abs(f.sigma - 0.05) < 1e-4 and abs(f.kappa - 0.002) < 1e-6 and f.mape < 0.01
+    assert abs(f.n_star - np.sqrt(0.95 / 0.002)) < 0.1  # retrograde past N* ~ 21.8
+    g = fit_usl(n, x)  # lambda fitted too
+    assert abs(g.lam - 2.0) < 1e-3
+    # Pure Amdahl (kappa = 0): Karp-Flatt is flat at the serial fraction.
+    e = karp_flatt(n, usl(n, 1.0, 0.1, 0.0), 1.0)
+    assert np.isnan(e[0]) and np.allclose(e[1:], 0.1)

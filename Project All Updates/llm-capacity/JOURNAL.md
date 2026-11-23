@@ -348,3 +348,15 @@ changed. Mistakes stay in: they are part of the method.
   "pcie_measured" link next to the assumed ones (per-step α converted to per-all-reduce latency 2(p−1)α).
   The frozen TP prediction stays as registered; the measured-link version is a second, labelled prediction.
 - Session 4 launch list: E9_model_size E10_kv_dtype E11_two_gpus E12_profile E14_planner_mix X_ceilings X_allreduce.
+
+## 2026-11-23: G1 (USL, Karp-Flatt) and G2 (MFU / MBU) on existing data
+- **G1** `capbench/usl.py` (fit verified on synthetic data incl. N*), `scripts/usl_analysis.py` (t20, t20b, f15). Serial HF:
+  σ = 1.00, Karp-Flatt flat 1.0 (pure serial). Prefix reuse: σ 0.22 → 0.07, N* 14 → 67 users (repeated prefill is
+  the contended resource). vLLM unique docs: Karp-Flatt rises 0.08 → 0.23 (overhead grows with N: prefill stalls).
+  Penalty off: κ ÷3 (3.7e-4 → 1.2e-4), N* 52 → 91 (the penalty is a coherency cost), but penalty-on curves fit
+  poorly (26%): the collapse is steeper than N². Laptop curves fit λ (no N = 1; think time 2 s).
+- **G2** `scripts/utilisation.py` (t21, f16), from vLLM counters per window: MFU (2·N_nonemb·(computed prompt +
+  generated)/s, attention excluded) never above 8% on the T4; MBU 44–60% for chat decode at low load; unique
+  docs MBU 46 → 8% as prefill takes over. Laptop at high load: MBU 67 → 4% and MFU peaks at 12% then falls,
+  i.e. neither roof is approached while throughput falls: an independent confirmation that the limit is off-GPU.
+- Report: new "Reading the results through the course's performance models" (ceilings, MFU/MBU, USL); 12 pages.

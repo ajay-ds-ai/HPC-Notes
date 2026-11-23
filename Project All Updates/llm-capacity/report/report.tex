@@ -639,6 +639,60 @@ bound to the CPU-limited curve, together with the instruction to measure the fro
 \resizebox{\columnwidth}{!}{\tab{t5_validation_error}}
 \end{table}
 
+\textbf{Reading the results through the course's performance models.}
+\emph{Ceilings below the roof} (Table~\ref{tab:ceil}, Fig.~\ref{fig:ceil}). Measured with CUDA events, the
+laptop GPU sustains 17.7\,TFLOP/s on large FP16 GEMMs, more than the 15.2\,TFLOP/s we had assumed from its
+rated boost clock, and 183\,GB/s of its 192\,GB/s DRAM bandwidth. Odd-sized GEMMs (4095, 4097) lose 8\% to
+tile and wave quantisation. The model's own decode GEMM shows the \emph{batch-size lever}: it climbs the
+bandwidth slope and reaches the compute roof only at a batch of 256--512. Against these measured ceilings,
+served prefill runs at 47\% of achievable FLOP/s and decode weight streaming at 56\% of achievable bandwidth.
+
+\emph{MFU and MBU} (Table~\ref{tab:util}). Model FLOPs utilisation, counted from vLLM's own token counters
+and excluding attention, never exceeds 8\% of the T4's datasheet peak in serving. Model bandwidth
+utilisation, the memory-side analogue, is 44--60\% for chat decode at low load. On unique documents it
+falls from 46 to 8\% as prompt processing takes over and the work becomes compute-bound. On the laptop at
+high load \emph{both} fall together (MBU 67 to 4\% of the measured ceiling, MFU peaking at 12\%). When
+throughput falls while neither roof is approached, the limit is off the GPU, which is an independent
+confirmation of the front-end diagnosis.
+
+\emph{Universal Scalability Law} (Table~\ref{tab:usl}, Fig.~\ref{fig:usl}). We fitted Gunther's
+$X(N)=\lambda N/(1+\sigma(N-1)+\kappa N(N-1))$ to every closed-loop curve, with contention $\sigma$,
+coherency $\kappa$, and throughput peaking at $N^*=\sqrt{(1-\sigma)/\kappa}$. The serial HF server fits
+$\sigma=1.00$, and its Karp--Flatt serial fraction is flat at 1.0: a pure serial bottleneck. Prefix reuse
+lowers contention from $\sigma=0.22$ to $0.07$ and moves the throughput peak from 14 to 67 users, so the
+serialised resource is repeated prompt processing. For vLLM on unique documents, the Karp--Flatt fraction
+rises from 0.08 to 0.23 with load: overhead that grows with $N$, the prefill stalls seen in the tail
+anatomy. Removing the inherited repetition penalty divides $\kappa$ by three and moves $N^*$ from 52 to 91
+users, so the penalty acts as a coherency cost. With the penalty on, USL fits the laptop curve poorly
+(26\% error): the collapse is steeper than USL's $N^2$ term. Peaks beyond the measured range are extrapolations.
+
+\begin{table}[t]
+\centering\caption{Datasheet roofline vs.\ measured ceilings, and the serving engine as a share of each.}\label{tab:ceil}
+\resizebox{\columnwidth}{!}{\tab{t19_ceilings}}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.85\columnwidth]{f14_ceilings.pdf}
+\caption{Roofline with datasheet roof and measured ceilings: the decode GEMM as batch grows (the batch-size lever) and the served operating points.}
+\label{fig:ceil}
+\end{figure}
+
+\begin{table}[t]
+\centering\caption{MFU and MBU of the serving engine per load level (attention FLOPs excluded).}\label{tab:util}
+\resizebox{\columnwidth}{!}{\tab{t21_utilisation}}
+\end{table}
+
+\begin{table}[t]
+\centering\caption{Universal Scalability Law fits for key curves (all curves: \texttt{t20\_usl}).}\label{tab:usl}
+\resizebox{\columnwidth}{!}{\tab{t20b_usl_key}}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.95\columnwidth]{f15_usl.pdf}
+\caption{USL fits (lines) to measured throughput (points).}
+\label{fig:usl}
+\end{figure}
+
 \textbf{Challenges.} Cache contamination (Section~\ref{sec:approaches}) produced a run in which
 TTFT fell while load rose, which is impossible; it is excluded but kept on record. Interrupting a
 notebook cell killed the server until it ran in its own session. Single-user per-token time
