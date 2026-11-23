@@ -1,0 +1,5 @@
+batch,repetition_penalty,sparse_penalty,tokens_per_s,step_ms
+16,1.1,True,1984,8.1
+64,1.1,True,5589,11.5
+128,1.1,True,7149,17.9
+256,1.1,True,7227,35.4

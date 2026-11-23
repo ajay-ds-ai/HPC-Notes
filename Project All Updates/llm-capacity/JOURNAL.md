@@ -402,3 +402,18 @@ changed. Mistakes stay in: they are part of the method.
   Caveats written down now: (a) a batching engine is not a single server, so Kingman's s is an effective
   service time; (b) gamma with shape 1/9 delivers a few huge bursts, so a 60 s window has high variance;
   (c) at ρ ≥ 1 the measured wait depends on the window length, not on any steady state.
+
+## 2026-11-23: L1, a sparse fused penalty kernel (kernel fusion + memory wall, Triton)
+- **Expected:** vLLM's penalty code is memory-bound and allocation-heavy because it materialises dense
+  [n × 151,936] histograms and runs several element-wise passes; only the ~n × 300 tokens actually seen matter.
+- **Built** `kernels/sparse_penalty.py`: per row, sort prompt+output tokens, keep first occurrences, count output
+  occurrences by searchsorted; one Triton program per row gathers those logits, applies repetition (÷p if > 0,
+  ×p otherwise), frequency and presence, scatters back (unique indices → race-free). Torch fallback for CPU.
+- **Measured** (`scripts/penalty_bench.py`, laptop): identical to vLLM within 1.9e-6 (same 47,170 logits changed
+  at n = 256). Time 18.3 → 0.32 ms at n = 256 (56×), 36.2 → 0.65 ms at 512; extra memory 858 → 5.3 MB at 256 (160×),
+  1.7 GB → 11 MB at 512. End to end (`scripts/penalty_equivalence.py`): 32/32 sequences, 3,072/3,072 tokens
+  identical with repetition 1.1, frequency 0.2, presence 0.3. **Offline engine, penalty 1.1, our kernel: batch
+  256 = 35.4 ms/step** (vLLM's dense code: 345 ms; no penalty: 37 ms). The cliff is gone; the penalty is free.
+- **Lesson:** the bottleneck was a data-structure choice (dense histogram over the vocabulary) that turns an
+  O(tokens) job into O(vocabulary) memory traffic and allocation; on a small GPU the allocation, not the FLOPs,
+  is what hurts (spill). Fusion removes the intermediate tensors; sparsity removes the work.

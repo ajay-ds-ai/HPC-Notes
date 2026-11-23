@@ -337,3 +337,36 @@ def test_usl_recovers_parameters_and_peak():
     # Pure Amdahl (kappa = 0): Karp-Flatt is flat at the serial fraction.
     e = karp_flatt(n, usl(n, 1.0, 0.1, 0.0), 1.0)
     assert np.isnan(e[0]) and np.allclose(e[1:], 0.1)
+
+
+# --- L1: sparse fused penalties == vLLM's dense definition (CPU torch path) ---------------------------
+def _dense_penalties(logits, prompt, output, pres, freq, rep):
+    """vLLM 0.19 semantics (model_executor/layers/utils.py), written densely for reference."""
+    import torch
+    n, v = logits.shape
+    def bins(t):
+        b = torch.zeros(n, v + 1, dtype=torch.long)
+        b.scatter_add_(1, t, torch.ones_like(t))
+        return b[:, :v]
+    pmask, ocount = bins(prompt) > 0, bins(output)
+    omask = ocount > 0
+    pen = torch.where(pmask | omask, rep[:, None].expand(n, v), torch.ones(n, v))
+    logits = logits * torch.where(logits > 0, 1.0 / pen, pen)
+    return logits - freq[:, None] * ocount - pres[:, None] * omask
+
+
+def test_sparse_penalty_matches_dense_reference():
+    torch = pytest.importorskip("torch")
+    from kernels.sparse_penalty import apply_penalties_sparse
+    g = torch.Generator().manual_seed(0)
+    n, v = 6, 50
+    logits = torch.randn(n, v, generator=g) * 3
+    prompt = torch.randint(0, 20, (n, 7), generator=g)
+    output = torch.randint(0, 20, (n, 9), generator=g)
+    output[0, 4:] = v          # padded row
+    prompt[1, :] = v           # row with an empty prompt
+    output[2, :] = v           # row with no output yet
+    pres, freq, rep = torch.full((n,), 0.3), torch.full((n,), 0.2), torch.full((n,), 1.1)
+    want = _dense_penalties(logits.clone(), prompt, output, pres, freq, rep)
+    got = apply_penalties_sparse(logits.clone(), prompt, output, pres, freq, rep)
+    assert torch.allclose(got, want, atol=1e-5)
