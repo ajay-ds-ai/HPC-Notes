@@ -699,6 +699,15 @@ carries 6.6\,GB/s each way. Pinned host memory matters only for small copies (1\
 and a GEMM of equal length overlap 92\% on two CUDA streams. The link speed also closes the spill argument
 quantitatively: the spilled kernel above moved about 350\,MB in 48\,ms, i.e.\ 7.3\,GB/s, the speed of PCIe.
 
+\emph{IO-aware attention.} Prefill attention for one 0.5B sequence on the laptop
+(\texttt{scripts/attention\_io.py}) shows FlashAttention's argument directly. The ``math'' kernel materialises
+the $L\times L$ score matrix: its time and memory grow about $4\times$ per doubling of $L$, to 75.8\,ms and 2.2\,GB
+at $L=4096$. FlashAttention takes 2.1\,ms (36$\times$ faster) with 7.6\,MB of working memory, growing linearly,
+and reaches 14.4\,TFLOP/s, 81\% of the measured GEMM ceiling. A first-principles byte and FLOP count predicted
+flash within 20\%. It under-predicted the math kernel by about $4\times$, because the unfused path moves even more
+data than the simple count assumes. The T4 (sm\_75) has no FlashAttention, which is why attention is 55\% of its
+prefill time; session~4 measures the same comparison there.
+
 \emph{Timeline patterns} (Fig.~\ref{fig:timeline17}). The course's diagnostic table maps what a timeline
 shows to a cause. We measured those patterns from PyTorch-profiler traces (\texttt{scripts/timeline\_patterns.py};
 Nsight Systems is not available under WSL here). Our eager decoder issues 1,260 kernel launches per step and

@@ -435,3 +435,9 @@ changed. Mistakes stay in: they are part of the method.
   closing the spill argument quantitatively. T4 half in session 4 (`X_pcie`).
 - Session 4 launch list: E9_model_size E10_kv_dtype E11_two_gpus E12_profile E14_planner_mix X_ceilings
   X_allreduce X_spill X_pcie.
+- **L7 IO-aware attention** (`scripts/attention_io.py`, laptop, 0.5B heads, causal, prediction printed beside
+  each measurement): math kernel 1.4 / 5.2 / 18.8 / 75.8 ms and 50 / 151 / 575 / 2,240 MB at L = 512..4096 (×4 per
+  doubling: L²); flash 0.09 → 2.08 ms with 0.9 → 7.6 MB (linear), 14.4 TFLOP/s = 81% of the measured ceiling;
+  36× faster and 300× less memory at 4096. Prediction: flash within 20%; math under-predicted ~4× in time and 1.6×
+  in memory (the unfused path moves more than the simple S/P accounting: mask, fp32 upcasts, copies). T4 in
+  session 4 as `X_attention` (no flash on sm_75; efficient vs math). Launch list now adds X_attention after X_ceilings.
