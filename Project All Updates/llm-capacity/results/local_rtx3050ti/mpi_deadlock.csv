@@ -1,14 +1,14 @@
 bytes,outcome
 1024,completed
-4096,deadlock (timeout, rc=124)
-8192,deadlock (timeout, rc=124)
-16384,deadlock (timeout, rc=124)
-32768,deadlock (timeout, rc=124)
-65536,deadlock (timeout, rc=124)
-262144,deadlock (timeout, rc=124)
-1048576,deadlock (timeout, rc=124)
 2048,completed
 3072,completed
 3584,completed
 3968,completed
-4032,deadlock (timeout, rc=124)
+4032,deadlock (timeout)
+4096,deadlock (timeout)
+8192,deadlock (timeout)
+16384,deadlock (timeout)
+32768,deadlock (timeout)
+65536,deadlock (timeout)
+262144,deadlock (timeout)
+1048576,deadlock (timeout)
