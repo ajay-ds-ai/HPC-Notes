@@ -594,8 +594,10 @@ an otherwise empty GPU. Device memory sits at 3.9 of 4\,GB at every load. On Win
 system-memory fallback backs allocations beyond VRAM with host RAM, so the penalty's per-step $n\times$vocabulary
 temporaries spill once $n$ is large, and kernels touching them run at PCIe speed. The GPU is ``busy'' but
 starved, which explains the falling power and the engine thread spinning on its synchronisation.
-The evidence is consistent but indirect: the counters that would prove the spill are not exposed under WSL.
-The Linux T4 with 15\,GB should not show this cliff, and E14 tests that. A smaller cost of about 3--5$\times$
+A direct test confirms the mechanism (\texttt{scripts/spill\_test.py}): the 4\,GiB card accepted 7.2\,GiB of
+allocations, and the same \texttt{gt} kernel took 48\,ms on a tensor allocated after VRAM was full against 2.0\,ms
+on one inside VRAM (24$\times$). The Linux T4s should instead stop with out-of-memory; session~4 runs the same
+test there as a control, and E14 checks that the serving cliff does not appear. A smaller cost of about 3--5$\times$
 over the offline engine remains without the penalty above about 100 streams; its cause is not yet separated.
 All our vLLM measurements include the default penalty, as a default deployment would, and it is the same in
 every vLLM comparison. Our Hugging Face servers apply no penalty, so the vLLM-over-HF gaps are if anything understated.

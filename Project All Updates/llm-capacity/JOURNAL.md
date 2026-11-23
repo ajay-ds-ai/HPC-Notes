@@ -386,3 +386,7 @@ changed. Mistakes stay in: they are part of the method.
   penalty a smaller residual (3–5× over offline above ~100 streams) is still unattributed.
 - Report rewritten accordingly (the wrong first reading is kept as part of the method). E14 on the Linux T4
   (15 GB, no WSL) is now also a test of the spill explanation: no cliff expected there.
+- **Spill demonstrated directly** (`scripts/spill_test.py`, results/local_rtx3050ti/spill_test.json): the 4 GiB card
+  accepted 7.24 GiB of [256 × vocab] int64 allocations (sysmem fallback active, no OOM); `gt` on a tensor allocated
+  after VRAM was full took 48.3 ms vs 2.0 ms in VRAM (24×), the same order as the 58 ms seen inside the server.
+  The mechanism is now shown, not only inferred. Session 4 runs it on the T4s as `X_spill` (expect OOM: control).

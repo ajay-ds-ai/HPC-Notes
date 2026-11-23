@@ -1,0 +1,12 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "total_GiB": 3.99951171875,
+  "free_at_start_GiB": 3.212597656995058,
+  "block_MB": 311.166976,
+  "gt_in_vram_ms": 2.0143834000919014,
+  "allocated_GiB": 7.24492073059082,
+  "sysmem_fallback": true,
+  "oom": null,
+  "gt_beyond_vram_ms": 48.317926000163425,
+  "slowdown": 23.98645957763504
+}
