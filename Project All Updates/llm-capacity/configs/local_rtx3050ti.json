@@ -204,6 +204,19 @@
           "load": "--mix chat-varlen:1.0 --think-s 2 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
         }
       ]
+    },
+    {
+      "id": "L14e_sparse_penalty",
+      "question": "L1 served: with vLLM's dense penalty code replaced by kernels/sparse_penalty.py (penalty still on), does served chat on the laptop recover?",
+      "hypothesis": "Throughput at 256 users rises from L14b's 3.1 req/s to at least L14d's no-penalty 10.5 req/s (within 15 percent), iteration time at ~250 streams falls from 466 ms to <= 171 ms; at 16-64 users unchanged within 10 percent.",
+      "repeats": 1,
+      "configs": [
+        {
+          "name": "doc0-sparse",
+          "env": {"VLLM_SERVER_DEV_MODE": "1", "LLMCAP_SPARSE_PENALTY": "1", "PYTHONPATH": "/home/anrd/git/HPC-Notes/Project All Updates/llm-capacity/kernels/site"},
+          "load": "--mix chat-varlen:1.0 --think-s 2 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
+        }
+      ]
     }
   ]
 }
