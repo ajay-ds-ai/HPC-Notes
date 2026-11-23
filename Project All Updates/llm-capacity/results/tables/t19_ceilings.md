@@ -1,0 +1,5 @@
+**Datasheet roofline vs measured ceilings, and the serving engine as a share of each (prefill linear throughput and decode weight streaming from the frozen calibrations)**
+
+| GPU                | Model        |   Datasheet FP16 (TFLOP/s) |   Measured GEMM (TFLOP/s) |   Datasheet BW (GB/s) |   Measured BW (GB/s) |   Odd-size GEMM penalty (%) |   Prefill (TFLOP/s) | Prefill % datasheet / measured   |   Decode BW (GB/s) | Decode % datasheet / measured   |
+|:-------------------|:-------------|---------------------------:|--------------------------:|----------------------:|---------------------:|----------------------------:|--------------------:|:---------------------------------|-------------------:|:--------------------------------|
+| RTX 3050 Ti Laptop | Qwen2.5-0.5B |                       15.2 |                      17.7 |                   192 |                  183 |                         8.3 |                 8.4 | 55 / 47                          |                102 | 53 / 56                         |

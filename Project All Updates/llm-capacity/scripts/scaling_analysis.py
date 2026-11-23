@@ -10,6 +10,7 @@ results/figures/f10_scaling.{png,pdf}.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -77,7 +78,14 @@ def main():
             if r["workload"] == "doc" and not single_doc.empty:
                 t_pf = float(single_doc.ttft_p50.iloc[0])
                 t_dec = float(single_doc.tpot_mean_ms.iloc[0]) / 1e3
-                for key, link in specs.LINKS.items():
+                links = dict(specs.LINKS)
+                fit = ROOT / "results" / "allreduce_t4_fit.json"  # G4: the link measured on this VM
+                if fit.exists():
+                    f = json.loads(fit.read_text())
+                    # fitted alpha is per ring step; LinkSpec.latency_s is per all-reduce = 2(p-1) steps
+                    links["pcie_measured"] = specs.LinkSpec("PCIe, measured (alpha-beta fit)", f["beta_Bps"],
+                                                            2 * (f["world"] - 1) * f["alpha_s"])
+                for key, link in links.items():
                     row[f"model_prefill_{key}"] = specs.tp_predicted_speedup(m, link, t_pf, prompt)
                     row[f"model_decode_{key}"] = specs.tp_predicted_speedup(m, link, t_dec, 1)
             rows.append(row)

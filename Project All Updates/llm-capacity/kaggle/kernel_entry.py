@@ -141,7 +141,15 @@ def main():
         sh("/kaggle/aiperf_env/bin/aiperf --version")
     else:
         print("AIPerf unavailable: aiperf-* configs will fail", flush=True)
-    matrix_ids = " ".join(x for x in ONLY.split() if x != "E12_profile")
+    # X_* are not load tests: hardware microbenchmarks run directly (G3 ceilings, G4 all-reduce alpha-beta).
+    if "X_ceilings" in ONLY.split():
+        sh(f"python scripts/ceilings.py --model Qwen/Qwen2.5-1.5B-Instruct --out {WORK}/results/ceilings_t4.csv", cwd=root)
+    if "X_allreduce" in ONLY.split():
+        sh("nvidia-smi topo -m")
+        sh(f"python scripts/allreduce_bench.py --out {WORK}/results/allreduce_t4.csv", cwd=root)
+        sh(f"NCCL_P2P_DISABLE=1 python scripts/allreduce_bench.py --port 29512 --out {WORK}/results/allreduce_t4_nop2p.csv",
+           cwd=root)
+    matrix_ids = " ".join(x for x in ONLY.split() if x != "E12_profile" and not x.startswith("X_"))
     if matrix_ids:
         sh(f"python scripts/run_matrix.py {MATRIX} --only {matrix_ids}", cwd=root)
     if "E12_profile" in ONLY.split():

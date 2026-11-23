@@ -22,5 +22,6 @@ step python3 scripts/planner_validation.py compare --platform t4
 step python3 scripts/fit_frontend.py --runs results/local_rtx3050ti/runs/L14_planner_mix/doc0 \
      --calibration results/local_rtx3050ti/calibration_RTX3050TiLaptop.json --out results/local_rtx3050ti/frontend_fit.json
 step python3 scripts/frontend_diagnosis.py
+step python3 scripts/roofline_ceilings.py
 step python3 scripts/scaling_analysis.py
 (cd report && latexmk -pdf -interaction=nonstopmode -silent report.tex > /dev/null 2>&1) && echo "== report/report.pdf built"

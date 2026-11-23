@@ -331,3 +331,20 @@ changed. Mistakes stay in: they are part of the method.
   the front end on the target machine"; the quadratic fit is a description, not a mechanism.
 - `scripts/rebuild_all.sh` regenerates every table and figure (≈ 7 min) and builds the PDF; it deliberately does
   not re-run validate_transfer.py (which rewrites the frozen calibration).
+
+## 2026-11-23: course-driven enhancements G3 and G4 (Week 12 ceilings; Weeks 9–11 alpha-beta)
+- Plan G1–G8 mapped lecture concepts to project evidence (USL/Karp-Flatt, MFU/MBU, ceilings below the roof,
+  Hockney alpha-beta, Nsight timeline patterns, CPU affinity, overlap model, concept map).
+- **G3 `scripts/ceilings.py` + `scripts/roofline_ceilings.py` (t19, f14).** Laptop measured ceilings: FP16 GEMM
+  **17.7 TFLOP/s (datasheet value we assumed: 15.2)**, DRAM 177 (copy) / 183 (read) GB/s of 192. Our assumed GeForce
+  peak was too low (boost clock above the rated 1.485 GHz), so prefill is 55% of the assumed peak but 47% of the
+  measured one; decode weight streaming 53% / 56%. Odd-size GEMMs (4095, 4097) are 8% slower than 4096 or 4160:
+  the lecture's tile / wave quantisation. The model's decode GEMM (batch x 896 @ 896 x 4864) climbs the bandwidth
+  slope and meets the compute roof only at batch 256–512: the batch-size lever, measured. Specs are NOT changed
+  (frozen predictions use the calibration, not the peak); the measured ceiling is reported alongside.
+- **G4 `scripts/allreduce_bench.py`**: NCCL all-reduce 2 KiB–64 MiB on all visible GPUs, CUDA-event medians, fits
+  the ring model t = 2(p−1)α + 2(p−1)/p · n/β (fit verified on synthetic data: exact recovery). Runs in session 4 as
+  `X_allreduce` (with and without P2P, plus `nvidia-smi topo -m`); `scaling_analysis.py` then adds a
+  "pcie_measured" link next to the assumed ones (per-step α converted to per-all-reduce latency 2(p−1)α).
+  The frozen TP prediction stays as registered; the measured-link version is a second, labelled prediction.
+- Session 4 launch list: E9_model_size E10_kv_dtype E11_two_gpus E12_profile E14_planner_mix X_ceilings X_allreduce.
