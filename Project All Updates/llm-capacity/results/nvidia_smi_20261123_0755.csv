@@ -1,0 +1,3 @@
+name, driver_version, power.limit [W], clocks.max.sm [MHz], clocks.max.memory [MHz]
+Tesla T4, 580.178.04, 70.00 W, 1590 MHz, 5001 MHz
+Tesla T4, 580.178.04, 70.00 W, 1590 MHz, 5001 MHz

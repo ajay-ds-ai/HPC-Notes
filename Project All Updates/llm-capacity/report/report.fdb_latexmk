@@ -1,15 +1,15 @@
 # Fdb version 3
-["bibtex report"] 1795420811 "report.aux" "report.bbl" "report" 1795420812
+["bibtex report"] 1795457962 "report.aux" "report.bbl" "report" 1795457980
   "/usr/share/texlive/texmf-dist/bibtex/bst/ieeetran/IEEEtran.bst" 1440712899 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
   "refs.bib" 1795332884 5625 563548c01897ec671ebcf9c03a294ac4 ""
-  "report.aux" 1795420812 18927 326bbe803f48555b267cbea6897c7f3f "pdflatex"
+  "report.aux" 1795457980 19247 31ae5ea0030ea5da0c59539e08b6675c "pdflatex"
   (generated)
   "report.bbl"
   "report.blg"
-["pdflatex"] 1795420811 "report.tex" "report.pdf" "report" 1795420812
+["pdflatex"] 1795457979 "report.tex" "report.pdf" "report" 1795457980
   "../results/figures//f11_mva.pdf" 1795380245 20496 d31d6a9bd83b9fe0eddf0759446adb46 ""
   "../results/figures//f13_frontend_fit.pdf" 1795412458 15423 152316e07ad62c190269ea167c2d24ee ""
-  "../results/figures//f14_ceilings.pdf" 1795410897 19647 5fc1c68008318384ff264425e4f60863 ""
+  "../results/figures//f14_ceilings.pdf" 1795457865 21478 cc4d85f2af564d0058418bd0ad5c6496 ""
   "../results/figures//f15_usl.pdf" 1795410985 23198 823d3b02ad251e6960cc1d518f9ba40b ""
   "../results/figures//f17_timeline_patterns.pdf" 1795412547 21972 629f1746b3f776a6eb2ca261884329d8 ""
   "../results/figures//f1_workload_throughput_latency.pdf" 1795380238 21898 43d380371af3976d22fa601904deb44d ""
@@ -27,13 +27,14 @@
   "../results/tables/t13_energy.tex" 1795380241 798 9ea3e48e593addeae61149b22c5b1488 ""
   "../results/tables/t14_harness_crosscheck.tex" 1795380241 532 99c2620741aff9ef81c4d947731653cc ""
   "../results/tables/t15_planner_validation_laptop.tex" 1795380262 279 c2294a1d5f0f9fe27608312fd8ad4131 ""
+  "../results/tables/t15_planner_validation_t4.tex" 1795457357 275 9625866151b1936575d9e230ef7f8637 ""
   "../results/tables/t16_tail_anatomy.tex" 1795380260 796 474693f774cd588e5556e835584f558a ""
-  "../results/tables/t17_prediction_scores.tex" 1795420774 664 d157fe7c08b1bb860d666f12e8679e0e ""
+  "../results/tables/t17_prediction_scores.tex" 1795457298 776 1bfa5ffa0ef62b06005e93d1c251e218 ""
   "../results/tables/t18_frontend_diagnosis.tex" 1795415796 757 f4fed8a8d107f1524709c85f9a4cbea3 ""
-  "../results/tables/t19_ceilings.tex" 1795410896 420 270443a3818ba2644e8e28cd529ffebd ""
+  "../results/tables/t19_ceilings.tex" 1795457864 513 b4989d4fdd5b3f94734c10168b51bebe ""
   "../results/tables/t1_hardware_software.tex" 1795380241 701 6c743d3dc18c10fed17424a756d0e942 ""
   "../results/tables/t20b_usl_key.tex" 1795410985 938 60d35ceea9e3835b58de629c7b002404 ""
-  "../results/tables/t21_utilisation.tex" 1795411027 1538 51353806805f64f426b54e3043f22496 ""
+  "../results/tables/t21_utilisation.tex" 1795457947 1558 d04aac67bcda4acf43d52dd560ebfffc ""
   "../results/tables/t22_course_map.tex" 1795412875 3321 2144cc74184923b56f72632d83ed1871 ""
   "../results/tables/t23_kingman.tex" 1795420758 821 e8dd5f9610ce9fdb670f0339c2eddd85 ""
   "../results/tables/t2_first_principles.tex" 1795380241 613 9e7477d91a43a52882699408a2f71cdd ""
@@ -169,10 +170,10 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1795333343 128028 f533b797fba58d231669ea19e894e23e ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1795333344 1405658 93855fdc0bb9faa6a525b4cb92e449e1 ""
   "course_map_snippet.tex" 1795412886 776 2afc5d60b5998381b04de08ddca29d4c ""
-  "report.aux" 1795420812 18927 326bbe803f48555b267cbea6897c7f3f "pdflatex"
-  "report.bbl" 1795420811 4757 0c28d4171589f4d660f3912aebbffaf9 "bibtex report"
-  "report.out" 1795420812 3691 ecceb91e67cbe8f4e8d36d8d66763331 "pdflatex"
-  "report.tex" 1795420811 58540 9226b9f29c6e7fbaffe2a404763ac3ea ""
+  "report.aux" 1795457980 19247 31ae5ea0030ea5da0c59539e08b6675c "pdflatex"
+  "report.bbl" 1795457962 4757 0c28d4171589f4d660f3912aebbffaf9 "bibtex report"
+  "report.out" 1795457980 3691 ecceb91e67cbe8f4e8d36d8d66763331 "pdflatex"
+  "report.tex" 1795457979 64089 46930def2b3e579305476326f194ca17 ""
   (generated)
   "report.aux"
   "report.log"

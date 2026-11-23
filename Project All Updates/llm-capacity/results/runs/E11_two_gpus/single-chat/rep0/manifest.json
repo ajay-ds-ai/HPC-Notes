@@ -1,0 +1,107 @@
+{
+  "run_id": "E11_two_gpus-single-chat-r0",
+  "argv": [
+    "/kaggle/stage/llm-capacity/capbench/loadgen.py",
+    "--base-url",
+    "http://127.0.0.1:8000",
+    "--model",
+    "Qwen/Qwen2.5-1.5B-Instruct",
+    "--out",
+    "/kaggle/stage/llm-capacity/results/runs/E11_two_gpus/single-chat/rep0",
+    "--run-id",
+    "E11_two_gpus-single-chat-r0",
+    "--server-cmd",
+    "vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000",
+    "--server-pid",
+    "9864",
+    "--tag",
+    "experiment=E11_two_gpus",
+    "--tag",
+    "config=single-chat",
+    "--tag",
+    "repeat=0",
+    "--workload",
+    "chat-varlen",
+    "--levels",
+    "16,32,64,128",
+    "--warmup-s",
+    "10",
+    "--measure-s",
+    "45"
+  ],
+  "workload": {
+    "name": "chat-varlen",
+    "kind": "chat",
+    "input_tokens": 0,
+    "output_tokens": 256,
+    "output_tokens_min": 16,
+    "reuse": 0.0,
+    "dataset_path": null
+  },
+  "mode": "closed",
+  "levels": "16,32,64,128",
+  "warmup_s": 10.0,
+  "measure_s": 45.0,
+  "think_s": 0.0,
+  "arrival": "poisson",
+  "cv": 2.0,
+  "fixed_output": true,
+  "server_cmd": "vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000",
+  "tags": {
+    "experiment": "E11_two_gpus",
+    "config": "single-chat",
+    "repeat": "0"
+  },
+  "env": {
+    "timestamp_utc": "2026-11-23T12:36:51+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "hostname": "7c33ac2d5eff",
+    "gpu": "Tesla T4, 15360 MiB, 580.178.04, 7.5, 70.00 W, 1590 MHz, 5001 MHz\nTesla T4, 15360 MiB, 580.178.04, 7.5, 70.00 W, 1590 MHz, 5001 MHz",
+    "torch": "2.14.0+cu130",
+    "vllm": "0.33.0",
+    "transformers": "5.20.2",
+    "aiohttp": "3.14.5"
+  },
+  "levels_meta": [
+    {
+      "level": "L0",
+      "level_value": 16.0,
+      "mode": "closed",
+      "level_start": 1795437420.3760498,
+      "warmup_s": 10.0,
+      "measure_s": 45.0,
+      "in_flight_mean": 16.0
+    },
+    {
+      "level": "L1",
+      "level_value": 32.0,
+      "mode": "closed",
+      "level_start": 1795437481.3855488,
+      "warmup_s": 10.0,
+      "measure_s": 45.0,
+      "in_flight_mean": 32.0
+    },
+    {
+      "level": "L2",
+      "level_value": 64.0,
+      "mode": "closed",
+      "level_start": 1795437543.0292256,
+      "warmup_s": 10.0,
+      "measure_s": 45.0,
+      "in_flight_mean": 64.0
+    },
+    {
+      "level": "L3",
+      "level_value": 128.0,
+      "mode": "closed",
+      "level_start": 1795437605.717876,
+      "warmup_s": 10.0,
+      "measure_s": 45.0,
+      "in_flight_mean": 128.0
+    }
+  ],
+  "server_version": "{\"version\":\"0.33.0\"}"
+}

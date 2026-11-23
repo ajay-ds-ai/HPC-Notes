@@ -1,0 +1,1925 @@
+W1123 11:24:29.563000 7486 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1123 11:24:29.564000 7486 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1123 11:24:29.564000 7486 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(APIServer pid=7486) INFO 11-23 11:24:41 [startup.py:38] 
+(APIServer pid=7486) INFO 11-23 11:24:41 [startup.py:38]        █     █     █▄   ▄█
+(APIServer pid=7486) INFO 11-23 11:24:41 [startup.py:38]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.33.0
+(APIServer pid=7486) INFO 11-23 11:24:41 [startup.py:38]   █▄█▀ █     █     █     █  model   Qwen/Qwen2.5-0.5B-Instruct
+(APIServer pid=7486) INFO 11-23 11:24:41 [startup.py:38]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=7486) INFO 11-23 11:24:41 [startup.py:38] 
+(APIServer pid=7486) INFO 11-23 11:24:41 [startup.py:96] non-default args: {'model_tag': 'Qwen/Qwen2.5-0.5B-Instruct', 'model': 'Qwen/Qwen2.5-0.5B-Instruct', 'dtype': 'half', 'max_model_len': 2048, 'gpu_memory_utilization': 0.85}
+(APIServer pid=7486) INFO 11-23 11:24:41 [model.py:744] Resolved architecture: Qwen2ForCausalLM
+(APIServer pid=7486) WARNING 11-23 11:24:41 [model.py:2516] Casting torch.bfloat16 to torch.float16.
+(APIServer pid=7486) INFO 11-23 11:24:41 [model.py:2170] Using max model len 2048
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+(APIServer pid=7486) INFO 11-23 11:24:41 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 1381.73it/s]
+W1123 11:24:49.408000 7522 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1123 11:24:49.408000 7522 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1123 11:24:49.409000 7522 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(EngineCore pid=7522) INFO 11-23 11:24:59 [core.py:139] Initializing a V1 LLM engine (v0.33.0) with config: model='Qwen/Qwen2.5-0.5B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-0.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.float16, max_seq_len=2048, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen2.5-0.5B-Instruct, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=7522) INFO 11-23 11:25:02 [parallel_state.py:1929] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_6b18be4dff394c68a63146f998458486 backend=nccl
+(EngineCore pid=7522) INFO 11-23 11:25:02 [parallel_state.py:2385] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=7522) INFO 11-23 11:25:02 [gpu_worker.py:513] Using V2 Model Runner
+(EngineCore pid=7522) INFO 11-23 11:25:03 [model_runner.py:399] Loading model from scratch...
+(EngineCore pid=7522) ERROR 11-23 11:25:04 [fa_utils.py:212] Cannot use FA version 2 is not supported due to FA2 is only supported on devices with compute capability >= 8
+(EngineCore pid=7522) INFO 11-23 11:25:05 [cuda.py:508] Using TRITON_ATTN attention backend out of potential backends: ['TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=7522) INFO 11-23 11:25:05 [base_loader.py:82] Initializing model took 1.466762 seconds
+(EngineCore pid=7522) INFO 11-23 11:25:05 [weight_utils.py:1144] Filesystem type for checkpoints: OVERLAY. Checkpoint size: 0.92 GiB. Available RAM: 6.08 GiB.
+(EngineCore pid=7522) INFO 11-23 11:25:05 [weight_utils.py:1167] Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=7522) WARNING 11-23 11:25:05 [utils.py:333] Attempted to load weight embed_tokens.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.0.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.0.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.0.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.0.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.1.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.1.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.1.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.1.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.10.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.10.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.10.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.10.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.11.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.11.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.11.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.11.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.12.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.12.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.12.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.12.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.13.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.13.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.13.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.13.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.14.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.14.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.14.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.14.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.15.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.15.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.15.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.15.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.16.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.16.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.16.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.16.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.17.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.17.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.17.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.17.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.18.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.18.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.18.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.18.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.19.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.19.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.19.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.19.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.2.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.2.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.2.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.2.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.20.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.20.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.20.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.20.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.21.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.21.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.21.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.21.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.22.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.22.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.22.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.22.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.23.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.23.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.23.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.23.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.3.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.3.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.3.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.3.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.4.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.4.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.4.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.4.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.5.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.5.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.5.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.5.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.6.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.6.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.6.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.6.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.7.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.7.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.7.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.7.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.8.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.8.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.8.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.8.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.9.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.9.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.9.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight layers.9.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=7522) WARNING 11-23 11:25:06 [utils.py:333] Attempted to load weight norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.11it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.11it/s]
+
+(EngineCore pid=7522) INFO 11-23 11:25:06 [default_loader.py:506] Loading weights took 0.91 seconds
+(EngineCore pid=7522) INFO 11-23 11:25:08 [model_runner.py:428] Model loading took 0.93 GiB memory and 5.612892 seconds
+(EngineCore pid=7522) WARNING 11-23 11:25:08 [topk_topp_sampler.py:156] FlashInfer top-p/top-k sampling unavailable: unsupported compute capability 7.5; falling back. Set VLLM_USE_FLASHINFER_SAMPLER=0 to silence.
+(EngineCore pid=7522) INFO 11-23 11:25:08 [torch_utils.py:281] Reducing Torch threads from 2 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=7522) INFO 11-23 11:25:08 [utils.py:381] Using LBNHC KV cache layout.
+(EngineCore pid=7522) INFO 11-23 11:25:11 [caching.py:342] reconstructed serializable fn from standalone compile artifacts. num_artifacts=3 num_submods=25
+(EngineCore pid=7522) INFO 11-23 11:25:11 [decorators.py:326] [backbone] Directly load AOT compilation from path /root/.cache/vllm/torch_compile_cache/torch_aot_compile/67003b51ae59b55801c6a39975a72fe2184e001755cf3f1611d96c28e919ad9f/rank_0_0/model
+(EngineCore pid=7522) INFO 11-23 11:25:11 [monitor.py:62] [backbone] torch.compile took 0.21 s in total
+(EngineCore pid=7522) INFO 11-23 11:25:11 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.02 s
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   2%|▏         | 1/51 [00:00<00:05,  9.80it/s]Capturing CUDA graphs (PIECEWISE):   6%|▌         | 3/51 [00:00<00:03, 13.04it/s]Capturing CUDA graphs (PIECEWISE):  10%|▉         | 5/51 [00:00<00:03, 14.24it/s]Capturing CUDA graphs (PIECEWISE):  14%|█▎        | 7/51 [00:00<00:02, 15.94it/s]Capturing CUDA graphs (PIECEWISE):  20%|█▉        | 10/51 [00:00<00:02, 17.77it/s]Capturing CUDA graphs (PIECEWISE):  25%|██▌       | 13/51 [00:00<00:01, 19.28it/s]Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 20.17it/s]Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 19/51 [00:01<00:01, 20.58it/s]Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 22/51 [00:01<00:01, 20.88it/s]Capturing CUDA graphs (PIECEWISE):  49%|████▉     | 25/51 [00:01<00:01, 21.05it/s]Capturing CUDA graphs (PIECEWISE):  55%|█████▍    | 28/51 [00:01<00:01, 21.15it/s]Capturing CUDA graphs (PIECEWISE):  61%|██████    | 31/51 [00:01<00:00, 21.38it/s]Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:01<00:00, 20.62it/s]Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:01<00:00, 20.90it/s]Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:02<00:00, 20.58it/s]Capturing CUDA graphs (PIECEWISE):  84%|████████▍ | 43/51 [00:02<00:00, 19.68it/s]Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:02<00:00, 19.16it/s]Capturing CUDA graphs (PIECEWISE):  92%|█████████▏| 47/51 [00:02<00:00, 19.18it/s]Capturing CUDA graphs (PIECEWISE):  96%|█████████▌| 49/51 [00:02<00:00, 19.34it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 17.75it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 19.17it/s]
+Capturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 26.01it/s]
+(EngineCore pid=7522) INFO 11-23 11:25:17 [model_runner.py:1163] Graph capturing finished in 4 secs, took 0.25 GiB
+(EngineCore pid=7522) INFO 11-23 11:25:17 [gpu_worker.py:772] Available KV cache memory: 10.68 GiB
+(EngineCore pid=7522) INFO 11-23 11:25:17 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8303 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8697. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=7522) INFO 11-23 11:25:17 [kv_cache_utils.py:1147] GPU KV cache size: 933,136 tokens, Maximum concurrency for 2,048 tokens per request: 455.63x
+(EngineCore pid=7522) INFO 11-23 11:25:17 [kernel_warmup.py:179] JIT kernel warmup starting.
+(EngineCore pid=7522) INFO 11-23 11:25:17 [kernel_warmup.py:192] JIT kernel warmup finished in 0.00s.
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:02, 16.87it/s]Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 18.17it/s]Capturing CUDA graphs (PIECEWISE):  14%|█▎        | 7/51 [00:00<00:02, 19.26it/s]Capturing CUDA graphs (PIECEWISE):  20%|█▉        | 10/51 [00:00<00:02, 19.90it/s]Capturing CUDA graphs (PIECEWISE):  25%|██▌       | 13/51 [00:00<00:01, 20.28it/s]Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 20.37it/s]Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 19/51 [00:00<00:01, 20.44it/s]Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 22/51 [00:01<00:01, 20.66it/s]Capturing CUDA graphs (PIECEWISE):  49%|████▉     | 25/51 [00:01<00:01, 20.67it/s]Capturing CUDA graphs (PIECEWISE):  55%|█████▍    | 28/51 [00:01<00:01, 20.92it/s]Capturing CUDA graphs (PIECEWISE):  61%|██████    | 31/51 [00:01<00:00, 21.02it/s]Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:01<00:00, 21.00it/s]Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:01<00:00, 20.80it/s]Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:01<00:00, 20.57it/s]Capturing CUDA graphs (PIECEWISE):  84%|████████▍ | 43/51 [00:02<00:00, 19.92it/s]Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:02<00:00, 19.64it/s]Capturing CUDA graphs (PIECEWISE):  92%|█████████▏| 47/51 [00:02<00:00, 19.52it/s]Capturing CUDA graphs (PIECEWISE):  96%|█████████▌| 49/51 [00:02<00:00, 19.45it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 19.46it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 20.09it/s]
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):   9%|▊         | 3/35 [00:00<00:01, 24.50it/s]Capturing CUDA graphs (FULL):  17%|█▋        | 6/35 [00:00<00:01, 24.05it/s]Capturing CUDA graphs (FULL):  26%|██▌       | 9/35 [00:00<00:01, 23.87it/s]Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:00<00:00, 24.17it/s]Capturing CUDA graphs (FULL):  43%|████▎     | 15/35 [00:00<00:00, 24.36it/s]Capturing CUDA graphs (FULL):  51%|█████▏    | 18/35 [00:00<00:00, 24.18it/s]Capturing CUDA graphs (FULL):  60%|██████    | 21/35 [00:00<00:00, 24.39it/s]Capturing CUDA graphs (FULL):  69%|██████▊   | 24/35 [00:00<00:00, 24.16it/s]Capturing CUDA graphs (FULL):  77%|███████▋  | 27/35 [00:01<00:00, 23.72it/s]Capturing CUDA graphs (FULL):  86%|████████▌ | 30/35 [00:01<00:00, 23.40it/s]Capturing CUDA graphs (FULL):  94%|█████████▍| 33/35 [00:01<00:00, 23.07it/s]Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:01<00:00, 23.73it/s]
+(EngineCore pid=7522) INFO 11-23 11:25:23 [model_runner.py:1163] Graph capturing finished in 5 secs, took 0.14 GiB
+(EngineCore pid=7522) INFO 11-23 11:25:23 [gpu_worker.py:1003] CUDA graph pool memory: 0.14 GiB (actual), 0.29 GiB (estimated), difference: 0.15 GiB (110.0%).
+(EngineCore pid=7522) INFO 11-23 11:25:23 [gpu_worker.py:1066] Free memory on device (14.41/14.56 GiB) on startup. Desired GPU memory utilization is (0.85, 12.38 GiB). Actual usage is 1.19 GiB for consumed memory (weights + non-torch), 0.51 GiB for peak activation, and 0.14 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=11162431284` (10.4 GiB) to fit into requested memory, or `--kv-cache-memory=13347535872` (12.43 GiB) to fully utilize gpu memory. Current kv cache memory in use is 10.68 GiB.
+(EngineCore pid=7522) INFO 11-23 11:25:24 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=7522) INFO 11-23 11:25:24 [core.py:405] init engine (profile, create kv cache, warmup model) took 15.74 s (compilation: 0.21 s)
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 1332.56it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+(EngineCore pid=7522) INFO 11-23 11:25:25 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(APIServer pid=7486) INFO 11-23 11:25:25 [entry.py:135] Supported tasks: ['generate']
+(APIServer pid=7486) WARNING 11-23 11:25:25 [__init__.py:44] SECURITY WARNING: Development endpoints are enabled! This should NOT be used in production!
+(APIServer pid=7486) INFO 11-23 11:25:25 [factories.py:105] Scale-out endpoints are disabled. Restart vllm serve with --enable-scale-out to enable them.
+(APIServer pid=7486) INFO 11-23 11:25:26 [hf.py:736] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(APIServer pid=7486) WARNING 11-23 11:25:26 [model.py:1907] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'repetition_penalty': 1.1, 'temperature': 0.7, 'top_k': 20, 'top_p': 0.8}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=7486) INFO 11-23 11:25:26 [entry.py:139] Starting vLLM server on http://0.0.0.0:8000
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:188] Available routes are:
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /docs, Methods: GET, HEAD
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /load, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /version, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /kv_event_sources, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /health, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /metrics, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /tokenize, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /detokenize, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/models, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/systemone, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/decisions, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /ping, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /ping, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /invocations, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /reset_prefix_cache, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /reset_mm_cache, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /reset_encoder_cache, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /collective_rpc, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /server_info, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /sleep, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /release_kv_cache_memory, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /wake_up, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /is_sleeping, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /pause, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /resume, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /abort_requests, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /is_paused, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /init_weight_transfer_engine, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /shutdown_weight_transfer_engine, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /start_weight_update, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /start_draft_weight_update, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /update_weights, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /finish_weight_update, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /update_weight_version, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /weight_info, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /weight_checker, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /get_world_size, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/responses, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/completions, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/messages, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /generative_scoring, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/messages/render, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/completions/render, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/responses/render, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/chat/completions/derender, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /v1/completions/derender, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=7486) INFO 11-23 11:25:26 [launcher.py:197] Route: /inference/v1/abort_requests, Methods: POST
+INFO:     Started server process [7486]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:35162 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35178 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35180 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57202 - "GET /version HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57216 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57224 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57232 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57202 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(EngineCore pid=7522) WARNING 11-23 11:25:37 [jit_monitor.py:140] Triton kernel JIT compilation during inference: kernel_unified_attention. This causes a latency spike; consider extending warmup to cover this shape/config.
+INFO:     127.0.0.1:57244 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57256 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57232 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57264 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57276 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57202 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57232 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57286 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57292 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57232 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57202 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57298 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57312 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57202 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57350 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57358 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57364 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57368 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57358 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53644 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53658 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57358 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57358 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53674 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53676 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57358 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53678 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53686 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53696 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53678 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53712 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53714 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53728 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53712 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:25:46 [loggers.py:335] Engine 000: Avg prompt throughput: 1522.1 tokens/s, Avg generation throughput: 94.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.9%
+INFO:     127.0.0.1:53678 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53738 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53742 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53678 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53770 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53776 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53792 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53804 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53808 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53792 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53816 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53832 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53792 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53834 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53848 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53792 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37854 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37860 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37872 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37880 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37882 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37872 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37896 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37902 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37872 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37912 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37928 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37872 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:25:56 [loggers.py:335] Engine 000: Avg prompt throughput: 1521.1 tokens/s, Avg generation throughput: 115.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:37936 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37940 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37960 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37966 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37978 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37992 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37994 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38002 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38010 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38020 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38026 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38010 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51192 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51200 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51210 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51212 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51220 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51210 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51232 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51238 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51254 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51270 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51272 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51254 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:26:06 [loggers.py:335] Engine 000: Avg prompt throughput: 1372.7 tokens/s, Avg generation throughput: 116.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:51284 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51298 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37948 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51310 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51324 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51336 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51310 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51350 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51352 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51356 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51372 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51350 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51372 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51374 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51378 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51372 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51380 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51392 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51396 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51380 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40986 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40992 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41002 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41018 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41032 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41044 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41046 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41056 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:26:16 [loggers.py:335] Engine 000: Avg prompt throughput: 1368.5 tokens/s, Avg generation throughput: 115.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:40974 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41066 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41070 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41074 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41086 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41100 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41106 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41114 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41120 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41124 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41134 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38186 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38190 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38194 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38204 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38206 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38222 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38228 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38206 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38244 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38252 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40974 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:26:26 [loggers.py:335] Engine 000: Avg prompt throughput: 1215.9 tokens/s, Avg generation throughput: 113.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:38256 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38258 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38272 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38256 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38284 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38292 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38302 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38284 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38256 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38306 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38312 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38284 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38256 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38284 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38318 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38320 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38284 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38344 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38358 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38284 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36920 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36934 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38284 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:26:36 [loggers.py:335] Engine 000: Avg prompt throughput: 1062.9 tokens/s, Avg generation throughput: 89.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36946 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36952 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36964 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36966 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36972 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36964 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36978 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36990 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37006 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37018 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37036 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37042 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37056 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37036 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37070 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37072 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36964 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37074 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37090 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37100 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37116 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36964 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37126 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37128 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36964 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37138 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37154 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37036 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37168 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37178 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37180 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37194 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32792 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32806 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32818 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32822 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37036 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32830 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32844 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32846 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32850 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32864 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32864 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32876 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32890 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32864 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32892 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32908 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32912 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32924 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37036 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32934 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32946 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:26:46 [loggers.py:335] Engine 000: Avg prompt throughput: 2735.3 tokens/s, Avg generation throughput: 205.1 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.6%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32952 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32960 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32962 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32968 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32864 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32984 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32986 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32994 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33006 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37036 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33008 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33012 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33028 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33030 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33040 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33042 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32864 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33056 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33066 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37036 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37036 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33076 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33080 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37036 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33084 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33090 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33104 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33110 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33120 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33126 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33132 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32864 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43766 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43782 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43784 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43788 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43798 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43808 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43810 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43822 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32864 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43824 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43824 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43838 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43848 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43856 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43868 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43870 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43886 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43902 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43914 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32864 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:26:56 [loggers.py:335] Engine 000: Avg prompt throughput: 3042.0 tokens/s, Avg generation throughput: 256.0 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.5%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:32864 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43928 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43942 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32864 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43944 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43952 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43966 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43982 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43988 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44004 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44018 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44018 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44020 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44036 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44018 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44040 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44056 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44070 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44078 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44082 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44092 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44108 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44108 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44124 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44128 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44108 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44138 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44146 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44162 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44172 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44188 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44200 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44202 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44202 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36606 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36622 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44202 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36626 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36634 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36640 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36646 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36658 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36674 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36674 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36684 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36694 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36674 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36710 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36712 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36714 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36720 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36728 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36730 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36746 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:27:06 [loggers.py:335] Engine 000: Avg prompt throughput: 3190.6 tokens/s, Avg generation throughput: 256.3 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.7%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:36746 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36750 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36758 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36760 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36776 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36784 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36794 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36806 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36818 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36836 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36842 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36854 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36864 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36874 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36876 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36892 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36896 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36906 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36908 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36920 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36936 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36950 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36952 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36956 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36964 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38090 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38100 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38104 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38120 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38130 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38144 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38150 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38160 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38166 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38170 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38186 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38192 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38204 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38220 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38230 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38242 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36746 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:27:16 [loggers.py:335] Engine 000: Avg prompt throughput: 3042.9 tokens/s, Avg generation throughput: 256.0 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.7%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:36746 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38254 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38256 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38268 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38280 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38296 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38298 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38300 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38302 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38306 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38322 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38332 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38334 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38338 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38340 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38348 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38358 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38368 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38368 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38370 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38376 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38368 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38388 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38402 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38406 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38414 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38420 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38426 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34178 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34190 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34202 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34210 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34226 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34240 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34248 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34254 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34278 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34282 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34288 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34302 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34310 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34324 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34338 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34344 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:27:26 [loggers.py:335] Engine 000: Avg prompt throughput: 3198.8 tokens/s, Avg generation throughput: 261.6 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.7%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:38328 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34346 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34352 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34360 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34362 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34376 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34392 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34402 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34414 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34422 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34424 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37032 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34440 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34446 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34456 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34464 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34466 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34472 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34480 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34480 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34484 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34494 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34480 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34502 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34512 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34518 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34528 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34534 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34550 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49582 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49586 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49596 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:27:36 [loggers.py:335] Engine 000: Avg prompt throughput: 1826.4 tokens/s, Avg generation throughput: 198.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:49608 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49624 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49628 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49644 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49656 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49672 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49686 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49694 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49696 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49702 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49712 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49724 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49740 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49750 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49778 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49784 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49762 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49804 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49804 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49804 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49806 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49822 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49804 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49828 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49838 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49852 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49860 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49862 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49878 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49888 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49894 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49906 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49920 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49696 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49936 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49942 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49946 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49962 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49964 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49970 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49962 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50670 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50678 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50684 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50696 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50702 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50704 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50716 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50724 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50740 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50756 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50758 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50760 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49696 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50768 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50776 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49946 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50782 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50788 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49962 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50790 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50790 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50790 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50796 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50812 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50790 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50822 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50826 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50828 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50838 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50854 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50858 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50872 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50876 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50886 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50900 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50902 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50908 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49696 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50918 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50928 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50930 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50918 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:27:46 [loggers.py:335] Engine 000: Avg prompt throughput: 3952.7 tokens/s, Avg generation throughput: 307.5 tokens/s, Running: 4 reqs, Waiting: 2 reqs, GPU KV cache usage: 0.6%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:50940 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50944 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50954 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50966 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50976 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50984 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50990 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51004 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51018 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51026 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51034 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51044 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51060 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51074 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51084 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49696 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51092 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51108 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51122 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51750 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51766 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51768 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51778 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51790 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51798 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51812 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51824 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51838 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51850 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51862 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51864 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51868 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51880 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51892 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51904 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49696 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51920 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51928 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51942 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51944 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51946 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51962 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51972 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51986 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51990 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52000 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52014 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52018 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52030 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52036 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52052 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52054 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:27:56 [loggers.py:335] Engine 000: Avg prompt throughput: 3804.3 tokens/s, Avg generation throughput: 307.5 tokens/s, Running: 5 reqs, Waiting: 3 reqs, GPU KV cache usage: 0.8%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:52062 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52072 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52074 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52084 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52086 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52102 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52110 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52124 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52132 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52146 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52152 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52164 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52166 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52168 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52178 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52182 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52188 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34262 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52198 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52214 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52228 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52236 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52252 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52258 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52266 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52272 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52278 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52280 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52284 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52292 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52308 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52312 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59242 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59246 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59260 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59260 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59260 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59266 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59276 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59260 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59288 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59304 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59318 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59328 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59334 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59350 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59360 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59376 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59388 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59402 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59412 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59420 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59428 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59434 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:28:06 [loggers.py:335] Engine 000: Avg prompt throughput: 4105.3 tokens/s, Avg generation throughput: 308.2 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.2%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:59442 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59448 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59458 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59462 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59470 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59484 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59488 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59494 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59498 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59510 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59520 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59528 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59532 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59540 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59554 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59562 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59570 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59572 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59562 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59588 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59604 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59606 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59612 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59626 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59634 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59648 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59652 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59662 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59664 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59676 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59682 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59694 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59704 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59720 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59734 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46712 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46720 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46722 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46732 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46736 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46738 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46742 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46744 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46746 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46754 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46760 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46762 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46768 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46774 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46778 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46786 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46792 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46796 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46786 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:28:16 [loggers.py:335] Engine 000: Avg prompt throughput: 3952.0 tokens/s, Avg generation throughput: 310.3 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.3%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:49788 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46808 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46822 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46828 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46838 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46852 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46858 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46866 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46874 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46878 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46890 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46898 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46908 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46910 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46920 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46928 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46934 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46786 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46786 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46786 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46938 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46950 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46786 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46960 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46970 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46974 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46988 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46994 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46998 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47000 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47016 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47022 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47030 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47046 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47060 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47074 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47084 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36330 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36334 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36350 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36356 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36366 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36378 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36386 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36388 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36402 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36418 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36428 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36432 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36434 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36440 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36448 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36454 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36462 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36468 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36468 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:28:26 [loggers.py:335] Engine 000: Avg prompt throughput: 3651.2 tokens/s, Avg generation throughput: 344.8 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.4%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:36468 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36476 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36486 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36468 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36500 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36516 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36526 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36536 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36544 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36558 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36570 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36586 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36598 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36608 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36616 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36622 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36636 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36644 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36670 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36684 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36698 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36712 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36468 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36726 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36738 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36748 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36750 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36752 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36758 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36772 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36774 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36788 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36792 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36804 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36806 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36468 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:28:36 [loggers.py:335] Engine 000: Avg prompt throughput: 2436.3 tokens/s, Avg generation throughput: 264.9 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:56952 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56962 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56974 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56990 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57004 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57012 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57026 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57034 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57050 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57058 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57060 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57064 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57070 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57084 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57086 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57092 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36468 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57098 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57108 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57124 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57130 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57136 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57140 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57130 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57152 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57160 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57188 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57198 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57216 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57222 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57240 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57248 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57250 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57254 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57260 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57274 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57284 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57288 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55000 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55016 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55030 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55036 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55040 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55056 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55060 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55070 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55074 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55080 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55092 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55108 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55124 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55132 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55152 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55164 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55176 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55190 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57124 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55196 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55206 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57130 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55218 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55224 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55240 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55254 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55270 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55276 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55278 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55280 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55286 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57250 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55302 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55314 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55322 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55322 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:28:46 [loggers.py:335] Engine 000: Avg prompt throughput: 4864.9 tokens/s, Avg generation throughput: 255.6 tokens/s, Running: 16 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.7%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:55322 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55330 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55346 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55322 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55358 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55366 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55382 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55384 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55392 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55408 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55424 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55428 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55434 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55424 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55438 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55440 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55442 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55452 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55460 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55478 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55494 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55506 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55514 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57124 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57130 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55520 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55532 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57130 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55546 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55550 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55566 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55578 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55590 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55598 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55614 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55616 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55624 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55634 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57250 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48742 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48744 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48746 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48760 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48776 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48788 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48800 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48806 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48818 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48830 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55424 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48840 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48844 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48860 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48868 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48882 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48898 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48906 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48882 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48920 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48930 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48942 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48956 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48964 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48970 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57124 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48980 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48982 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57130 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48996 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48998 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49014 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49022 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49026 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49036 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49040 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49044 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49054 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:28:56 [loggers.py:335] Engine 000: Avg prompt throughput: 4264.7 tokens/s, Avg generation throughput: 365.1 tokens/s, Running: 15 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.3%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:49054 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49054 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49060 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49072 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49054 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49088 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49092 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49102 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49110 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49114 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49120 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49136 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49152 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49166 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49136 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49170 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49186 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49194 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49204 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36660 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49216 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49224 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48882 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49240 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49256 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49262 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49272 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49280 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49296 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49312 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49280 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49320 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49324 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57124 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49338 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49342 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57130 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49344 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49350 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49360 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49374 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49390 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49398 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43290 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43292 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43298 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43314 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49054 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43318 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43326 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43328 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43342 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43352 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43368 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43390 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43400 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43374 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43416 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43426 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43438 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43442 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43446 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43460 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43474 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43482 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43502 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43518 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43494 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43534 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43536 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49280 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43552 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43564 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43570 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43552 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:29:06 [loggers.py:335] Engine 000: Avg prompt throughput: 4108.6 tokens/s, Avg generation throughput: 404.8 tokens/s, Running: 13 reqs, Waiting: 1 reqs, GPU KV cache usage: 2.1%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:43572 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43584 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57124 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43592 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43606 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43614 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43624 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43628 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43642 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43646 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43628 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43654 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43656 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43660 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43664 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43678 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43688 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49054 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43690 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43698 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43708 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43718 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43728 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43742 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43374 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43752 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43754 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43438 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43758 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43768 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43784 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43796 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43806 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43812 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43796 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43822 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43834 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43836 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43842 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43494 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43854 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43864 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43552 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54146 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54156 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54186 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54198 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54172 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54208 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54212 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54224 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54230 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43628 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43628 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43628 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54232 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54248 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43628 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54254 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54260 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54266 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54276 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54278 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54282 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49054 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54298 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54300 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54304 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54316 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54326 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54330 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43374 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54344 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54358 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54366 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43784 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:29:16 [loggers.py:335] Engine 000: Avg prompt throughput: 4105.4 tokens/s, Avg generation throughput: 405.7 tokens/s, Running: 12 reqs, Waiting: 2 reqs, GPU KV cache usage: 2.0%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:54372 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54384 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54366 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54400 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54406 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54420 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54424 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54428 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54442 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54444 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43552 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54446 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54450 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54464 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54446 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54480 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54482 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54488 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54496 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54172 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54498 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54504 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54510 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54526 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54528 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54534 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43628 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54538 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54548 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54554 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54560 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49054 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54572 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54586 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54588 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54600 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54612 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54624 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49986 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49990 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43374 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50006 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50022 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50032 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50006 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50034 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50040 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54366 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50044 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50056 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50068 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50076 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50086 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50092 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50106 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54446 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50122 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50130 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50138 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50140 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50146 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50148 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50156 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50172 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50172 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:29:26 [loggers.py:335] Engine 000: Avg prompt throughput: 4567.1 tokens/s, Avg generation throughput: 349.2 tokens/s, Running: 16 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.8%, Prefix cache hit rate: 1.0%
+INFO:     127.0.0.1:50172 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50176 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50182 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50172 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50192 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50204 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50220 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50236 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43628 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50240 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50242 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57228 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50254 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50268 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49054 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50270 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50278 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50280 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50294 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57272 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50298 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50308 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57304 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50312 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50322 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43374 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50332 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50342 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50006 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50358 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50368 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54366 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50376 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50378 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50392 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50398 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50086 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50402 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50408 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54446 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50420 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50436 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57174 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50138 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50452 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50464 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50138 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50172 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=7486) INFO 11-23 11:29:36 [loggers.py:335] Engine 000: Avg prompt throughput: 2435.4 tokens/s, Avg generation throughput: 267.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 1.0%
+(EngineCore pid=7522) INFO 11-23 11:29:39 [core.py:1525] [shutdown] EngineCore: trigger received signal=SIGINT
+(APIServer pid=7486) INFO 11-23 11:29:39 [launcher.py:256] [shutdown] API server: shutdown triggered
+(APIServer pid=7486) INFO 11-23 11:29:39 [launcher.py:272] [shutdown] API server: stopping engine client mode=abort timeout=0s
+(EngineCore pid=7522) INFO 11-23 11:29:39 [core.py:1712] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=7522) INFO 11-23 11:29:39 [core.py:1743] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=7522) INFO 11-23 11:29:39 [core.py:1573] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=7486) INFO 11-23 11:29:39 [core_client.py:792] [shutdown] MPClient: start timeout=0s
+(APIServer pid=7486) INFO 11-23 11:29:39 [core_client.py:794] [shutdown] MPClient: stopping engine manager
+(APIServer pid=7486) INFO 11-23 11:29:39 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(APIServer pid=7486) WARNING 11-23 11:29:39 [utils.py:648] [shutdown] Process manager: force killing remaining processes count=1
+(APIServer pid=7486) WARNING 11-23 11:29:39 [utils.py:653] [shutdown] Process manager: force killing remaining process EngineCore pid 7522
+(APIServer pid=7486) INFO 11-23 11:29:39 [core_client.py:796] [shutdown] MPClient: engine manager stopped
+(APIServer pid=7486) INFO 11-23 11:29:39 [core_client.py:797] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=7486) INFO 11-23 11:29:39 [core_client.py:799] [shutdown] MPClient: complete
+(APIServer pid=7486) INFO 11-23 11:29:39 [launcher.py:281] [shutdown] API server: engine client stopped
+(APIServer pid=7486) INFO 11-23 11:29:39 [launcher.py:284] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=7486) INFO 11-23 11:29:39 [launcher.py:306] [shutdown] API server: shutting down FastAPI HTTP server
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+/usr/lib/python3.13/multiprocessing/resource_tracker.py:479: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-7522-hg8mx7y8'}
+  warnings.warn(

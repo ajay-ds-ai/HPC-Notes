@@ -490,3 +490,32 @@ changed. Mistakes stay in: they are part of the method.
   Synthetic "unique" prompts must be checked for accidental sharing.
 - **Blind scores (t17) incl. session 3:** E5 throughput 9.8%, E6 6.1%, E8 20.6%; p95 TTFT 31–66%.
 - Session 4 launched (kernel v8, T4 x2): E9 E10 E11 E12 E14 + X_ceilings X_spill X_pcie X_attention X_allreduce.
+
+## 2026-11-23 (night): session 4 results (45/46 runs ok) and the T4 microbenchmarks
+- `kaggle/fetch.py` now also copies every non-run result file it does not have (it had silently dropped the
+  microbenchmarks and quality JSONs with its temp directory; session 3's quality numbers are recorded from its log).
+- **E10:** vLLM FP8 KV cache did not start on Turing (no FP8 support). Recorded, not retried.
+- **E9 / H10 holds:** blind model-size transfer (`scale_to_model`) MdAPE 7.0% throughput, 11% p95, 12% TPOT
+  (threshold 25%). Single-user chat TPOT 5.9 / 21 / 52 ms for 0.5B / 1.5B / 3B.
+- **E14 (planner on the T4, frozen GPU-only):** strict 163 / 46 / 14 users vs 197 / 56 / 19 predicted (17–34% high),
+  relaxed within 4–11%; throughput rises to 19.9 req/s at 256 users with no collapse; doc0 with vs without
+  penalty 17.1 vs 17.0 req/s at 128 users: **the penalty costs nothing on the T4** → confirms the laptop spill.
+- **X_spill control:** T4 stops with OOM at 14.2 GiB; no fallback; kernel speed unchanged.
+- **E11 / H11 holds, H14 holds:** TP single-request prefill 1.57× (H11 < 1.6 ✓; frozen model 1.74–1.86 ✗), decode
+  1.84× (model 1.54–1.68, under-predicted). DP weak-scaling efficiency 0.95–1.03, saturated 1.9–2.1× (H11 ≥ 1.8 ✓);
+  TP chat efficiency falls to 0.65 at 256 users. Chat p95 ≤ 10 s capacity: 1 GPU 95, TP 142, DP-RR 182, DP-JSQ 190;
+  JSQ vs RR at p95 ≤ 5 s: 37 vs 30 users, CIs disjoint.
+- **X_allreduce (G4):** ring fit α 47 µs/step, β 3.9 GB/s (4% error), identical with P2P disabled; topology PHB
+  (through the host bridge). Measured link → model prefill 1.60× (measured 1.57 ✓), decode 1.25× (measured 1.84 ✗):
+  vLLM uses its CUSTOM all-reduce inside CUDA graphs, so Python-level NCCL α is software latency it avoids.
+  **Lesson:** β transfers from a microbenchmark, α depends on the software path.
+- **X_ceilings (G3/L6):** T4 sustains 23.2 of 65 TFLOP/s (70 W power cap) and 273 of 320 GB/s; odd sizes −31%;
+  BF16 2.4 TFLOP/s (no BF16 tensor cores), TF32 = FP32 4.0 (no TF32); tensor cores 5.7×. Served prefill = 69% of
+  measured (25% of datasheet), decode streaming 65%; serving MFU 23% of measured.
+- **X_pcie (L5):** pinned 11.5–12.9 GB/s vs pageable 3.9–7 (pinned matters on native Linux, unlike WSL); overlap 66%.
+- **X_attention (L7):** no flash kernel on sm_75; efficient 4.3 ms vs math 57 ms at 4096 tokens (13×, 157× memory),
+  12 TFLOP/s = 52% of measured ceiling.
+- **E12 / H2 settled on the T4 (1.5B):** attention 10–12% of prefill at 1,536–2,000 tokens with the fused kernel, 51–57%
+  unfused; the calibrated 55% tracks the unfused curve. The vLLM server trace failed (vLLM 0.33 needs
+  --profiler-config); kernel_entry fixed.
+- Report: every \pending filled; observations (1)–(10) and conclusion rewritten; abstract rewritten. 15 pages.

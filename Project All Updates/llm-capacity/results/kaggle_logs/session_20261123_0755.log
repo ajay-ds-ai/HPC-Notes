@@ -1,0 +1,1002 @@
+[07:54:56] code at /kaggle/input/llm-capacity-code/stage/llm-capacity
+[07:55:22] $ nvidia-smi; nvidia-smi --query-gpu=name,driver_version,power.limit,clocks.max.sm,clocks.max.mem --format=csv > /kaggle/working/results/nvidia_smi_20261123_0755.csv
+Mon Nov 23 07:55:22 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   48C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   49C    P8              9W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+[07:55:23] exit 0
+[07:55:23] $ pip install -q vllm==0.33.0 2>&1 | tail -5
+cuml-cu13 26.6.0 requires numba<0.65.0,>=0.60.0, but you have numba 0.65.0 which is incompatible.
+cudf-cu13 26.6.0 requires numba<0.65.0,>=0.60.0, but you have numba 0.65.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-api<=1.42.1,>=1.39, but you have opentelemetry-api 1.45.2 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-sdk<=1.42.1,>=1.39, but you have opentelemetry-sdk 1.45.2 which is incompatible.
+[07:59:34] exit 0
+[07:59:34] $ python -c "import vllm, torch, transformers; print('vllm', vllm.__version__, 'torch', torch.__version__, 'transformers', transformers.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.device_count())"
+vllm 0.33.0 torch 2.14.0+cu130 transformers 5.20.2 cuda True 2
+[07:59:57] exit 0
+[07:59:57] $ pip freeze > /kaggle/working/results/requirements_frozen_20261123_0759.txt
+[07:59:58] exit 0
+[07:59:58] $ python -m pytest -q tests 2>&1 | tail -15
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+  /usr/local/lib/python3.13/dist-packages/matplotlib/_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+    parser.resetCache()
+
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+  /usr/local/lib/python3.13/dist-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+23 passed, 14 warnings in 37.40s
+[08:00:40] exit 0
+[08:00:40] $ python scripts/graph_decode_check.py --model Qwen/Qwen2.5-0.5B-Instruct --max-len 1024 --steps 24 --out /kaggle/working/results/graph_decode_check_t4.csv 2>&1 | grep -vE 'Loading weights' | tail -8
+graph vs same decoder eager: 100.0% of greedy tokens identical (bucket (8, 512), 5 real rows)
+graph vs independent greedy reference (dynamic cache, unpadded): 100.0% identical
+sample: A KVS (Key-Value Store) is a type of data storage that uses a hash table to stor
+B= 1: eager  23.99  graph+1024-cache  12.11  graph+512-cache   9.38 ms/step   (2.0x, 2.6x)
+B= 2: eager  28.30  graph+1024-cache  11.09  graph+512-cache   9.72 ms/step   (2.6x, 2.9x)
+B= 4: eager  28.24  graph+1024-cache  12.70  graph+512-cache  10.62 ms/step   (2.2x, 2.7x)
+B= 8: eager  28.64  graph+1024-cache  16.61  graph+512-cache  12.91 ms/step   (1.7x, 2.2x)
+B=16: eager  29.31  graph+1024-cache  25.06  graph+512-cache  17.73 ms/step   (1.2x, 1.7x)
+[08:01:18] exit 0
+[08:01:18] $ python scripts/continuous_batching_check.py Qwen/Qwen2.5-0.5B-Instruct 2>&1 | grep -vE 'Loading weights' | tail -4
+capture=False: 1 compactions, up to 4 concurrent; tokens identical per request: [100, 100, 100, 100, 100, 100, 100, 100]
+capture=True: 1 compactions, up to 4 concurrent; tokens identical per request: [100, 100, 100, 100, 100, 100, 100, 100]
+OK: every request decoded exactly as it would alone
+[08:01:52] exit 0
+[08:01:52] $ pip install -q virtualenv && python -m virtualenv -q /kaggle/aiperf_env && /kaggle/aiperf_env/bin/pip install -q aiperf 2>&1 | tail -2
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+[08:03:15] exit 0
+[08:03:15] $ /kaggle/aiperf_env/bin/aiperf --version
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+0.14.0
+[08:03:15] exit 0
+[08:03:15] $ python scripts/ceilings.py --model Qwen/Qwen2.5-1.5B-Instruct --out /kaggle/working/results/ceilings_t4.csv
+gemm         m=1024      k=1024  n=1024     0.126 ms   17.09 TFLOP/s    50.1 GB/s  I=341.3
+gemm         m=2048      k=2048  n=2048     0.740 ms   23.22 TFLOP/s    34.0 GB/s  I=682.7
+gemm         m=4096      k=4096  n=4096     5.923 ms   23.20 TFLOP/s    17.0 GB/s  I=1365.3
+gemm         m=4095      k=4095  n=4095     8.191 ms   16.77 TFLOP/s    12.3 GB/s  I=1365.0
+gemm         m=4097      k=4097  n=4097     8.985 ms   15.31 TFLOP/s    11.2 GB/s  I=1365.7
+gemm         m=4160      k=4160  n=4160     7.094 ms   20.30 TFLOP/s    14.6 GB/s  I=1386.7
+gemm         m=8192      k=8192  n=8192    52.417 ms   20.98 TFLOP/s     7.7 GB/s  I=2730.7
+dtype_fp16   m=4096      k=4096  n=4096     5.963 ms   23.05 TFLOP/s    16.9 GB/s  I=1365.3
+dtype_bf16   m=4096      k=4096  n=4096    57.884 ms    2.37 TFLOP/s     1.7 GB/s  I=1365.3
+dtype_tf32   m=4096      k=4096  n=4096    34.024 ms    4.04 TFLOP/s     5.9 GB/s  I=682.7
+dtype_fp32   m=4096      k=4096  n=4096    33.770 ms    4.07 TFLOP/s     6.0 GB/s  I=682.7
+decode       m=1         k=1536  n=8960     0.184 ms    0.15 TFLOP/s   149.5 GB/s  I=1.0
+decode       m=2         k=1536  n=8960     0.139 ms    0.40 TFLOP/s   198.7 GB/s  I=2.0
+decode       m=4         k=1536  n=8960     0.138 ms    0.80 TFLOP/s   199.6 GB/s  I=4.0
+decode       m=8         k=1536  n=8960     0.133 ms    1.65 TFLOP/s   207.5 GB/s  I=8.0
+decode       m=16        k=1536  n=8960     0.137 ms    3.22 TFLOP/s   203.8 GB/s  I=15.8
+decode       m=32        k=1536  n=8960     0.131 ms    6.72 TFLOP/s   215.1 GB/s  I=31.2
+decode       m=64        k=1536  n=8960     0.133 ms   13.24 TFLOP/s   217.0 GB/s  I=61.0
+decode       m=128       k=1536  n=8960     0.163 ms   21.63 TFLOP/s   185.5 GB/s  I=116.6
+decode       m=256       k=1536  n=8960     0.265 ms   26.58 TFLOP/s   124.1 GB/s  I=214.2
+decode       m=512       k=1536  n=8960     0.422 ms   33.43 TFLOP/s    90.8 GB/s  I=368.2
+decode       m=1024      k=1536  n=8960     0.861 ms   32.72 TFLOP/s    56.9 GB/s  I=575.0
+decode       m=2048      k=1536  n=8960     2.370 ms   23.78 TFLOP/s    29.8 GB/s  I=799.4
+stream_copy  m=134217728 k=0     n=0        4.506 ms    0.00 TFLOP/s   238.3 GB/s  I=0.0
+stream_read  m=134217728 k=0     n=0        1.966 ms    0.00 TFLOP/s   273.1 GB/s  I=0.0
+[08:03:24] exit 0
+[08:03:24] $ python scripts/spill_test.py --max-blocks 60 --out /kaggle/working/results/spill_test_t4.json
+[W1123 08:03:26.140842098 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 312475648 bytes (free: 158138368, total: 15636037632).
+[W1123 08:03:26.300156316 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 312475648 bytes (free: 197984256, total: 15636037632).
+{
+  "device": "Tesla T4",
+  "total_GiB": 14.56219482421875,
+  "free_at_start_GiB": 14.45977783203125,
+  "block_MB": 311.166976,
+  "gt_in_vram_ms": 1.3756468999986282,
+  "allocated_GiB": 14.200044631958008,
+  "sysmem_fallback": false,
+  "oom": "CUDA out of memory. Tried to allocate 298.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 188.81 MiB is free. I",
+  "gt_beyond_vram_ms": 1.371425399997861,
+  "slowdown": 0.9969312619388221
+}
+[08:03:27] exit 0
+[08:03:27] $ python scripts/pcie_overlap.py --out /kaggle/working/results/pcie_overlap_t4.csv
+{'test': 'copy', 'MiB': 1, 'pinned': False, 'h2d_GBps': 3.8780993137214583, 'd2h_GBps': 3.2749986958256123}
+{'test': 'copy', 'MiB': 1, 'pinned': True, 'h2d_GBps': 10.070067667592397, 'd2h_GBps': 11.243094586823718}
+{'test': 'copy', 'MiB': 8, 'pinned': False, 'h2d_GBps': 5.691668030442597, 'd2h_GBps': 4.744515976410361}
+{'test': 'copy', 'MiB': 8, 'pinned': True, 'h2d_GBps': 12.137982217661865, 'd2h_GBps': 12.893807500129109}
+{'test': 'copy', 'MiB': 64, 'pinned': False, 'h2d_GBps': 6.976216909361196, 'd2h_GBps': 5.076571362155552}
+{'test': 'copy', 'MiB': 64, 'pinned': True, 'h2d_GBps': 11.97083164361567, 'd2h_GBps': 12.749690309471598}
+{'test': 'copy', 'MiB': 512, 'pinned': False, 'h2d_GBps': 6.834031479222164, 'd2h_GBps': 5.199951892209141}
+{'test': 'copy', 'MiB': 512, 'pinned': True, 'h2d_GBps': 11.509754257808213, 'd2h_GBps': 12.235037434095252}
+{'test': 'overlap', 'MiB': 256, 'pinned': True, 'copy_ms': 22.15651226043701, 'gemm_ms': 25.83348846435547, 'gemm_size': 6144, 'serial_ms': 36.82249641418457, 'overlapped_ms': 22.21799945831299, 'overlap_efficiency': 0.659151439730412}
+[08:03:36] exit 0
+[08:03:36] $ python scripts/attention_io.py --model Qwen/Qwen2.5-1.5B-Instruct --ceilings /kaggle/working/results/ceilings_t4.csv --out /kaggle/working/results/attention_io_t4.csv
+{'L': 512, 'kernel': 'math', 'pred_ms': 0.184, 'pred_extra_MB': 18.874, 'extra_MB': 50.994, 'ms': 1.507, 'TFLOPs': 0.534}
+{'L': 512, 'kernel': 'efficient', 'pred_ms': 0.035, 'pred_extra_MB': 0.0, 'extra_MB': 1.574, 'ms': 0.225, 'TFLOPs': 3.572}
+/kaggle/stage/llm-capacity/scripts/attention_io.py:79: UserWarning: Memory efficient kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1240.)
+  fn = lambda: F.scaled_dot_product_attention(q, k, v, is_causal=True)  # noqa: E731
+/kaggle/stage/llm-capacity/scripts/attention_io.py:79: UserWarning: Memory Efficient attention has been runtime disabled. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:600.)
+  fn = lambda: F.scaled_dot_product_attention(q, k, v, is_causal=True)  # noqa: E731
+/kaggle/stage/llm-capacity/scripts/attention_io.py:79: UserWarning: Flash attention kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1242.)
+  fn = lambda: F.scaled_dot_product_attention(q, k, v, is_causal=True)  # noqa: E731
+/kaggle/stage/llm-capacity/scripts/attention_io.py:79: UserWarning: Flash attention only supports gpu architectures in the range [sm80, sm121]. Attempting to run on a sm 7.5 gpu. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:457.)
+  fn = lambda: F.scaled_dot_product_attention(q, k, v, is_causal=True)  # noqa: E731
+/kaggle/stage/llm-capacity/scripts/attention_io.py:79: UserWarning: cuDNN attention kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1244.)
+  fn = lambda: F.scaled_dot_product_attention(q, k, v, is_causal=True)  # noqa: E731
+/kaggle/stage/llm-capacity/scripts/attention_io.py:79: UserWarning: cuDNN attention has been runtime disabled. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:922.)
+  fn = lambda: F.scaled_dot_product_attention(q, k, v, is_causal=True)  # noqa: E731
+{'L': 512, 'kernel': 'flash', 'pred_ms': 0.035, 'pred_extra_MB': 0.0, 'error': 'No available kernel. Aborting execution.'}
+{'L': 1024, 'kernel': 'math', 'pred_ms': 0.691, 'pred_extra_MB': 75.497, 'extra_MB': 142.619, 'ms': 5.155, 'TFLOPs': 0.625}
+{'L': 1024, 'kernel': 'efficient', 'pred_ms': 0.139, 'pred_extra_MB': 0.0, 'extra_MB': 3.147, 'ms': 0.642, 'TFLOPs': 5.02}
+{'L': 1024, 'kernel': 'flash', 'pred_ms': 0.139, 'pred_extra_MB': 0.0, 'error': 'No available kernel. Aborting execution.'}
+{'L': 2048, 'kernel': 'math', 'pred_ms': 2.672, 'pred_extra_MB': 301.99, 'extra_MB': 520.119, 'ms': 14.543, 'TFLOPs': 0.886}
+{'L': 2048, 'kernel': 'efficient', 'pred_ms': 0.555, 'pred_extra_MB': 0.0, 'extra_MB': 6.292, 'ms': 1.134, 'TFLOPs': 11.366}
+{'L': 2048, 'kernel': 'flash', 'pred_ms': 0.555, 'pred_extra_MB': 0.0, 'error': 'No available kernel. Aborting execution.'}
+{'L': 4096, 'kernel': 'math', 'pred_ms': 10.503, 'pred_extra_MB': 1207.96, 'extra_MB': 1979.761, 'ms': 57.095, 'TFLOPs': 0.903}
+{'L': 4096, 'kernel': 'efficient', 'pred_ms': 2.22, 'pred_extra_MB': 0.0, 'extra_MB': 12.584, 'ms': 4.262, 'TFLOPs': 12.092}
+{'L': 4096, 'kernel': 'flash', 'pred_ms': 2.22, 'pred_extra_MB': 0.0, 'error': 'No available kernel. Aborting execution.'}
+[08:03:40] exit 0
+[08:03:40] $ nvidia-smi topo -m
+	[4mGPU0	GPU1	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	PHB	0-3	0		N/A
+GPU1	PHB	 X 	0-3	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+[08:03:41] exit 0
+[08:03:41] $ python scripts/allreduce_bench.py --out /kaggle/working/results/allreduce_t4.csv
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+{
+  "world": 2,
+  "alpha_s": 4.735740569466375e-05,
+  "beta_Bps": 3883593270.642619,
+  "median_abs_pct_err": 4.431483413003434,
+  "peer_access": [
+    [
+      true,
+      true
+    ],
+    [
+      true,
+      true
+    ]
+  ],
+  "device": "Tesla T4",
+  "nccl": "2.30.7"
+}
+[08:03:48] exit 0
+[08:03:48] $ NCCL_P2P_DISABLE=1 python scripts/allreduce_bench.py --port 29512 --out /kaggle/working/results/allreduce_t4_nop2p.csv
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+{
+  "world": 2,
+  "alpha_s": 4.742967806586528e-05,
+  "beta_Bps": 3913789050.346216,
+  "median_abs_pct_err": 4.65620248485783,
+  "peer_access": [
+    [
+      true,
+      true
+    ],
+    [
+      true,
+      true
+    ]
+  ],
+  "device": "Tesla T4",
+  "nccl": "2.30.7"
+}
+[08:03:55] exit 0
+[08:03:55] $ python scripts/run_matrix.py configs/experiments.json --only E9_model_size E10_kv_dtype E11_two_gpus E14_planner_mix
+
+=== E9_model_size / 0.5B-chat / rep1
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-0.5B-chat-r1] level L0 = 1 (closed)
+[E9_model_size-0.5B-chat-r1] level L1 = 16 (closed)
+[E9_model_size-0.5B-chat-r1] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      1.311     0.023     0.027    0.760    0.772         5.802       0
+        16.0     14.867     0.038     0.049    1.077    1.095         8.182       0
+        64.0     35.422     0.066     0.106    1.795    1.839        13.551       0
+[1/45] E9_model_size/0.5B-chat/rep1: ok  (5.4 min elapsed)
+
+=== E11_two_gpus / dp2-jsq-chat / rep0
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 jsq
+[E11_two_gpus-dp2-jsq-chat-r0] level L0 = 16 (closed)
+[E11_two_gpus-dp2-jsq-chat-r0] level L1 = 32 (closed)
+[E11_two_gpus-dp2-jsq-chat-r0] level L2 = 64 (closed)
+[E11_two_gpus-dp2-jsq-chat-r0] level L3 = 128 (closed)
+[E11_two_gpus-dp2-jsq-chat-r0] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      7.111     0.056     0.062    2.169    4.167        16.991       0
+        32.0     12.133     0.064     0.072    2.508    4.748        19.245       0
+        64.0     17.511     0.083     0.091    3.523    6.347        25.906       0
+       128.0     28.578     0.106     0.118    4.437    7.967        32.546       0
+       256.0     36.978     0.164     0.190    6.907   12.136        48.491       0
+[2/45] E11_two_gpus/dp2-jsq-chat/rep0: ok  (13.3 min elapsed)
+
+=== E10_kv_dtype / kv-fp8 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --kv-cache-dtype fp8
+[3/45] E10_kv_dtype/kv-fp8/rep0: server failed to start (see server.log)  (14.2 min elapsed)
+
+=== E9_model_size / 0.5B-chat / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-0.5B-chat-r0] level L0 = 1 (closed)
+[E9_model_size-0.5B-chat-r0] level L1 = 16 (closed)
+[E9_model_size-0.5B-chat-r0] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      1.289     0.022     0.024    0.772    0.786         5.896       0
+        16.0     14.956     0.036     0.049    1.071    1.087         8.130       0
+        64.0     35.556     0.070     0.117    1.789    1.838        13.492       0
+[4/45] E9_model_size/0.5B-chat/rep0: ok  (18.9 min elapsed)
+
+=== E14_planner_mix / doc20 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E14_planner_mix-doc20-r0] level L0 = 8 (closed)
+[E14_planner_mix-doc20-r0] level L1 = 16 (closed)
+[E14_planner_mix-doc20-r0] level L2 = 32 (closed)
+[E14_planner_mix-doc20-r0] level L3 = 64 (closed)
+[E14_planner_mix-doc20-r0] level L4 = 128 (closed)
+[E14_planner_mix-doc20-r0] level L5 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         8.0      1.517     0.075     0.623    3.078    5.085        20.929       0
+        16.0      2.933     0.083     0.629    3.582    6.622        25.479       0
+        32.0      4.433     0.105     0.634    5.078    8.965        36.168       0
+        64.0      5.867     0.170     1.144    8.312   14.811        60.482       0
+       128.0      6.533     0.278     1.321   15.224   28.083       112.233       0
+       256.0      7.133     0.683     2.229   23.969   44.105       180.774       0
+[5/45] E14_planner_mix/doc20/rep0: ok  (30.2 min elapsed)
+
+=== E11_two_gpus / dp2-rr-doc / rep2
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 round_robin
+[E11_two_gpus-dp2-rr-doc-r2] level L0 = 1 (closed)
+[E11_two_gpus-dp2-rr-doc-r2] level L1 = 4 (closed)
+[E11_two_gpus-dp2-rr-doc-r2] level L2 = 8 (closed)
+[E11_two_gpus-dp2-rr-doc-r2] level L3 = 16 (closed)
+[E11_two_gpus-dp2-rr-doc-r2] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.356     0.696     0.711    2.823    2.898        16.737       0
+         4.0      1.133     0.608     0.626    3.491    3.632        22.906       0
+         8.0      1.711     0.622     1.152    4.816    5.382        30.927       0
+        16.0      1.956     1.021     1.715    7.620    8.908        50.439       0
+        32.0      2.267     2.570     3.867   13.365   14.433        80.028       0
+[6/45] E11_two_gpus/dp2-rr-doc/rep2: ok  (36.8 min elapsed)
+
+=== E9_model_size / 3B-doc / rep2
+$ vllm serve Qwen/Qwen2.5-3B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-3B-doc-r2] level L0 = 1 (closed)
+[E9_model_size-3B-doc-r2] level L1 = 2 (closed)
+[E9_model_size-3B-doc-r2] level L2 = 4 (closed)
+[E9_model_size-3B-doc-r2] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.156     0.921     0.954    6.270    6.851        41.666       0
+         2.0      0.311     1.384     1.836    6.133    6.165        37.413       0
+         4.0      0.444     1.837     2.724    8.223    8.307        49.662       0
+         8.0      0.689     2.712     4.136   12.647   13.612        76.358       0
+[7/45] E9_model_size/3B-doc/rep2: ok  (43.9 min elapsed)
+
+=== E9_model_size / 3B-chat / rep1
+$ vllm serve Qwen/Qwen2.5-3B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-3B-chat-r1] level L0 = 1 (closed)
+[E9_model_size-3B-chat-r1] level L1 = 16 (closed)
+[E9_model_size-3B-chat-r1] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.156     0.052     0.056    6.058   10.241        54.063       0
+        16.0      3.444     0.125     0.144    4.687    4.844        36.039       0
+        64.0      8.533     0.300     0.365    7.565    7.710        57.170       0
+[8/45] E9_model_size/3B-chat/rep1: ok  (48.7 min elapsed)
+
+=== E14_planner_mix / doc0-nopenalty / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --generation-config vllm
+[E14_planner_mix-doc0-nopenalty-r0] level L0 = 8 (closed)
+[E14_planner_mix-doc0-nopenalty-r0] level L1 = 16 (closed)
+[E14_planner_mix-doc0-nopenalty-r0] level L2 = 32 (closed)
+[E14_planner_mix-doc0-nopenalty-r0] level L3 = 64 (closed)
+[E14_planner_mix-doc0-nopenalty-r0] level L4 = 128 (closed)
+[E14_planner_mix-doc0-nopenalty-r0] level L5 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         8.0      2.000     0.052     0.062    1.876    4.023        16.506       0
+        16.0      3.650     0.057     0.066    2.607    4.468        17.994       0
+        32.0      6.283     0.069     0.081    3.039    5.387        22.734       0
+        64.0     10.450     0.085     0.100    3.971    7.055        28.596       0
+       128.0     17.233     0.120     0.144    5.484    9.729        39.848       0
+       256.0     19.750     0.231     0.280   10.289   18.960        75.465       0
+[9/45] E14_planner_mix/doc0-nopenalty/rep0: ok  (60.2 min elapsed)
+
+=== E14_planner_mix / doc50 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E14_planner_mix-doc50-r0] level L0 = 8 (closed)
+[E14_planner_mix-doc50-r0] level L1 = 16 (closed)
+[E14_planner_mix-doc50-r0] level L2 = 32 (closed)
+[E14_planner_mix-doc50-r0] level L3 = 64 (closed)
+[E14_planner_mix-doc50-r0] level L4 = 128 (closed)
+[E14_planner_mix-doc50-r0] level L5 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         8.0      1.400     0.099     0.988    3.850    6.048        25.440       0
+        16.0      2.217     0.259     1.204    5.619    9.760        39.317       0
+        32.0      2.883     0.343     1.106    8.927   16.272        63.168       0
+        64.0      3.483     0.717     2.766   14.893   26.636       109.844       0
+       128.0      3.400     1.693     3.317   27.718   47.532       214.324       0
+       256.0      2.717     1.160     5.516   27.090   46.960       211.187       0
+[10/45] E14_planner_mix/doc50/rep0: ok  (71.4 min elapsed)
+
+=== E11_two_gpus / tp2-chat / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --tensor-parallel-size 2
+[E11_two_gpus-tp2-chat-r1] level L0 = 16 (closed)
+[E11_two_gpus-tp2-chat-r1] level L1 = 32 (closed)
+[E11_two_gpus-tp2-chat-r1] level L2 = 64 (closed)
+[E11_two_gpus-tp2-chat-r1] level L3 = 128 (closed)
+[E11_two_gpus-tp2-chat-r1] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      8.578     0.052     0.069    1.951    3.278        13.325       0
+        32.0     13.333     0.068     0.087    2.398    4.339        17.441       0
+        64.0     18.800     0.119     0.223    3.285    6.091        24.416       0
+       128.0     23.956     0.372     0.486    5.103    9.316        36.529       0
+       256.0     25.756     4.234     4.817    9.468   14.897        43.542       0
+[11/45] E11_two_gpus/tp2-chat/rep1: ok  (79.1 min elapsed)
+
+=== E11_two_gpus / dp2-rr-doc / rep1
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 round_robin
+[E11_two_gpus-dp2-rr-doc-r1] level L0 = 1 (closed)
+[E11_two_gpus-dp2-rr-doc-r1] level L1 = 4 (closed)
+[E11_two_gpus-dp2-rr-doc-r1] level L2 = 8 (closed)
+[E11_two_gpus-dp2-rr-doc-r1] level L3 = 16 (closed)
+[E11_two_gpus-dp2-rr-doc-r1] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.333     0.715     0.736    2.889    2.921        17.086       0
+         4.0      1.156     0.611     0.835    3.530    3.608        22.709       0
+         8.0      1.644     1.135     1.968    4.826    5.399        28.765       0
+        16.0      1.978     1.180     2.158    7.602    9.123        47.882       0
+        32.0      2.356     1.326     2.627   13.055   15.884        83.722       0
+[12/45] E11_two_gpus/dp2-rr-doc/rep1: ok  (85.8 min elapsed)
+
+=== E11_two_gpus / single-doc / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E11_two_gpus-single-doc-r1] level L0 = 1 (closed)
+[E11_two_gpus-single-doc-r1] level L1 = 4 (closed)
+[E11_two_gpus-single-doc-r1] level L2 = 8 (closed)
+[E11_two_gpus-single-doc-r1] level L3 = 16 (closed)
+[E11_two_gpus-single-doc-r1] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.356     0.578     0.586    2.780    2.953        17.541       0
+         4.0      0.889     1.565     2.306    4.890    5.020        26.434       0
+         8.0      0.956     1.672     2.769    7.769    8.393        47.304       0
+        16.0      1.133     2.380     3.222   13.571   14.178        81.885       0
+        32.0      0.956     2.652     3.298   21.810   26.056       131.191       0
+[13/45] E11_two_gpus/single-doc/rep1: ok  (92.4 min elapsed)
+
+=== E9_model_size / 3B-chat / rep0
+$ vllm serve Qwen/Qwen2.5-3B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-3B-chat-r0] level L0 = 1 (closed)
+[E9_model_size-3B-chat-r0] level L1 = 16 (closed)
+[E9_model_size-3B-chat-r0] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.156     0.051     0.054    5.958    9.140        51.086       0
+        16.0      3.444     0.128     0.140    4.653    4.905        36.040       0
+        64.0      8.533     0.252     0.302    7.524    7.710        57.269       0
+[14/45] E9_model_size/3B-chat/rep0: ok  (97.1 min elapsed)
+
+=== E9_model_size / 0.5B-doc / rep2
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-0.5B-doc-r2] level L0 = 1 (closed)
+[E9_model_size-0.5B-doc-r2] level L1 = 4 (closed)
+[E9_model_size-0.5B-doc-r2] level L2 = 8 (closed)
+[E9_model_size-0.5B-doc-r2] level L3 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.911     0.242     0.251    1.101    1.126         6.763       0
+         4.0      2.044     0.363     0.685    1.970    1.987        12.172       0
+         8.0      2.489     1.125     1.502    3.153    3.191        16.816       0
+        16.0      2.844     1.203     1.285    5.573    5.592        34.357       0
+[15/45] E9_model_size/0.5B-doc/rep2: ok  (102.4 min elapsed)
+
+=== E11_two_gpus / dp2-jsq-doc / rep1
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 jsq
+[E11_two_gpus-dp2-jsq-doc-r1] level L0 = 1 (closed)
+[E11_two_gpus-dp2-jsq-doc-r1] level L1 = 4 (closed)
+[E11_two_gpus-dp2-jsq-doc-r1] level L2 = 8 (closed)
+[E11_two_gpus-dp2-jsq-doc-r1] level L3 = 16 (closed)
+[E11_two_gpus-dp2-jsq-doc-r1] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.356     0.689     0.722    2.771    2.867        16.684       0
+         4.0      1.156     0.601     1.140    3.504    3.574        21.784       0
+         8.0      1.711     1.677     2.275    4.833    4.920        26.189       0
+        16.0      1.933     2.094     3.054    7.772    8.280        43.611       0
+        32.0      2.356     2.297     3.144   13.296   13.877        80.456       0
+[16/45] E11_two_gpus/dp2-jsq-doc/rep1: ok  (109.2 min elapsed)
+
+=== E11_two_gpus / single-doc / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E11_two_gpus-single-doc-r2] level L0 = 1 (closed)
+[E11_two_gpus-single-doc-r2] level L1 = 4 (closed)
+[E11_two_gpus-single-doc-r2] level L2 = 8 (closed)
+[E11_two_gpus-single-doc-r2] level L3 = 16 (closed)
+[E11_two_gpus-single-doc-r2] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.356     0.578     0.589    2.798    3.073        17.825       0
+         4.0      0.889     1.668     2.292    4.886    4.984        26.301       0
+         8.0      0.978     1.679     2.132    7.705    7.797        47.109       0
+        16.0      1.133     2.363     3.202   13.518   14.077        81.127       0
+        32.0      0.933     2.591     3.305   21.297   26.083       130.547       0
+[17/45] E11_two_gpus/single-doc/rep2: ok  (115.8 min elapsed)
+
+=== E9_model_size / 3B-doc / rep1
+$ vllm serve Qwen/Qwen2.5-3B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-3B-doc-r1] level L0 = 1 (closed)
+[E9_model_size-3B-doc-r1] level L1 = 2 (closed)
+[E9_model_size-3B-doc-r1] level L2 = 4 (closed)
+[E9_model_size-3B-doc-r1] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.178     0.918     0.944    6.176    6.841        41.164       0
+         2.0      0.311     1.361     1.815    6.099    6.176        37.423       0
+         4.0      0.444     1.830     2.729    8.216    8.289        49.605       0
+         8.0      0.689     2.693     4.119   12.630   13.645        76.481       0
+[18/45] E9_model_size/3B-doc/rep1: ok  (121.6 min elapsed)
+
+=== E14_planner_mix / doc50 / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E14_planner_mix-doc50-r1] level L0 = 8 (closed)
+[E14_planner_mix-doc50-r1] level L1 = 16 (closed)
+[E14_planner_mix-doc50-r1] level L2 = 32 (closed)
+[E14_planner_mix-doc50-r1] level L3 = 64 (closed)
+[E14_planner_mix-doc50-r1] level L4 = 128 (closed)
+[E14_planner_mix-doc50-r1] level L5 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         8.0      1.467     0.091     0.623    3.427    4.799        23.964       0
+        16.0      2.317     0.133     0.928    4.659    8.327        34.565       0
+        32.0      2.383     0.639     1.310   10.700   17.896        75.935       0
+        64.0      2.950     0.716     2.193   17.159   28.685       121.330       0
+       128.0      3.150     1.336     3.427   23.255   44.502       173.197       0
+       256.0      2.633     1.294     2.625   26.483   43.710       209.204       0
+[19/45] E14_planner_mix/doc50/rep1: ok  (133.0 min elapsed)
+
+=== E11_two_gpus / tp2-chat / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --tensor-parallel-size 2
+[E11_two_gpus-tp2-chat-r0] level L0 = 16 (closed)
+[E11_two_gpus-tp2-chat-r0] level L1 = 32 (closed)
+[E11_two_gpus-tp2-chat-r0] level L2 = 64 (closed)
+[E11_two_gpus-tp2-chat-r0] level L3 = 128 (closed)
+[E11_two_gpus-tp2-chat-r0] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      8.667     0.048     0.069    1.816    3.316        13.234       0
+        32.0     13.489     0.067     0.100    2.315    4.318        17.485       0
+        64.0     18.444     0.119     0.209    3.405    6.105        24.450       0
+       128.0     23.267     0.417     0.510    5.336    9.279        36.433       0
+       256.0     24.667     3.708     5.717    9.237   16.282        46.957       0
+[20/45] E11_two_gpus/tp2-chat/rep0: ok  (140.0 min elapsed)
+
+=== E9_model_size / 3B-doc / rep0
+$ vllm serve Qwen/Qwen2.5-3B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-3B-doc-r0] level L0 = 1 (closed)
+[E9_model_size-3B-doc-r0] level L1 = 2 (closed)
+[E9_model_size-3B-doc-r0] level L2 = 4 (closed)
+[E9_model_size-3B-doc-r0] level L3 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.178     0.901     0.944    5.895    6.847        39.690       0
+         2.0      0.311     1.387     1.840    6.143    6.174        37.456       0
+         4.0      0.444     1.836     2.728    8.228    8.339        49.940       0
+         8.0      0.689     2.712     4.122   12.642   13.613        76.355       0
+[21/45] E9_model_size/3B-doc/rep0: ok  (145.7 min elapsed)
+
+=== E11_two_gpus / dp2-jsq-chat / rep2
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 jsq
+[E11_two_gpus-dp2-jsq-chat-r2] level L0 = 16 (closed)
+[E11_two_gpus-dp2-jsq-chat-r2] level L1 = 32 (closed)
+[E11_two_gpus-dp2-jsq-chat-r2] level L2 = 64 (closed)
+[E11_two_gpus-dp2-jsq-chat-r2] level L3 = 128 (closed)
+[E11_two_gpus-dp2-jsq-chat-r2] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.667     0.056     0.061    2.468    4.232        16.925       0
+        32.0     12.200     0.064     0.073    2.465    4.724        19.170       0
+        64.0     18.044     0.083     0.091    3.483    6.312        25.829       0
+       128.0     28.200     0.107     0.119    4.503    8.026        32.770       0
+       256.0     37.778     0.165     0.196    6.619   12.035        48.540       0
+[22/45] E11_two_gpus/dp2-jsq-chat/rep2: ok  (152.6 min elapsed)
+
+=== E11_two_gpus / single-chat / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E11_two_gpus-single-chat-r2] level L0 = 16 (closed)
+[E11_two_gpus-single-chat-r2] level L1 = 32 (closed)
+[E11_two_gpus-single-chat-r2] level L2 = 64 (closed)
+[E11_two_gpus-single-chat-r2] level L3 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.200     0.064     0.072    2.560    4.827        19.421       0
+        32.0      8.733     0.083     0.088    3.602    6.347        25.843       0
+        64.0     14.467     0.105     0.113    4.415    8.037        32.765       0
+       128.0     19.556     0.161     0.175    6.106   12.127        48.632       0
+[23/45] E11_two_gpus/single-chat/rep2: ok  (158.2 min elapsed)
+
+=== E11_two_gpus / dp2-jsq-chat / rep1
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 jsq
+[E11_two_gpus-dp2-jsq-chat-r1] level L0 = 16 (closed)
+[E11_two_gpus-dp2-jsq-chat-r1] level L1 = 32 (closed)
+[E11_two_gpus-dp2-jsq-chat-r1] level L2 = 64 (closed)
+[E11_two_gpus-dp2-jsq-chat-r1] level L3 = 128 (closed)
+[E11_two_gpus-dp2-jsq-chat-r1] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.733     0.056     0.062    2.410    4.305        16.940       0
+        32.0     12.289     0.064     0.071    2.557    4.716        19.195       0
+        64.0     17.600     0.083     0.091    3.594    6.384        25.830       0
+       128.0     28.044     0.107     0.118    4.401    8.121        32.752       0
+       256.0     37.422     0.165     0.195    6.772   12.024        48.274       0
+[24/45] E11_two_gpus/dp2-jsq-chat/rep1: ok  (165.1 min elapsed)
+
+=== E11_two_gpus / tp2-doc / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --tensor-parallel-size 2
+[E11_two_gpus-tp2-doc-r1] level L0 = 1 (closed)
+[E11_two_gpus-tp2-doc-r1] level L1 = 4 (closed)
+[E11_two_gpus-tp2-doc-r1] level L2 = 8 (closed)
+[E11_two_gpus-tp2-doc-r1] level L3 = 16 (closed)
+[E11_two_gpus-tp2-doc-r1] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.622     0.369     0.376    1.598    1.619         9.659       0
+         4.0      1.333     0.996     1.349    2.943    2.974        15.878       0
+         8.0      1.600     1.685     2.501    4.599    4.631        23.531       0
+        16.0      1.844     2.315     2.818    8.126    8.193        46.501       0
+        32.0      2.089     1.911     2.435   15.090   15.622        92.961       0
+[25/45] E11_two_gpus/tp2-doc/rep1: ok  (171.9 min elapsed)
+
+=== E11_two_gpus / dp2-rr-chat / rep2
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 round_robin
+[E11_two_gpus-dp2-rr-chat-r2] level L0 = 16 (closed)
+[E11_two_gpus-dp2-rr-chat-r2] level L1 = 32 (closed)
+[E11_two_gpus-dp2-rr-chat-r2] level L2 = 64 (closed)
+[E11_two_gpus-dp2-rr-chat-r2] level L3 = 128 (closed)
+[E11_two_gpus-dp2-rr-chat-r2] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.533     0.057     0.064    2.451    4.313        17.338       0
+        32.0     11.378     0.065     0.078    2.757    5.202        20.451       0
+        64.0     17.689     0.082     0.093    3.551    6.414        25.984       0
+       128.0     27.800     0.105     0.121    4.568    8.144        32.790       0
+       256.0     36.133     0.166     0.196    6.858   12.596        49.926       0
+[26/45] E11_two_gpus/dp2-rr-chat/rep2: ok  (178.8 min elapsed)
+
+=== E14_planner_mix / doc0 / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E14_planner_mix-doc0-r1] level L0 = 8 (closed)
+[E14_planner_mix-doc0-r1] level L1 = 16 (closed)
+[E14_planner_mix-doc0-r1] level L2 = 32 (closed)
+[E14_planner_mix-doc0-r1] level L3 = 64 (closed)
+[E14_planner_mix-doc0-r1] level L4 = 128 (closed)
+[E14_planner_mix-doc0-r1] level L5 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         8.0      2.017     0.052     0.062    2.159    4.102        16.664       0
+        16.0      3.833     0.057     0.068    2.090    4.415        17.884       0
+        32.0      6.133     0.070     0.082    3.263    5.717        23.194       0
+        64.0     10.683     0.084     0.100    3.918    7.165        28.673       0
+       128.0     17.083     0.121     0.146    5.493    9.904        40.170       0
+       256.0     19.767     0.232     0.285   10.219   19.078        75.685       0
+[27/45] E14_planner_mix/doc0/rep1: ok  (189.6 min elapsed)
+
+=== E14_planner_mix / doc0 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E14_planner_mix-doc0-r0] level L0 = 8 (closed)
+[E14_planner_mix-doc0-r0] level L1 = 16 (closed)
+[E14_planner_mix-doc0-r0] level L2 = 32 (closed)
+[E14_planner_mix-doc0-r0] level L3 = 64 (closed)
+[E14_planner_mix-doc0-r0] level L4 = 128 (closed)
+[E14_planner_mix-doc0-r0] level L5 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         8.0      1.983     0.054     0.062    2.505    4.098        16.762       0
+        16.0      3.900     0.057     0.066    2.126    4.363        17.883       0
+        32.0      6.217     0.068     0.082    3.110    5.708        22.753       0
+        64.0     10.783     0.084     0.099    3.883    6.869        28.483       0
+       128.0     17.150     0.121     0.147    5.462    9.760        39.973       0
+       256.0     20.050     0.235     0.284   10.042   18.516        76.212       0
+[28/45] E14_planner_mix/doc0/rep0: ok  (200.5 min elapsed)
+
+=== E9_model_size / 0.5B-doc / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-0.5B-doc-r0] level L0 = 1 (closed)
+[E9_model_size-0.5B-doc-r0] level L1 = 4 (closed)
+[E9_model_size-0.5B-doc-r0] level L2 = 8 (closed)
+[E9_model_size-0.5B-doc-r0] level L3 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.911     0.242     0.246    1.097    1.121         6.746       0
+         4.0      2.044     0.598     0.894    1.957    1.987        10.894       0
+         8.0      2.511     1.129     1.605    3.155    3.239        16.756       0
+        16.0      2.844     1.215     1.523    5.569    5.850        34.180       0
+[29/45] E9_model_size/0.5B-doc/rep0: ok  (205.8 min elapsed)
+
+=== E14_planner_mix / doc0-nopenalty / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --generation-config vllm
+[E14_planner_mix-doc0-nopenalty-r1] level L0 = 8 (closed)
+[E14_planner_mix-doc0-nopenalty-r1] level L1 = 16 (closed)
+[E14_planner_mix-doc0-nopenalty-r1] level L2 = 32 (closed)
+[E14_planner_mix-doc0-nopenalty-r1] level L3 = 64 (closed)
+[E14_planner_mix-doc0-nopenalty-r1] level L4 = 128 (closed)
+[E14_planner_mix-doc0-nopenalty-r1] level L5 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         8.0      1.850     0.054     0.062    2.533    4.139        16.628       0
+        16.0      3.333     0.056     0.067    2.624    4.517        18.012       0
+        32.0      5.983     0.069     0.083    3.283    5.835        22.812       0
+        64.0     10.867     0.087     0.100    4.010    7.040        28.649       0
+       128.0     16.817     0.119     0.144    5.561    9.879        39.591       0
+       256.0     19.483     0.233     0.277   10.183   18.749        75.182       0
+[30/45] E14_planner_mix/doc0-nopenalty/rep1: ok  (216.9 min elapsed)
+
+=== E9_model_size / 0.5B-doc / rep1
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-0.5B-doc-r1] level L0 = 1 (closed)
+[E9_model_size-0.5B-doc-r1] level L1 = 4 (closed)
+[E9_model_size-0.5B-doc-r1] level L2 = 8 (closed)
+[E9_model_size-0.5B-doc-r1] level L3 = 16 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.889     0.242     0.250    1.099    1.126         6.751       0
+         4.0      2.044     0.602     0.890    1.958    1.980        10.888       0
+         8.0      2.511     1.125     1.608    3.159    3.245        16.752       0
+        16.0      2.844     1.218     1.547    5.571    5.869        34.159       0
+[31/45] E9_model_size/0.5B-doc/rep1: ok  (222.2 min elapsed)
+
+=== E11_two_gpus / tp2-doc / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --tensor-parallel-size 2
+[E11_two_gpus-tp2-doc-r2] level L0 = 1 (closed)
+[E11_two_gpus-tp2-doc-r2] level L1 = 4 (closed)
+[E11_two_gpus-tp2-doc-r2] level L2 = 8 (closed)
+[E11_two_gpus-tp2-doc-r2] level L3 = 16 (closed)
+[E11_two_gpus-tp2-doc-r2] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.622     0.368     0.374    1.588    1.619         9.620       0
+         4.0      1.333     1.004     1.362    2.983    3.034        16.121       0
+         8.0      1.600     1.693     2.472    4.621    4.665        23.656       0
+        16.0      1.911     2.321     3.237    8.165    8.191        46.273       0
+        32.0      2.133     1.936     2.472   14.893   15.643        93.267       0
+[32/45] E11_two_gpus/tp2-doc/rep2: ok  (229.1 min elapsed)
+
+=== E9_model_size / 3B-chat / rep2
+$ vllm serve Qwen/Qwen2.5-3B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-3B-chat-r2] level L0 = 1 (closed)
+[E9_model_size-3B-chat-r2] level L1 = 16 (closed)
+[E9_model_size-3B-chat-r2] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.178     0.052     0.055    5.851    9.059        49.604       0
+        16.0      3.511     0.128     0.151    4.653    4.969        36.133       0
+        64.0      8.533     0.250     0.290    7.550    7.709        57.346       0
+[33/45] E9_model_size/3B-chat/rep2: ok  (233.8 min elapsed)
+
+=== E14_planner_mix / doc20 / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E14_planner_mix-doc20-r1] level L0 = 8 (closed)
+[E14_planner_mix-doc20-r1] level L1 = 16 (closed)
+[E14_planner_mix-doc20-r1] level L2 = 32 (closed)
+[E14_planner_mix-doc20-r1] level L3 = 64 (closed)
+[E14_planner_mix-doc20-r1] level L4 = 128 (closed)
+[E14_planner_mix-doc20-r1] level L5 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         8.0      1.500     0.067     0.618    3.002    5.085        19.526       0
+        16.0      2.767     0.084     0.796    3.978    6.634        26.521       0
+        32.0      3.817     0.120     0.768    5.813   10.536        41.466       0
+        64.0      5.317     0.180     1.195    9.302   18.742        69.226       0
+       128.0      7.667     0.248     1.306   14.082   27.257       106.818       0
+       256.0      6.717     0.914     2.271   27.231   47.663       206.787       0
+[34/45] E14_planner_mix/doc20/rep1: ok  (244.8 min elapsed)
+
+=== E11_two_gpus / single-doc / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E11_two_gpus-single-doc-r0] level L0 = 1 (closed)
+[E11_two_gpus-single-doc-r0] level L1 = 4 (closed)
+[E11_two_gpus-single-doc-r0] level L2 = 8 (closed)
+[E11_two_gpus-single-doc-r0] level L3 = 16 (closed)
+[E11_two_gpus-single-doc-r0] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.356     0.578     0.592    2.821    3.122        17.994       0
+         4.0      0.889     1.564     2.304    4.897    4.953        26.341       0
+         8.0      1.000     1.683     1.799    7.708    7.805        47.378       0
+        16.0      1.156     2.336     3.198   13.401   14.080        81.607       0
+        32.0      0.933     2.873     3.292   21.533   26.137       130.496       0
+[35/45] E11_two_gpus/single-doc/rep0: ok  (251.4 min elapsed)
+
+=== E11_two_gpus / dp2-jsq-doc / rep0
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 jsq
+[E11_two_gpus-dp2-jsq-doc-r0] level L0 = 1 (closed)
+[E11_two_gpus-dp2-jsq-doc-r0] level L1 = 4 (closed)
+[E11_two_gpus-dp2-jsq-doc-r0] level L2 = 8 (closed)
+[E11_two_gpus-dp2-jsq-doc-r0] level L3 = 16 (closed)
+[E11_two_gpus-dp2-jsq-doc-r0] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.356     0.676     0.707    2.751    2.871        16.669       0
+         4.0      1.156     0.859     1.137    3.494    3.569        20.787       0
+         8.0      1.711     1.669     2.282    4.859    4.928        26.290       0
+        16.0      1.867     2.189     3.080    7.782    8.315        44.016       0
+        32.0      2.333     2.342     3.190   13.401   14.046        81.066       0
+[36/45] E11_two_gpus/dp2-jsq-doc/rep0: ok  (258.2 min elapsed)
+
+=== E11_two_gpus / tp2-chat / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --tensor-parallel-size 2
+[E11_two_gpus-tp2-chat-r2] level L0 = 16 (closed)
+[E11_two_gpus-tp2-chat-r2] level L1 = 32 (closed)
+[E11_two_gpus-tp2-chat-r2] level L2 = 64 (closed)
+[E11_two_gpus-tp2-chat-r2] level L3 = 128 (closed)
+[E11_two_gpus-tp2-chat-r2] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      8.556     0.050     0.069    1.909    3.327        13.306       0
+        32.0     13.067     0.071     0.089    2.511    4.250        17.347       0
+        64.0     18.711     0.120     0.226    3.321    5.954        24.246       0
+       128.0     23.111     0.411     0.493    5.410    9.406        36.418       0
+       256.0     23.689     4.437     5.720    9.937   15.586        42.429       0
+[37/45] E11_two_gpus/tp2-chat/rep2: ok  (265.1 min elapsed)
+
+=== E11_two_gpus / dp2-rr-doc / rep0
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 round_robin
+[E11_two_gpus-dp2-rr-doc-r0] level L0 = 1 (closed)
+[E11_two_gpus-dp2-rr-doc-r0] level L1 = 4 (closed)
+[E11_two_gpus-dp2-rr-doc-r0] level L2 = 8 (closed)
+[E11_two_gpus-dp2-rr-doc-r0] level L3 = 16 (closed)
+[E11_two_gpus-dp2-rr-doc-r0] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.333     0.707     0.726    2.873    2.908        17.070       0
+         4.0      1.156     0.607     1.119    3.508    3.596        22.249       0
+         8.0      1.667     0.614     1.127    4.825    5.365        31.868       0
+        16.0      2.089     1.670     2.289    7.612    8.325        46.223       0
+        32.0      2.333     1.176     2.696   12.458   16.713        85.257       0
+[38/45] E11_two_gpus/dp2-rr-doc/rep0: ok  (271.8 min elapsed)
+
+=== E11_two_gpus / single-chat / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E11_two_gpus-single-chat-r0] level L0 = 16 (closed)
+[E11_two_gpus-single-chat-r0] level L1 = 32 (closed)
+[E11_two_gpus-single-chat-r0] level L2 = 64 (closed)
+[E11_two_gpus-single-chat-r0] level L3 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.000     0.063     0.071    2.691    4.829        19.201       0
+        32.0      9.044     0.084     0.091    3.355    6.525        26.089       0
+        64.0     14.067     0.104     0.114    4.488    8.088        32.741       0
+       128.0     18.667     0.160     0.175    6.677   12.026        48.556       0
+[39/45] E11_two_gpus/single-chat/rep0: ok  (277.4 min elapsed)
+
+=== E11_two_gpus / dp2-rr-chat / rep0
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 round_robin
+[E11_two_gpus-dp2-rr-chat-r0] level L0 = 16 (closed)
+[E11_two_gpus-dp2-rr-chat-r0] level L1 = 32 (closed)
+[E11_two_gpus-dp2-rr-chat-r0] level L2 = 64 (closed)
+[E11_two_gpus-dp2-rr-chat-r0] level L3 = 128 (closed)
+[E11_two_gpus-dp2-rr-chat-r0] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.889     0.056     0.064    2.311    4.254        17.108       0
+        32.0     11.244     0.064     0.077    2.827    5.091        20.382       0
+        64.0     17.289     0.083     0.094    3.589    6.508        26.181       0
+       128.0     27.533     0.106     0.123    4.626    8.219        33.134       0
+       256.0     35.711     0.167     0.202    6.935   12.655        50.126       0
+[40/45] E11_two_gpus/dp2-rr-chat/rep0: ok  (284.3 min elapsed)
+
+=== E11_two_gpus / dp2-rr-chat / rep1
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 round_robin
+[E11_two_gpus-dp2-rr-chat-r1] level L0 = 16 (closed)
+[E11_two_gpus-dp2-rr-chat-r1] level L1 = 32 (closed)
+[E11_two_gpus-dp2-rr-chat-r1] level L2 = 64 (closed)
+[E11_two_gpus-dp2-rr-chat-r1] level L3 = 128 (closed)
+[E11_two_gpus-dp2-rr-chat-r1] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.800     0.057     0.064    2.194    4.310        17.439       0
+        32.0     11.111     0.064     0.077    2.817    5.107        20.528       0
+        64.0     17.867     0.082     0.093    3.552    6.321        25.840       0
+       128.0     27.511     0.105     0.122    4.417    8.130        32.860       0
+       256.0     36.756     0.167     0.202    6.793   12.428        49.968       0
+[41/45] E11_two_gpus/dp2-rr-chat/rep1: ok  (291.2 min elapsed)
+
+=== E11_two_gpus / tp2-doc / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --tensor-parallel-size 2
+[E11_two_gpus-tp2-doc-r0] level L0 = 1 (closed)
+[E11_two_gpus-tp2-doc-r0] level L1 = 4 (closed)
+[E11_two_gpus-tp2-doc-r0] level L2 = 8 (closed)
+[E11_two_gpus-tp2-doc-r0] level L3 = 16 (closed)
+[E11_two_gpus-tp2-doc-r0] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.600     0.371     0.378    1.604    1.622         9.681       0
+         4.0      1.333     0.997     1.342    2.950    2.966        15.895       0
+         8.0      1.600     1.696     2.501    4.592    4.652        23.522       0
+        16.0      1.911     2.314     2.797    8.134    8.588        46.476       0
+        32.0      2.133     1.942     2.471   14.788   15.622        92.973       0
+[42/45] E11_two_gpus/tp2-doc/rep0: ok  (298.0 min elapsed)
+
+=== E9_model_size / 0.5B-chat / rep2
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E9_model_size-0.5B-chat-r2] level L0 = 1 (closed)
+[E9_model_size-0.5B-chat-r2] level L1 = 16 (closed)
+[E9_model_size-0.5B-chat-r2] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      1.289     0.024     0.030    0.778    0.794         5.938       0
+        16.0     14.756     0.033     0.046    1.081    1.102         8.223       0
+        64.0     34.978     0.074     0.145    1.822    1.880        13.653       0
+[43/45] E9_model_size/0.5B-chat/rep2: ok  (302.3 min elapsed)
+
+=== E11_two_gpus / single-chat / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E11_two_gpus-single-chat-r1] level L0 = 16 (closed)
+[E11_two_gpus-single-chat-r1] level L1 = 32 (closed)
+[E11_two_gpus-single-chat-r1] level L2 = 64 (closed)
+[E11_two_gpus-single-chat-r1] level L3 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      5.978     0.065     0.071    2.673    4.845        19.441       0
+        32.0      9.000     0.083     0.089    3.421    6.301        25.791       0
+        64.0     14.333     0.104     0.111    4.320    8.030        32.568       0
+       128.0     18.867     0.161     0.176    6.460   11.982        48.642       0
+[44/45] E11_two_gpus/single-chat/rep1: ok  (307.9 min elapsed)
+
+=== E11_two_gpus / dp2-jsq-doc / rep2
+$ bash servers/launch_dp.sh Qwen/Qwen2.5-1.5B-Instruct 8000 jsq
+[E11_two_gpus-dp2-jsq-doc-r2] level L0 = 1 (closed)
+[E11_two_gpus-dp2-jsq-doc-r2] level L1 = 4 (closed)
+[E11_two_gpus-dp2-jsq-doc-r2] level L2 = 8 (closed)
+[E11_two_gpus-dp2-jsq-doc-r2] level L3 = 16 (closed)
+[E11_two_gpus-dp2-jsq-doc-r2] level L4 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.356     0.687     0.731    2.776    2.896        16.700       0
+         4.0      1.156     0.856     1.138    3.483    3.573        20.778       0
+         8.0      1.689     1.477     2.281    4.848    4.932        26.334       0
+        16.0      1.911     2.307     3.071    7.769    7.860        42.953       0
+        32.0      2.356     2.313     3.156   13.330   13.944        80.968       0
+[45/45] E11_two_gpus/dp2-jsq-doc/rep2: ok  (314.7 min elapsed)
+[13:18:39] exit 0
+[13:18:39] $ python scripts/profile_kernels.py micro --model Qwen/Qwen2.5-1.5B-Instruct --sdpa-backend auto --lengths 256,512,1024,1536,2000 --out /kaggle/working/results/profile_t4/profile_micro_1.5B_auto.csv
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/338 [00:00<03:19,  1.69it/s]
+Loading weights:  41%|████      | 137/338 [00:00<00:00, 264.55it/s]
+Loading weights:  64%|██████▎   | 215/338 [00:00<00:00, 279.72it/s]
+Loading weights:  80%|████████  | 272/338 [00:01<00:00, 272.77it/s]
+Loading weights:  94%|█████████▍| 317/338 [00:01<00:00, 263.46it/s]
+Loading weights: 100%|██████████| 338/338 [00:01<00:00, 243.00it/s]
+USDT:2026-11-23 13:18:52 11799:11799 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:18:52 11799:11799 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:18:54 11799:11799 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:18:54 11799:11799 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:18:57 11799:11799 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:18:57 11799:11799 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:19:01 11799:11799 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:19:02 11799:11799 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:19:07 11799:11799 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:19:08 11799:11799 SyncActivityProfilerHandler.cpp:46] profiler_stop
+GPU Tesla T4 (sm_75), attn=sdpa, sdpa backend=auto
+L=  256  forward    49.2 ms   attention kernels   2.6%   attention op (inclusive)   2.8% of GPU time
+L=  512  forward    97.6 ms   attention kernels   4.6%   attention op (inclusive)   4.7% of GPU time
+L= 1024  forward   193.4 ms   attention kernels   7.3%   attention op (inclusive)   7.4% of GPU time
+L= 1536  forward   303.4 ms   attention kernels   9.9%   attention op (inclusive)   9.9% of GPU time
+L= 2000  forward   407.1 ms   attention kernels  12.3%   attention op (inclusive)  12.3% of GPU time
+saved /kaggle/working/results/profile_t4/profile_micro_1.5B_auto.csv
+[13:19:10] exit 0
+[13:19:10] $ python scripts/profile_kernels.py micro --model Qwen/Qwen2.5-1.5B-Instruct --sdpa-backend efficient --lengths 256,512,1024,1536,2000 --out /kaggle/working/results/profile_t4/profile_micro_1.5B_efficient.csv
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/338 [00:00<03:10,  1.77it/s]
+Loading weights:  40%|███▉      | 135/338 [00:00<00:00, 265.27it/s]
+Loading weights:  61%|██████    | 206/338 [00:00<00:00, 270.01it/s]
+Loading weights:  76%|███████▌  | 257/338 [00:01<00:00, 264.22it/s]
+Loading weights:  88%|████████▊ | 298/338 [00:01<00:00, 271.98it/s]
+Loading weights:  99%|█████████▉| 335/338 [00:01<00:00, 280.66it/s]
+Loading weights: 100%|██████████| 338/338 [00:01<00:00, 242.43it/s]
+USDT:2026-11-23 13:19:23 11828:11828 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:19:23 11828:11828 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:19:25 11828:11828 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:19:25 11828:11828 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:19:28 11828:11828 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:19:28 11828:11828 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:19:33 11828:11828 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:19:33 11828:11828 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:19:39 11828:11828 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:19:39 11828:11828 SyncActivityProfilerHandler.cpp:46] profiler_stop
+GPU Tesla T4 (sm_75), attn=sdpa, sdpa backend=efficient
+L=  256  forward    51.7 ms   attention kernels   2.7%   attention op (inclusive)   2.9% of GPU time
+L=  512  forward   102.0 ms   attention kernels   4.5%   attention op (inclusive)   4.7% of GPU time
+L= 1024  forward   202.5 ms   attention kernels   7.4%   attention op (inclusive)   7.5% of GPU time
+L= 1536  forward   312.9 ms   attention kernels  10.0%   attention op (inclusive)  10.1% of GPU time
+L= 2000  forward   419.4 ms   attention kernels  12.3%   attention op (inclusive)  12.4% of GPU time
+saved /kaggle/working/results/profile_t4/profile_micro_1.5B_efficient.csv
+[13:19:41] exit 0
+[13:19:41] $ python scripts/profile_kernels.py micro --model Qwen/Qwen2.5-1.5B-Instruct --sdpa-backend math --lengths 256,512,1024,1536,2000 --out /kaggle/working/results/profile_t4/profile_micro_1.5B_math.csv
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/338 [00:00<02:46,  2.02it/s]
+Loading weights:  36%|███▋      | 123/338 [00:00<00:00, 258.00it/s]
+Loading weights:  53%|█████▎    | 179/338 [00:00<00:00, 265.88it/s]
+Loading weights:  66%|██████▌   | 222/338 [00:00<00:00, 260.52it/s]
+Loading weights:  76%|███████▋  | 258/338 [00:01<00:00, 259.90it/s]
+Loading weights:  86%|████████▌ | 291/338 [00:01<00:00, 270.33it/s]
+Loading weights:  96%|█████████▌| 323/338 [00:01<00:00, 279.55it/s]
+Loading weights: 100%|██████████| 338/338 [00:01<00:00, 244.04it/s]
+USDT:2026-11-23 13:19:54 11857:11857 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:19:54 11857:11857 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:19:57 11857:11857 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:19:57 11857:11857 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:20:02 11857:11857 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:20:02 11857:11857 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:20:10 11857:11857 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:20:11 11857:11857 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-23 13:20:23 11857:11857 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-23 13:20:24 11857:11857 SyncActivityProfilerHandler.cpp:46] profiler_stop
+GPU Tesla T4 (sm_75), attn=sdpa, sdpa backend=math
+L=  256  forward    60.1 ms   attention kernels   0.9%   attention op (inclusive)  18.5% of GPU time
+L=  512  forward   133.4 ms   attention kernels   2.6%   attention op (inclusive)  28.7% of GPU time
+L= 1024  forward   315.8 ms   attention kernels   4.1%   attention op (inclusive)  41.8% of GPU time
+L= 1536  forward   586.3 ms   attention kernels   4.8%   attention op (inclusive)  50.9% of GPU time
+L= 2000  forward   894.4 ms   attention kernels   5.7%   attention op (inclusive)  57.4% of GPU time
+saved /kaggle/working/results/profile_t4/profile_micro_1.5B_math.csv
+[13:20:27] exit 0
+[13:20:27] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:20:27] exit 7
+[13:20:32] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:20:32] exit 7
+[13:20:37] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:20:37] exit 7
+[13:20:42] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:20:42] exit 7
+[13:20:47] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:20:47] exit 7
+[13:20:52] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:20:52] exit 7
+[13:20:57] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:20:57] exit 7
+[13:21:02] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:21:02] exit 7
+[13:21:07] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:21:07] exit 7
+[13:21:12] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:21:12] exit 7
+[13:21:17] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:21:17] exit 7
+[13:21:22] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:21:22] exit 7
+[13:21:27] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:21:27] exit 7
+[13:21:32] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:21:32] exit 7
+[13:21:37] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[13:21:37] exit 0
+[13:21:37] $ curl -s -X POST localhost:8000/start_profile
+{"detail":"Not Found"}[13:21:37] exit 0
+[13:21:37] $ python -m capbench.loadgen --model Qwen/Qwen2.5-1.5B-Instruct --workload doc1500-unique --levels 4 --warmup-s 0 --measure-s 15 --warmup-requests 1 --out /kaggle/working/results/profile_t4/vllm_load
+[run-20261123-132138] level L0 = 4 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         4.0        0.8     1.279     2.286    4.855    4.934        26.826       0
+[13:22:11] exit 0
+[13:22:11] $ curl -s -X POST localhost:8000/stop_profile
+{"detail":"Not Found"}[13:22:11] exit 0
+[13:22:31] $ python scripts/profile_kernels.py trace /kaggle/tmp_prof/*.json* --out /kaggle/working/results/profile_t4/profile_vllm_trace.csv
+Traceback (most recent call last):
+  File "/kaggle/stage/llm-capacity/scripts/profile_kernels.py", line 164, in <module>
+    main()
+    ~~~~^^
+  File "/kaggle/stage/llm-capacity/scripts/profile_kernels.py", line 150, in main
+    for k, v in from_trace(Path(p)).items():
+                ~~~~~~~~~~^^^^^^^^^
+  File "/kaggle/stage/llm-capacity/scripts/profile_kernels.py", line 58, in from_trace
+    with opener(path, "rt") as fh:
+         ~~~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/kaggle/tmp_prof/*.json*'
+[13:22:32] exit 1
+[13:22:32] $ ls -la /kaggle/tmp_prof
+total 8
+drwxr-xr-x  2 root root 4096 Nov 23 13:20 .
+drwxr-xr-x 11 root root 4096 Nov 23 13:20 ..
+[13:22:32] exit 0
+[13:22:32] session finished in 327.6 min

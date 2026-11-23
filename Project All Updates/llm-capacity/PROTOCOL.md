@@ -155,4 +155,8 @@ result and still goes in the report.
 - 23 Nov 2026 (afternoon): session 3 scored. H7 holds for TTFT-based SLOs, fails as registered for the p95 ≤ 5 s SLO
   (document capacity +39%); H8 holds (session 2: 13 ms eager floor at B = 1); H9 holds (bursty knee earlier).
   L512 expectation: in between (40.8 ms). Kingman (L2) scored in t23.
+- 23 Nov 2026 (night): session 4 scored. H10 holds (7% throughput MdAPE), H11 holds (TP prefill 1.57 < 1.6; DP
+  saturated 1.9–2.1 ≥ 1.8), H14 holds (JSQ 37 vs RR 30 users at p95 ≤ 5 s, disjoint CIs), H2 holds on the T4 with
+  the 1.5B model. E10 not runnable on Turing. The frozen TP prediction (1.74–1.86 prefill, 1.54–1.68 decode) missed
+  in opposite directions; with the measured link, prefill is predicted within 2% and decode is not (software α).
 

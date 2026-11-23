@@ -1,0 +1,12 @@
+{
+  "device": "Tesla T4",
+  "total_GiB": 14.56219482421875,
+  "free_at_start_GiB": 14.45977783203125,
+  "block_MB": 311.166976,
+  "gt_in_vram_ms": 1.3756468999986282,
+  "allocated_GiB": 14.200044631958008,
+  "sysmem_fallback": false,
+  "oom": "CUDA out of memory. Tried to allocate 298.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 188.81 MiB is free. I",
+  "gt_beyond_vram_ms": 1.371425399997861,
+  "slowdown": 0.9969312619388221
+}

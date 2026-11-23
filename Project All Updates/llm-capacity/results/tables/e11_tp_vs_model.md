@@ -1,0 +1,5 @@
+**Tensor parallelism: measured single-request speed-up, Amdahl serial fraction, and the PCIe communication model**
+
+| workload   |   measured_prefill_speedup |   amdahl_serial_fraction_prefill |   measured_decode_speedup |   amdahl_serial_fraction_decode |   model_prefill_pcie3_p2p |   model_decode_pcie3_p2p |   model_prefill_pcie3_host |   model_decode_pcie3_host |   model_prefill_pcie_measured |   model_decode_pcie_measured |
+|:-----------|---------------------------:|---------------------------------:|--------------------------:|--------------------------------:|--------------------------:|-------------------------:|---------------------------:|--------------------------:|------------------------------:|-----------------------------:|
+| doc        |                      1.566 |                            0.277 |                     1.843 |                           0.085 |                      1.85 |                    1.726 |                      1.724 |                     1.594 |                         1.596 |                        1.249 |

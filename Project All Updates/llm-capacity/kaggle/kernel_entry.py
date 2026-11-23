@@ -65,9 +65,12 @@ def profile_t4(root):
            f"--lengths 256,512,1024,1536,2000 --out {out}/profile_micro_1.5B_{backend}.csv", cwd=root)
     prof_dir = "/kaggle/tmp_prof"
     os.makedirs(prof_dir, exist_ok=True)
-    env = f"VLLM_TORCH_PROFILER_DIR={prof_dir} VLLM_SERVER_DEV_MODE=1 CUDA_VISIBLE_DEVICES=0"
+    # vLLM >= 0.19 enables the torch profiler with --profiler-config (VLLM_TORCH_PROFILER_DIR alone is ignored).
+    env = "VLLM_SERVER_DEV_MODE=1 CUDA_VISIBLE_DEVICES=0"
+    cfg = '{"profiler": "torch", "torch_profiler_dir": "%s", "torch_profiler_with_stack": false}' % prof_dir
     server = subprocess.Popen(f"{env} vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 "
-                              f"--no-enable-prefix-caching --port 8000 > {out}/vllm_profile_server.log 2>&1",
+                              f"--no-enable-prefix-caching --port 8000 --profiler-config '{cfg}' "
+                              f"> {out}/vllm_profile_server.log 2>&1",
                               shell=True, start_new_session=True)
     for _ in range(120):
         if sh("curl -s -m 3 localhost:8000/v1/models > /dev/null") == 0:
@@ -78,7 +81,7 @@ def profile_t4(root):
        f"--warmup-s 0 --measure-s 15 --warmup-requests 1 --out {out}/vllm_load", cwd=root)
     sh("curl -s -X POST localhost:8000/stop_profile")
     time.sleep(20)  # the trace is written asynchronously
-    sh(f"python scripts/profile_kernels.py trace {prof_dir}/*.json* --out {out}/profile_vllm_trace.csv", cwd=root)
+    sh(f"python scripts/profile_kernels.py trace $(ls {prof_dir}/*.json* | grep -v async_llm) --out {out}/profile_vllm_trace.csv", cwd=root)
     sh(f"ls -la {prof_dir}")
     os.killpg(server.pid, 9)
 

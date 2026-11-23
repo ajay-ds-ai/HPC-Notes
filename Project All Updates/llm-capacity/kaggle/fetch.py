@@ -51,6 +51,18 @@ def main():
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(rep, dst, dirs_exist_ok=True)
             added += 1
+        # Everything else the session wrote (microbenchmarks, profiles, quality checks): copy what is not here yet.
+        extra = 0
+        for f in sorted(src.rglob("*")):
+            rel = f.relative_to(src)
+            if not f.is_file() or rel.parts[0] == "runs" or rel.name == "RUNLOG.csv":
+                continue
+            dst = RESULTS / rel
+            if not dst.exists():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, dst)
+                extra += 1
+        print(f"copied {extra} other result files")
         for f in src.glob("*.txt"):
             shutil.copy2(f, RESULTS / f.name)
         for f in src.glob("nvidia_smi_*.csv"):

@@ -1,0 +1,18 @@
+{
+  "world": 2,
+  "alpha_s": 4.742967806586528e-05,
+  "beta_Bps": 3913789050.346216,
+  "median_abs_pct_err": 4.65620248485783,
+  "peer_access": [
+    [
+      true,
+      true
+    ],
+    [
+      true,
+      true
+    ]
+  ],
+  "device": "Tesla T4",
+  "nccl": "2.30.7"
+}

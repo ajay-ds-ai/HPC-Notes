@@ -24,28 +24,27 @@
 \maketitle
 
 \begin{abstract}
-An organisation deploying an internal chatbot must decide how many GPUs to buy, but published
-benchmarks report peak throughput, not how many users fit under a latency target. We characterise
-the capacity of vLLM serving Qwen2.5-1.5B on an NVIDIA T4 and explain it from first principles.
-Capacity depends overwhelmingly on the workload: short chat still scales at 40 concurrent users, but
-unique 1,400-token documents saturate at about 1.5 requests/s, which is 3--7 users under a 5--10\,s
-p95 latency objective, although the KV cache could hold about 210 such sequences. The engine
-log and a calibrated cost model show the plateau is prefill-bound, and that on the T4 roughly half of
-prefill time is attention, which attains under 1\,TFLOP/s because FlashAttention-2 is unavailable
-on Turing; the linear layers reach 23\% of the tensor-core peak. Prefix caching raises throughput
-1.9--5.7$\times$ when requests share a document and also cuts per-token latency 5$\times$, because
-prefill chunks stop stealing decode iterations. An iteration-level simulator of continuous
-batching, calibrated on single-user runs plus two training runs, predicts five held-out runs with
-4--15\% median throughput error; recalibrated from microbenchmarks alone on a second GPU (an Ampere
-laptop), it predicts that platform's held-out load tests within 13\%. First-principles KV-cache sizing
-matches vLLM to within 0.05\%. We also built our own optimisation: a CUDA-graph decoder for a plain
-Hugging Face server removes the CPU launch overhead that made up $\sim$75\% of each decode step and
-speeds decode 2.8--3.4$\times$ with bit-identical output, and our continuous batching on top cuts p95
-time-to-first-token 32$\times$, close to vLLM. A fleet planner built on the calibrated model
-shows that the share of long-document requests changes the GPUs needed by an order of magnitude,
-far more than headcount or the latency target. Each optimisation is also an energy saving: from a serial
-server to vLLM, output tokens per joule rise 20$\times$, and an independent load generator (NVIDIA
-AIPerf) confirms our per-request latencies within $\sim$10\% once sampling settings match.
+An organisation deploying an internal chatbot must decide how many GPUs to buy, but published benchmarks
+report peak throughput, not how many users fit under a latency target. We measure the capacity of vLLM
+serving Qwen2.5-1.5B on NVIDIA T4s and explain it from first principles. Capacity is set by the workload:
+short chat scales past 100 users, but unique 1,500-token documents saturate near 1.5\,requests/s, only 3--7 users
+under a 5--10\,s p95 objective, although the KV cache could hold about 210. Prefix reuse raises throughput
+1.9--5.7$\times$. An iteration-level simulator, calibrated once and frozen in git before each of four
+Kaggle sessions, predicted the closed-loop experiments blind to 6--10\% median throughput error. Recalibrated,
+it transfers to a second GPU within 13\%; scaled by architecture alone, it transfers to other model sizes
+within 7\%. Measured ceilings change the reading of every utilisation figure. The power-capped T4 sustains
+23 of its datasheet 65\,TFLOP/s, so prefill runs at 69\% of what is achievable. Long-prompt time is dominated
+by an unfused attention kernel: 51--57\% of prefill against 10--12\% with a fused one. We built three
+optimisations: a CUDA-graph decoder that removes kernel-launch overhead, a continuous batcher, and a sparse,
+fused Triton kernel for sampling penalties. On a 4\,GB laptop, served chat \emph{collapsed} at 256 users. A
+chain of single-variable tests traced the collapse not to the CPU but to GPU memory spilling to host RAM, which
+made kernels 24$\times$ slower at PCIe speed. A repetition penalty vLLM silently inherits from the model's
+configuration had triggered the spill. Our kernel matches vLLM token for token, allocates 160$\times$ less
+memory and restores throughput 3$\times$. On two PCIe-connected T4s, whose link measures only 3.9\,GB/s through
+the host bridge, two replicas scale throughput 1.9--2.1$\times$, while tensor parallelism mainly shortens
+single requests. Bursty arrivals wait about four times longer than Poisson at equal load, in line with
+Kingman's formula. For fleet planning, the share of long, unshared documents decides the number of GPUs far
+more than headcount does.
 \end{abstract}
 
 %=================================================================================================
@@ -269,7 +268,7 @@ times, reusing slots and surviving a compaction decode to exactly the tokens the
 For 2$\times$T4 we wrote a streaming reverse proxy (\texttt{servers/router.py}) that spreads requests
 over one vLLM replica per GPU with round-robin, join-the-shortest-queue or power-of-two-choices routing,
 and aggregates the replicas' metrics. It lets E11 compare scale-out with scale-up (tensor parallelism,
-whose per-layer all-reduce must cross PCIe). \pending{E11 results}
+whose per-layer all-reduce must cross PCIe). Results are in Section~\ref{sec:results}.
 
 \subsection{Optimisations}
 \textbf{Done:} prefix caching on/off (Section~\ref{sec:post}); our CUDA-graph decoder (Section~\ref{sec:graphs});
@@ -278,7 +277,8 @@ attention-kernel choice (E13, Section~\ref{sec:h2}).
 11\,GPU-hours in total: the baseline ladder (E2), prefix-reuse ratio (E3), chunked-prefill token budget
 (E4), maximum running sequences (E5), AWQ INT4 weights with a quality check~\cite{lin2024awq} (E6),
 CUDA graphs vs eager (E7), open-loop and bursty arrivals (E8), model size 0.5B--3B (E9), FP8 KV cache
-on Turing (E10), and tensor parallelism over PCIe on 2$\times$T4 (E11). \pending{E2--E11 results}
+on Turing (E10), and tensor parallelism over PCIe on 2$\times$T4 (E11). All ran in four Kaggle sessions
+except E10: vLLM's FP8 KV cache did not start on Turing, which has no FP8 support.
 
 %=================================================================================================
 \section{Performance Analysis}
@@ -328,7 +328,11 @@ prefill forward pass of Qwen2.5-0.5B with PyTorch's attention operator forced to
 4--8\% of prefill time at 1,000--2,000 tokens; with unfused attention it is 57--72\%. The T4's
 calibrated share (48--64\%) tracks the unfused curve, not the fused one: the T4's long-prompt
 bottleneck looks like a kernel-quality problem, not an inherent cost of attention. The model size
-differs (0.5B vs.\ 1.5B), so this supports H2 but does not settle it. \pending{T4 kernel profile of the vLLM server}
+differs (0.5B vs.\ 1.5B), so this supports H2 but does not settle it. Session~4 repeated the profile on the
+T4 with the 1.5B model itself. At 1,536--2,000 tokens attention is 10--12\% of prefill time with the fused
+(memory-efficient) kernel and 51--57\% with the unfused one. The calibrated 55\% again matches the unfused curve.
+H2 holds: on the T4, the long-prompt bottleneck is attention-kernel quality. (The T4 trace of the vLLM server
+itself was not written, because vLLM~0.33 enables its profiler differently; the runner is fixed.)
 
 \begin{figure}[t]
 \centering\includegraphics[width=0.95\columnwidth]{f7_attention_share_by_kernel.pdf}
@@ -398,7 +402,26 @@ Amdahl serial fraction of a single request (\texttt{capbench/scaling.py}). Befor
 model fixed the expectation: Megatron-style TP all-reduces 172\,KB of activations per token per layer pair;
 its communication intensity (7,616\,FLOP/byte) exceeds the PCIe ridge (5,417\,FLOP/byte at 12\,GB/s), so
 prefill should scale 1.74--1.86$\times$ and a single-stream decode step only 1.54--1.68$\times$, where the
-latency of 56 small all-reduces dominates. \pending{E11 results}
+latency of 56 small all-reduces dominates.
+
+\textbf{Results (E11, H11, H14).} For one long document, tensor parallelism cut time to first token by
+1.57$\times$ and per-token time by 1.84$\times$. Prefill is below the frozen 1.74--1.86$\times$ (Amdahl serial fraction
+0.28) but inside H11's ``$<1.6\times$''. Decode is \emph{above} the model's 1.54--1.68$\times$. Under load, the
+two approaches separate. Two replicas behind our router scale near-perfectly: weak-scaling efficiency
+0.95--1.03, saturated throughput 1.9--2.1$\times$, so H11 holds. Tensor parallelism stays at 0.90--0.97 on documents
+but falls to 0.65 on chat at 256 users, where its per-token all-reduces dominate. For chat within a 10\,s
+p95, one T4 serves 95 users, tensor parallelism 142, and two replicas 182 (round-robin) or 190
+(join-shortest-queue). Join-shortest-queue also wins under a 5\,s p95 (37 vs.\ 30 users, CIs disjoint),
+so H14 holds.
+
+\emph{The link, measured.} NCCL all-reduce between the two T4s, timed from 2\,KiB to 64\,MiB, fits the ring
+model with 4\% error: $\alpha=47$\,\textmu s per step and a bus bandwidth of only 3.9\,GB/s, the same with
+peer-to-peer on or off. \texttt{nvidia-smi topo} shows why: the GPUs connect through the PCIe host bridge
+(PHB). Pinned host-to-device copies on the same VM reach 12\,GB/s. With these measured values, the
+communication model predicts prefill speed-up 1.60$\times$, against 1.57$\times$ measured. For decode it predicts
+1.25$\times$ against 1.84$\times$: the 95\,\textmu s per all-reduce measured from Python is software latency that
+vLLM avoids, because it uses its own custom all-reduce inside CUDA graphs (its log lists ``CUSTOM'' before
+NCCL). The bandwidth term transfers from a microbenchmark; the latency term depends on the software path.
 
 \subsection{Post-modification: prefix caching}
 \label{sec:post}
@@ -477,6 +500,12 @@ shape: we measured about $4\times$ against a predicted $5.5\times$.
 41\,ms. That lies between the two registered outcomes (below 35\,ms confirms, above 60 falsifies): cache width
 explains about half of the excess. The rest comes from always decoding all 16 slots, which batch-size
 buckets like those of our static decoder would remove.
+
+\textbf{Model size (E9, H10).} Before the runs, we carried the 1.5B calibration to 0.5B and 3B using only
+architecture constants: weight bytes, parameters, attention width and KV bytes. Blind, the median errors were
+7\% for throughput, 11\% for p95 latency and 12\% for per-token time, against a 25\% falsification threshold, so
+H10 holds. Capacity moves by an order of magnitude across the sizes. On long documents under the strict SLO,
+0.5B serves 4.6 users, 1.5B 1.7 and 3B 1.1; single-user per-token time is 5.9, 21 and 52\,ms for chat.
 
 \textbf{Blind predictions.} Before session~2 ran, we committed the simulator's predictions for every
 configuration it can represent, and did the same before session~3 (Table~\ref{tab:blind}). For closed-loop
@@ -633,8 +662,8 @@ temporaries spill once $n$ is large, and kernels touching them run at PCIe speed
 starved, which explains the falling power and the engine thread spinning on its synchronisation.
 A direct test confirms the mechanism (\texttt{scripts/spill\_test.py}): the 4\,GiB card accepted 7.2\,GiB of
 allocations, and the same \texttt{gt} kernel took 48\,ms on a tensor allocated after VRAM was full against 2.0\,ms
-on one inside VRAM (24$\times$). The Linux T4s should instead stop with out-of-memory; session~4 runs the same
-test there as a control, and E14 checks that the serving cliff does not appear.
+on one inside VRAM (24$\times$). The same test on the Linux T4 is the control: allocation stopped with out-of-memory at 14.2\,GiB, no
+fallback, kernel speed unchanged. Served there, the penalty cost nothing (E14).
 
 \textbf{Fixing it ourselves: a sparse, fused penalty kernel.} vLLM computes the penalties from two dense
 $n\times$vocabulary histograms and several element-wise passes over them, though only the few hundred tokens
@@ -661,6 +690,19 @@ The term is a description, not a mechanism. What it captures on this machine is 
 depends on the mix's temporaries, not on $n$ alone. That is why one blind case missed. On a small host, the
 honest planning output is a bracket, from the GPU-only bound to the measured serving curve, with the
 instruction to run the offline and served tests on the target machine.
+
+\textbf{The same test on the T4 (E14).} On the Linux T4 VM with 15\,GB and no WSL, the GPU-only planner,
+frozen before the runs, came much closer (Table~\ref{tab:plannert4}). Under the strict SLO it over-predicted by
+17--34\% (163, 46 and 14 users measured vs.\ 197, 56 and 19 predicted at 0, 20 and 50\% documents). Under the
+relaxed SLO it was within 4--11\%. Throughput rose to 19.9\,req/s at 256 users with no collapse, and the
+inherited penalty made no difference (17.1 vs.\ 17.0\,req/s at 128 users with and without it), as the spill
+explanation requires. The ordering by document share held on both machines. Without spill, the remaining
+error is a modest, consistently optimistic bias.
+
+\begin{table}[t]
+\centering\caption{Planner (frozen before the runs) vs.\ measurement on the T4: users within SLO.}\label{tab:plannert4}
+\resizebox{\columnwidth}{!}{\tab{t15_planner_validation_t4}}
+\end{table}
 
 \begin{table}[t]
 \centering\caption{Planner (frozen before the runs) vs.\ measurement on the laptop: users within SLO.}\label{tab:planner}
@@ -707,9 +749,12 @@ rated boost clock, and 183\,GB/s of its 192\,GB/s DRAM bandwidth. Odd-sized GEMM
 tile and wave quantisation. The model's own decode GEMM shows the \emph{batch-size lever}: it climbs the
 bandwidth slope and reaches the compute roof only at a batch of 256--512. Against these measured ceilings,
 served prefill runs at 47\% of achievable FLOP/s and decode weight streaming at 56\% of achievable bandwidth.
+The T4 gap is far larger: it sustains 23.2 of its datasheet 65\,TFLOP/s on FP16 GEMMs, because its 70\,W power cap
+throttles the clocks, and 273 of 320\,GB/s. Odd-sized GEMMs lose 31\% there. Served prefill, ``25\% of peak''
+against the datasheet, is 69\% of what the T4 can actually sustain, and decode weight streaming is 65\%.
 
 \emph{MFU and MBU} (Table~\ref{tab:util}). Model FLOPs utilisation, counted from vLLM's own token counters
-and excluding attention, never exceeds 8\% of the T4's datasheet peak in serving. Model bandwidth
+and excluding attention, never exceeds 8\% of the T4's datasheet peak in serving (23\% of its measured peak). Model bandwidth
 utilisation, the memory-side analogue, is 44--60\% for chat decode at low load. On unique documents it
 falls from 46 to 8\% as prompt processing takes over and the work becomes compute-bound. On the laptop at
 high load \emph{both} fall together (MBU 67 to 4\% of the measured ceiling, MFU peaking at 12\%) while the GPU
@@ -731,9 +776,11 @@ users: in USL terms the penalty acts as a coherency cost, mechanically through m
 \emph{Number formats and the PCIe link.} On the laptop (Ampere) FP16 and BF16 GEMMs both reach
 17.3\,TFLOP/s on tensor cores, TF32 8.7 and plain FP32 4.5: tensor cores give 3.9$\times$ here, less than the
 8--16$\times$ quoted for datacentre parts, because GeForce tensor cores run FP16 at half rate with FP32
-accumulation. Session~4 repeats this on the T4, which has no BF16 or TF32 tensor cores. The laptop's PCIe link
+accumulation. On the T4 (Turing), BF16 runs at 2.4\,TFLOP/s, 10$\times$ slower than FP16 because there are no BF16
+tensor cores, and TF32 equals FP32 (4.0\,TFLOP/s), so tensor cores give 5.7$\times$ there. The laptop's PCIe link
 carries 6.6\,GB/s each way. Pinned host memory matters only for small copies (1\,MiB: 4.1 to 6.5\,GB/s). A copy
-and a GEMM of equal length overlap 92\% on two CUDA streams. The link speed also closes the spill argument
+and a GEMM of equal length overlap 92\% on two CUDA streams. On the native-Linux T4 VM, pinned memory doubles
+copy bandwidth (12 vs.\ 6--7\,GB/s), and overlap is 66\%. The link speed also closes the spill argument
 quantitatively: the spilled kernel above moved about 350\,MB in 48\,ms, i.e.\ 7.3\,GB/s, the speed of PCIe.
 
 \emph{IO-aware attention.} Prefill attention for one 0.5B sequence on the laptop
@@ -742,8 +789,8 @@ the $L\times L$ score matrix: its time and memory grow about $4\times$ per doubl
 at $L=4096$. FlashAttention takes 2.1\,ms (36$\times$ faster) with 7.6\,MB of working memory, growing linearly,
 and reaches 14.4\,TFLOP/s, 81\% of the measured GEMM ceiling. A first-principles byte and FLOP count predicted
 flash within 20\%. It under-predicted the math kernel by about $4\times$, because the unfused path moves even more
-data than the simple count assumes. The T4 (sm\_75) has no FlashAttention, which is why attention is 55\% of its
-prefill time; session~4 measures the same comparison there.
+data than the simple count assumes. The T4 (sm\_75) has no FlashAttention kernel at all. Its memory-efficient kernel reaches 12\,TFLOP/s at 4,096
+tokens (52\% of the measured ceiling) and is 13$\times$ faster than the math kernel, with 157$\times$ less memory.
 
 \emph{The same model on the CPU.} WSL exposes two physical cores with two hyperthreads each
 (\texttt{scripts/cpu\_scaling.py}). FP32 prefill of 256 tokens scales 1.6--1.7$\times$ from 1 to 2--4 threads, and its
@@ -819,9 +866,15 @@ cache buckets fixed both, and the superseded run is kept as evidence.
 (3)~A two-parameter queueing bound explains latency past the knee to within a few percent.
 (4)~A simple per-iteration roofline model is enough to predict capacity within $\sim$15\%, on two GPUs.
 (5)~On a small model, decode is launch-bound before it is bandwidth-bound; CUDA graphs fix that.
-(6)~For fleet sizing, the share of long, unshared documents matters more than headcount; on mixed traffic the ordering held but the GPU-only planner was 1.7--2.7$\times$ optimistic once the CPU front end saturated.
-(7)~Throughput that \emph{falls} as load rises is thrashing: here the CPU serving front end, not the GPU.
-\pending{E2--E11 observations, repeat-based confidence intervals}
+(6)~For fleet sizing, the share of long, unshared documents matters more than headcount. The ordering held on
+both machines; the GPU-only planner was within 4--34\% on the T4 but 1.7--2.7$\times$ optimistic on the laptop.
+(7)~Throughput that \emph{falls} as load rises is thrashing. On the laptop the cause was GPU memory spilling to host
+RAM (24$\times$ slower kernels at PCIe speed), not the CPU; a sparse penalty kernel of our own removed it.
+(8)~Datasheet peaks mislead: the power-capped T4 sustains 23 of its 65\,TFLOP/s; against measured ceilings our
+serving reaches 65--69\%.
+(9)~Scale-out beats scale-up on PCIe-connected GPUs for throughput; tensor parallelism only helps single-request latency.
+(10)~Blind predictions frozen before each session held to 6--10\% throughput error for closed-loop tests;
+queueing tails (p95 TTFT) remain the hardest quantity to predict.
 
 %=================================================================================================
 \section{Conclusion}
@@ -837,8 +890,14 @@ to a first-principles bound: the bounds caught a contaminated run, a biased harn
 cost model before they reached a conclusion. The same discipline applied to our own optimisation:
 the CUDA-graph decoder is 2.8--3.4$\times$ faster at every batch size only after a controlled test
 replaced a plausible but wrong explanation of an early slowdown. The calibrated model transferred to a
-second GPU within 13\%, and as a fleet planner it shows that GPUs should be bought for the document
-share of the traffic, not for its headcount. \pending{final conclusions after E2--E11}
+second GPU within 13\%, to other model sizes within 7\% and, frozen before each session, predicted 49+ blind
+configurations to 6--10\% throughput error. As a fleet planner it shows that GPUs should be bought for the
+document share of the traffic, not for its headcount. On a different host it must be read as a range,
+because the serving path can fail in ways the GPU model does not see. Our laptop's collapse looked like CPU
+saturation and was GPU memory spilling to host RAM, triggered by a default sampling penalty. Finding that
+took a chain of single-variable tests, and fixing it took a sparse kernel of our own. The course's
+models (roofline with measured ceilings, MFU/MBU, the Universal Scalability Law, Kingman's formula and the
+$\alpha$--$\beta$ link model) each explained part of what we measured, and each failed somewhere instructive.
 
 \textbf{Reproducibility.} Code, raw data, the protocol and the journal are in the project
 repository; \texttt{bash scripts/rebuild\_all.sh} regenerates every figure and table

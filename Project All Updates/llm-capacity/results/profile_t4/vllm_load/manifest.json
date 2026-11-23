@@ -1,0 +1,64 @@
+{
+  "run_id": "run-20261123-132138",
+  "argv": [
+    "/kaggle/stage/llm-capacity/capbench/loadgen.py",
+    "--model",
+    "Qwen/Qwen2.5-1.5B-Instruct",
+    "--workload",
+    "doc1500-unique",
+    "--levels",
+    "4",
+    "--warmup-s",
+    "0",
+    "--measure-s",
+    "15",
+    "--warmup-requests",
+    "1",
+    "--out",
+    "/kaggle/working/results/profile_t4/vllm_load"
+  ],
+  "workload": {
+    "name": "doc1500-unique",
+    "kind": "doc",
+    "input_tokens": 1500,
+    "output_tokens": 128,
+    "output_tokens_min": 0,
+    "reuse": 0.0,
+    "dataset_path": null
+  },
+  "mode": "closed",
+  "levels": "4",
+  "warmup_s": 0.0,
+  "measure_s": 15.0,
+  "think_s": 0.0,
+  "arrival": "poisson",
+  "cv": 2.0,
+  "fixed_output": true,
+  "server_cmd": "",
+  "tags": {},
+  "env": {
+    "timestamp_utc": "2026-11-23T13:21:38+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "hostname": "7c33ac2d5eff",
+    "gpu": "Tesla T4, 15360 MiB, 580.178.04, 7.5, 70.00 W, 1590 MHz, 5001 MHz\nTesla T4, 15360 MiB, 580.178.04, 7.5, 70.00 W, 1590 MHz, 5001 MHz",
+    "torch": "2.14.0+cu130",
+    "vllm": "0.33.0",
+    "transformers": "5.20.2",
+    "aiohttp": "3.14.5"
+  },
+  "levels_meta": [
+    {
+      "level": "L0",
+      "level_value": 4.0,
+      "mode": "closed",
+      "level_start": 1795440107.4795704,
+      "warmup_s": 0.0,
+      "measure_s": 15.0,
+      "in_flight_mean": 3.816666666666667
+    }
+  ],
+  "server_version": "{\"version\":\"0.33.0\"}"
+}
