@@ -441,3 +441,17 @@ changed. Mistakes stay in: they are part of the method.
   36× faster and 300× less memory at 4096. Prediction: flash within 20%; math under-predicted ~4× in time and 1.6×
   in memory (the unfused path moves more than the simple S/P accounting: mask, fp32 upcasts, copies). T4 in
   session 4 as `X_attention` (no flash on sm_75; efficient vs math). Launch list now adds X_attention after X_ceilings.
+
+## 2026-11-23: L4, MPI by hand (Open MPI 5.0.11 from PyPI wheels in ~/venvs/mpi; no sudo needed)
+- **Expected:** a hand-written ring all-reduce is correct but slower than the library; a send-before-receive
+  exchange deadlocks above the eager limit.
+- **Measured** (`scripts/mpi_ring.py`): ring (reduce-scatter + all-gather with Sendrecv) exact for p = 2, 4.
+  MPI_Allreduce 10× faster on small messages (1.1 vs 12 µs; Python + per-step overhead), 1.5–5× on large. Ring
+  fit: α 6.0 µs (p = 2), 4.2 µs (p = 4) per step; β 2.2 GB/s (p = 2) → 1.1 GB/s (p = 4): WSL exposes only
+  2 physical cores × 2 hyperthreads of the Ryzen 9 5900HX, so 4 ranks contend. Deadlock sweep: completes up to
+  3,968 B, hangs from 4,032 B; `ompi_info`: btl_sm_eager_limit = 4096 bytes including the header, so the switch
+  to rendezvous is exactly where measured.
+- **Unplanned lesson:** a bug (pickle-based `allreduce` with MAX on numpy arrays) raised on one rank only; the other
+  rank waited in the collective forever. MPI has no fault tolerance by default; a failed rank hangs the job.
+- Also learned on the way: `pgrep -f pattern` matches the shell running it when the pattern is in its own command
+  line (killed my own loop twice); let `timeout` clean up instead.

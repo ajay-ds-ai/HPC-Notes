@@ -1,0 +1,7 @@
+{
+  "p": 4,
+  "alpha_s": 4.19411919914814e-06,
+  "beta_Bps": 1079355337.0681913,
+  "transport": "shared memory (one host)",
+  "mpi": "Open MPI v5.0.11"
+}
