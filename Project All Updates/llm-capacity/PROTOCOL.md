@@ -149,4 +149,7 @@ result and still goes in the report.
   Diagnosis chain L14b/L14c/L14d registered one at a time before each run. Main cause found: the repetition penalty
   vLLM inherits from the model's generation_config.json (3.4× throughput at 256 users when removed). Measurement
   policy unchanged (default deployment, penalty on) for comparability with sessions 1–3; E14 adds a no-penalty twin.
+- 23 Nov 2026 (later): the F1 mechanism was corrected after an offline test (engine + penalty, no front end)
+  reproduced the collapse at batch 256 (345 vs 37 ms/step). Attributed to GPU memory spilling to host RAM under
+  WSL's sysmem fallback (consistent, indirect evidence). Measurements are unchanged; interpretation changed.
 

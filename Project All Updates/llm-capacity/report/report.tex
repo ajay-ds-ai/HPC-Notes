@@ -574,32 +574,41 @@ highest measured load and is an extrapolation until the T4 runs cover it.
 the planner was optimistic by 1.7--2.7$\times$, so the prediction is falsified as registered. Up to
 32 users, throughput agreed within 1--7\%. From 64 users, measured throughput \emph{fell} as load rose
 (chat: 12.2\,req/s at 64 users, 2.8 at 256), and per-token time reached 331\,ms against a predicted 22\,ms.
-The KV cache was at most 20\% full, with no preemption, and GPU power dropped from 65 to 39\,W, so the GPU
-was waiting. Without HTTP or a client, the same engine decodes a batch of 256 in 37\,ms per step,
-about 15$\times$ faster than the served run with 250 requests running.
+The KV cache was at most 20\% full, with no preemption, yet GPU power dropped from 65 to 39\,W. Run
+offline (no HTTP, no client), the same engine decodes a batch of 256 in 37\,ms per step, about
+15$\times$ faster than the served run with 250 requests running.
 
-\textbf{Finding the bottleneck, one variable at a time} (Table~\ref{tab:fediag}). A CPU log
-(server process tree, load generator, every core) showed that the load generator used under 20\% of one
-core, while one core ran at 92--98\%. Repeating the run on a quiet machine changed iteration time by only
-10--20\%, and splitting vLLM's API server over two processes changed nothing. A sampling profile
-(\texttt{py-spy}) of the engine process at 256 users put 73\% of its loop in one function that only runs
-when sampling needs every request's output history. That history is needed because vLLM silently
-inherits Qwen's \texttt{generation\_config.json}: repetition penalty 1.1 on every request. Without it,
-throughput at 256 users rose 3.4$\times$ (3.1 to 10.5\,req/s). A residual serving cost of 3--5$\times$ the
-bare engine remains above about 100 streams and is unexplained. All our vLLM measurements, on both GPUs,
-include this default penalty. This is what a default deployment does, and it is the same in every vLLM
-comparison. Our Hugging Face servers apply no penalty, so the vLLM-over-HF gaps we report are, if anything,
-understated.
+\textbf{Finding the bottleneck, one variable at a time} (Table~\ref{tab:fediag}). Our first reading,
+a saturated CPU front end, was wrong, and the chain of tests that overturned it is the useful part.
+A CPU log showed the load generator using under 20\% of one core while one core ran at 92--98\%.
+Repeating the run on a quiet machine changed iteration time by only 10--20\%, and two API-server processes
+changed nothing. A sampling profile (\texttt{py-spy}) of the engine at 256 users put 73\% of its loop in a
+function that only runs when sampling needs every request's output history. That history is needed
+because vLLM silently inherits Qwen's \texttt{generation\_config.json}, which sets a repetition penalty of 1.1
+on every request. Without the penalty, served throughput at 256 users rose 3.4$\times$. The decisive test
+removed the front end altogether. The \emph{offline} engine, with no HTTP, client or API server, but with the
+penalty on, decodes a batch of 128 in 29\,ms but a batch of 256 in 345\,ms (37\,ms without the penalty). The
+cliff is in the GPU engine. A PyTorch-profiler trace of the server shows why: simple element-wise kernels of
+the penalty code take 20--58\,ms per call, while the same \texttt{gt} over a $256\times152$k tensor takes 2\,ms on
+an otherwise empty GPU. Device memory sits at 3.9 of 4\,GB at every load. On Windows/WSL the driver's
+system-memory fallback backs allocations beyond VRAM with host RAM, so the penalty's per-step $n\times$vocabulary
+temporaries spill once $n$ is large, and kernels touching them run at PCIe speed. The GPU is ``busy'' but
+starved, which explains the falling power and the engine thread spinning on its synchronisation.
+The evidence is consistent but indirect: the counters that would prove the spill are not exposed under WSL.
+The Linux T4 with 15\,GB should not show this cliff, and E14 tests that. A smaller cost of about 3--5$\times$
+over the offline engine remains without the penalty above about 100 streams; its cause is not yet separated.
+All our vLLM measurements include the default penalty, as a default deployment would, and it is the same in
+every vLLM comparison. Our Hugging Face servers apply no penalty, so the vLLM-over-HF gaps are if anything understated.
 
-\textbf{Adding the front end to the planner.} We modelled the CPU side as a per-iteration cost
-$k_1 n + k_2 n^2$ for $n$ running streams, and took the iteration time as the larger of GPU and CPU.
-Fitted on the chat-only run's engine counters (Fig.~\ref{fig:frontend}), the CPU takes over at 23 streams.
-Post hoc, the corrected planner is within 13\% on the 20 and 50\% mixes it was not fitted on. On a blind
-test with new mixes (10 and 35\% documents) and a 1\,s think time, it predicted 69 users at 35\% documents
-(measured 69). At 10\% documents it predicted 74 (measured 131), while the GPU-only planner said
-131 and 253. The CPU cost is not a function of $n$ alone: at about 105 streams it ranged from 46 to 72\,ms
-across mixes. On a small host, the honest planning output is therefore a bracket, from the GPU-only
-bound to the CPU-limited curve, together with the instruction to measure the front end on the target machine.
+\textbf{Adding a serving-path term to the planner.} Before the offline test, we added a per-iteration
+cost $k_1 n + k_2 n^2$ for $n$ running streams to the planner, with the iteration time taken as the larger of
+GPU and this term. Fitted on the chat-only run (Fig.~\ref{fig:frontend}), it bends at 23 streams. Post hoc it
+is within 13\% on the held-out 20 and 50\% mixes. Blind (10 and 35\% documents, 1\,s think time), it
+predicted 69 users at 35\% (measured 69) and 74 at 10\% (measured 131); the GPU-only planner said 131 and 253.
+The term is a description, not a mechanism. What it captures on this machine is mostly memory spill, which
+depends on the mix's temporaries, not on $n$ alone. That is why one blind case missed. On a small host, the
+honest planning output is a bracket, from the GPU-only bound to the measured serving curve, with the
+instruction to run the offline and served tests on the target machine.
 
 \begin{table}[t]
 \centering\caption{Planner (frozen before the runs) vs.\ measurement on the laptop: users within SLO.}\label{tab:planner}
@@ -607,13 +616,13 @@ bound to the CPU-limited curve, together with the instruction to measure the fro
 \end{table}
 
 \begin{table}[t]
-\centering\caption{Why served chat collapses on the 4-core laptop, one variable at a time (0.5B; $n$ = running streams).}\label{tab:fediag}
+\centering\caption{Why served chat collapses on the laptop, one variable at a time (0.5B; $n$ = running streams). The offline rows locate the cliff in the GPU engine.}\label{tab:fediag}
 \resizebox{\columnwidth}{!}{\tab{t18_frontend_diagnosis}}
 \end{table}
 
 \begin{figure}[t]
 \centering\includegraphics[width=0.85\columnwidth]{f13_frontend_fit.pdf}
-\caption{Per-iteration time of served chat vs.\ running streams (laptop): GPU-only model and with the fitted CPU front end.}
+\caption{Per-iteration time of served chat vs.\ running streams (laptop): GPU-only model and with the fitted serving-path term.}
 \label{fig:frontend}
 \end{figure}
 
@@ -651,9 +660,10 @@ served prefill runs at 47\% of achievable FLOP/s and decode weight streaming at 
 and excluding attention, never exceeds 8\% of the T4's datasheet peak in serving. Model bandwidth
 utilisation, the memory-side analogue, is 44--60\% for chat decode at low load. On unique documents it
 falls from 46 to 8\% as prompt processing takes over and the work becomes compute-bound. On the laptop at
-high load \emph{both} fall together (MBU 67 to 4\% of the measured ceiling, MFU peaking at 12\%). When
-throughput falls while neither roof is approached, the limit is off the GPU, which is an independent
-confirmation of the front-end diagnosis.
+high load \emph{both} fall together (MBU 67 to 4\% of the measured ceiling, MFU peaking at 12\%) while the GPU
+reports itself busy. A GPU that is busy without approaching either roof is running kernels that stall on
+something below both, which here is memory spilled to host RAM. We first read this pattern as ``the limit
+is off the GPU''; the offline test corrected that.
 
 \emph{Universal Scalability Law} (Table~\ref{tab:usl}, Fig.~\ref{fig:usl}). We fitted Gunther's
 $X(N)=\lambda N/(1+\sigma(N-1)+\kappa N(N-1))$ to every closed-loop curve, with contention $\sigma$,
@@ -663,8 +673,23 @@ lowers contention from $\sigma=0.22$ to $0.07$ and moves the throughput peak fro
 serialised resource is repeated prompt processing. For vLLM on unique documents, the Karp--Flatt fraction
 rises from 0.08 to 0.23 with load: overhead that grows with $N$, the prefill stalls seen in the tail
 anatomy. Removing the inherited repetition penalty divides $\kappa$ by three and moves $N^*$ from 52 to 91
-users, so the penalty acts as a coherency cost. With the penalty on, USL fits the laptop curve poorly
+users: in USL terms the penalty acts as a coherency cost, mechanically through memory spill. With the penalty on, USL fits the laptop curve poorly
 (26\% error): the collapse is steeper than USL's $N^2$ term. Peaks beyond the measured range are extrapolations.
+
+\emph{Timeline patterns} (Fig.~\ref{fig:timeline17}). The course's diagnostic table maps what a timeline
+shows to a cause. We measured those patterns from PyTorch-profiler traces (\texttt{scripts/timeline\_patterns.py};
+Nsight Systems is not available under WSL here). Our eager decoder issues 1,260 kernel launches per step and
+keeps the GPU busy 18\% of the time, with a median 17\,\textmu s gap after each kernel: the ``launch-bound''
+pattern. Replaying the same 1,260 kernels from a CUDA graph takes 29 launch calls per step and keeps the GPU
+89\% busy, with no gaps except the host sync at each step boundary. The vLLM server at 256 users shows a
+different pattern: the GPU is 99.7\% busy, but simple element-wise kernels run 28$\times$ slower than on an
+empty GPU, the starved-kernel signature that led to the spill diagnosis above.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{f17_timeline_patterns.pdf}
+\caption{2\,ms of one decode step (0.5B, batch 1, laptop): eager launches vs.\ CUDA-graph replay of the same kernels.}
+\label{fig:timeline17}
+\end{figure}
 
 \begin{table}[t]
 \centering\caption{Datasheet roofline vs.\ measured ceilings, and the serving engine as a share of each.}\label{tab:ceil}

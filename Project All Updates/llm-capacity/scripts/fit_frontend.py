@@ -96,7 +96,7 @@ def main():
     xs = np.linspace(1, max(n.max(), 256), 200)
     ax.plot(xs, 1e3 * gpu_step(cal, xs), color=BLUE, lw=2, label="GPU-only model")
     ax.plot(xs, 1e3 * np.maximum(gpu_step(cal, xs), k1 * xs + k2 * xs * xs), color=ORANGE, lw=2,
-            label="with CPU front end")
+            label="with fitted serving-path term")
     ax.set(xscale="log", yscale="log", xlabel="Running streams n", ylabel="Time per iteration (ms)",
            title="Where the GPU stops being the bottleneck")
     ax.legend(frameon=False, fontsize=7)

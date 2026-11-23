@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """F1 diagnosis chain on the laptop: one variable at a time, what limits served chat at 128 and 256 users?
 
+The last two rows settle it: the offline engine (no HTTP, no client, no API server) collapses at batch 256 too
+once the repetition penalty is on, so the limit is in the GPU engine, not the CPU front end.
+
     python scripts/frontend_diagnosis.py     # -> results/tables/t18_frontend_diagnosis.*
 
 Rows: the original L14 run; L14b (same load, quiet machine); L14c (2 API-server processes); L14d (no
@@ -46,14 +49,17 @@ def main():
         busiest = cpu.loc[lv.loc[256, "level"], "cpu_busiest_core_pct"] if cpu is not None else float("nan")
         row["Busiest core @256 (%)"] = "-" if pd.isna(busiest) else round(busiest)
         rows.append(row)
-    off = ROOT / "results" / "local_rtx3050ti" / "offline_decode.csv"
-    if off.exists():
-        o = pd.read_csv(off).set_index("batch")
-        rows.append({"Case": "Bare engine (batch = n)", "req/s @128": "-", "ms/iter @128 (n)": f"{o.loc[128, 'step_ms']:.0f} (128)",
-                     "req/s @256": "-", "ms/iter @256 (n)": f"{o.loc[256, 'step_ms']:.0f} (256)", "Busiest core @256 (%)": "-"})
+    for label, f in (("Offline engine, no penalty", "offline_decode.csv"),
+                     ("Offline engine, penalty 1.1", "offline_decode_penalty.csv")):
+        off = ROOT / "results" / "local_rtx3050ti" / f
+        if off.exists():
+            o = pd.read_csv(off).set_index("batch")
+            rows.append({"Case": label + " (batch = n)", "req/s @128": "-",
+                         "ms/iter @128 (n)": f"{o.loc[128, 'step_ms']:.0f} (128)", "req/s @256": "-",
+                         "ms/iter @256 (n)": f"{o.loc[256, 'step_ms']:.0f} (256)", "Busiest core @256 (%)": "-"})
     t = pd.DataFrame(rows)
     print(t.to_string(index=False))
-    write_table(t, "t18_frontend_diagnosis", "Why served chat collapses on the 4-core laptop, one variable at a time "
+    write_table(t, "t18_frontend_diagnosis", "Why served chat collapses on the laptop, one variable at a time "
                 "(0.5B, vLLM 0.19; n = running streams)")
 
 

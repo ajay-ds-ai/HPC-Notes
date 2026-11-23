@@ -1,0 +1,3 @@
+[run-20261123-110558] level L0 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+       256.0      4.475      4.82     9.846   22.928   46.235       203.551       0

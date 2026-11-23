@@ -22,11 +22,14 @@ def main():
     ap.add_argument("--output-tokens", type=int, default=136)
     ap.add_argument("--gpu-memory-utilization", type=float, default=0.80)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--repetition-penalty", type=float, default=1.0,
+                    help="1.1 = what vLLM inherits for Qwen from generation_config.json when serving")
     a = ap.parse_args()
     from vllm import LLM, SamplingParams
 
     llm = LLM(a.model, dtype="half", max_model_len=2048, gpu_memory_utilization=a.gpu_memory_utilization)
-    sp = SamplingParams(max_tokens=a.output_tokens, temperature=0, ignore_eos=True)
+    sp = SamplingParams(max_tokens=a.output_tokens, temperature=0, ignore_eos=True,
+                        repetition_penalty=a.repetition_penalty)
     rows = []
     for n in (int(x) for x in a.batches.split(",")):
         prompts = [f"Request {i}: explain one fact about the number {i} in detail." for i in range(n)]
@@ -35,7 +38,7 @@ def main():
         out = llm.generate(prompts, sp, use_tqdm=False)
         dt = time.perf_counter() - t
         tok = sum(len(o.outputs[0].token_ids) for o in out)
-        rows.append({"batch": n, "tokens_per_s": round(tok / dt), "step_ms": round(1e3 * dt / a.output_tokens, 1)})
+        rows.append({"batch": n, "repetition_penalty": a.repetition_penalty, "tokens_per_s": round(tok / dt), "step_ms": round(1e3 * dt / a.output_tokens, 1)})
         print(rows[-1], flush=True)
     with open(a.out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))

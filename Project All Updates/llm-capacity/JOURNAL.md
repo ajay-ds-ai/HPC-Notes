@@ -360,3 +360,29 @@ changed. Mistakes stay in: they are part of the method.
   docs MBU 46 → 8% as prefill takes over. Laptop at high load: MBU 67 → 4% and MFU peaks at 12% then falls,
   i.e. neither roof is approached while throughput falls: an independent confirmation that the limit is off-GPU.
 - Report: new "Reading the results through the course's performance models" (ceilings, MFU/MBU, USL); 12 pages.
+
+## 2026-11-23: G5 timeline patterns, and a CORRECTION to the F1 diagnosis
+- **G5** `scripts/timeline_patterns.py` (Kineto traces parsed into the course's timeline patterns; nsys is not
+  installed and Ubuntu's 2021 package is too old). Our decoder, 0.5B batch 1: eager 1,260 launches per step, GPU
+  busy 18%, median gap 17 µs (launch-bound pattern); graph replay of the same 1,260 kernels: 29 launch calls,
+  GPU busy 89%, gaps only at the step-boundary host sync (f17, 2 ms zoom).
+  `scripts/profile_served.sh` traces vLLM serving N users (--profiler-config torch, /start_profile).
+- **Correction.** The vLLM trace at 256 users (penalty on) shows the GPU 99.7% busy, not waiting, with
+  element-wise penalty kernels taking 20–58 ms per call; the same `gt` over [256 × 151,937] int64 takes 2.05 ms
+  on an empty GPU (28×). The decisive test removed the front end entirely: **offline engine + repetition
+  penalty 1.1: batch 128 → 29 ms/step, batch 256 → 345 ms/step (37 ms without the penalty)**, with device memory
+  at 3,944 of 4,096 MiB. The cliff is in the GPU engine. Device memory reads ~3.92 GB at every load level in
+  every run (vLLM pool + CUDA graphs + context + display); a smaller vLLM pool (0.60, 0.45) did not lower the
+  peak because the allocator fills the headroom with sampling/penalty temporaries (n × vocab per step).
+  Most consistent explanation: the Windows/WSL driver's system-memory fallback backs allocations beyond VRAM
+  with host RAM, so kernels touching spilled temporaries run at PCIe speed (busy but starved GPU, falling power,
+  engine thread spinning in synchronize, hence one core at 98%). Not directly proven (WSL exposes no spill
+  counters); a direct test is to set "CUDA - Sysmem Fallback Policy: Prefer No Sysmem Fallback" in the NVIDIA
+  Control Panel (expect an OOM instead of the slowdown).
+- What stands: the inherited penalty finding (3.4× at 256 users), the quiet / API-server null results, the
+  F1 falsification, the planner-term blind scores. What changes: the mechanism (memory spill in the GPU engine,
+  not CPU front-end saturation); the planner term is renamed a "serving-path term" (a description, not a
+  mechanism); the MFU/MBU reading ("off-GPU") is corrected to "busy but starved kernels". Without the
+  penalty a smaller residual (3–5× over offline above ~100 streams) is still unattributed.
+- Report rewritten accordingly (the wrong first reading is kept as part of the method). E14 on the Linux T4
+  (15 GB, no WSL) is now also a test of the spill explanation: no cliff expected there.
