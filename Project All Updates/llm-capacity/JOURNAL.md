@@ -422,3 +422,16 @@ changed. Mistakes stay in: they are part of the method.
   (no-penalty server 10.48; registered "within 15%": met, 11% below), iteration at ~250 streams 466 → 194 ms
   (registered ≤ 171: missed by 13%); 16–64 users "unchanged within 10%": missed upward (64 users 13.75 → 18.97;
   1 repeat). The served-vs-offline residual without any penalty (54–194 ms vs 18–35 ms) remains open.
+
+## 2026-11-23: L6 number formats, L5 PCIe and overlap (laptop; T4 halves in session 4)
+- **L6 expected:** tensor cores 8–16× over FP32 (lecture). **Measured** (laptop, 4096³): FP16 17.3, BF16 17.3,
+  TF32 8.7, FP32 4.5 TFLOP/s → 3.9×. **Lesson:** GeForce Ampere tensor cores run FP16 with FP32 accumulate at half
+  rate, so consumer parts gain less; the 8–16× is a datacentre figure. Also: the same FP16 GEMM read 14.6 and
+  17.3 TFLOP/s in one run (clock ramp), so ceilings are maxima over repeats. T4 (no BF16/TF32 tensor cores) in X_ceilings.
+- **L5 expected:** pinned memory roughly doubles copy bandwidth; overlap hides the shorter operation. **Measured:**
+  PCIe 6.6 GB/s both ways; pinned helps only small copies (1 MiB 4.1 → 6.5 GB/s; 512 MiB 6.57 vs 6.68), so WSL's
+  pin_memory=False costs little for large transfers; a 40 ms copy and a 42 ms GEMM on two streams take 44 ms
+  instead of 81 (92% overlap). **Cross-check:** the spilled `gt` (~350 MB in 48 ms = 7.3 GB/s) ran at PCIe speed,
+  closing the spill argument quantitatively. T4 half in session 4 (`X_pcie`).
+- Session 4 launch list: E9_model_size E10_kv_dtype E11_two_gpus E12_profile E14_planner_mix X_ceilings
+  X_allreduce X_spill X_pcie.

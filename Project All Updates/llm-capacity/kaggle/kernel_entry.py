@@ -146,6 +146,8 @@ def main():
         sh(f"python scripts/ceilings.py --model Qwen/Qwen2.5-1.5B-Instruct --out {WORK}/results/ceilings_t4.csv", cwd=root)
     if "X_spill" in ONLY.split():  # control for the laptop's WSL sysmem-fallback finding: expect OOM, not spill
         sh(f"python scripts/spill_test.py --max-blocks 60 --out {WORK}/results/spill_test_t4.json", cwd=root)
+    if "X_pcie" in ONLY.split():  # L5: PCIe bandwidth, pinned vs pageable, copy/compute overlap on the T4
+        sh(f"python scripts/pcie_overlap.py --out {WORK}/results/pcie_overlap_t4.csv", cwd=root)
     if "X_allreduce" in ONLY.split():
         sh("nvidia-smi topo -m")
         sh(f"python scripts/allreduce_bench.py --out {WORK}/results/allreduce_t4.csv", cwd=root)

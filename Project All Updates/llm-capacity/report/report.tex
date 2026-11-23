@@ -691,6 +691,14 @@ anatomy. Removing the inherited repetition penalty divides $\kappa$ by three and
 users: in USL terms the penalty acts as a coherency cost, mechanically through memory spill. With the penalty on, USL fits the laptop curve poorly
 (26\% error): the collapse is steeper than USL's $N^2$ term. Peaks beyond the measured range are extrapolations.
 
+\emph{Number formats and the PCIe link.} On the laptop (Ampere) FP16 and BF16 GEMMs both reach
+17.3\,TFLOP/s on tensor cores, TF32 8.7 and plain FP32 4.5: tensor cores give 3.9$\times$ here, less than the
+8--16$\times$ quoted for datacentre parts, because GeForce tensor cores run FP16 at half rate with FP32
+accumulation. Session~4 repeats this on the T4, which has no BF16 or TF32 tensor cores. The laptop's PCIe link
+carries 6.6\,GB/s each way. Pinned host memory matters only for small copies (1\,MiB: 4.1 to 6.5\,GB/s). A copy
+and a GEMM of equal length overlap 92\% on two CUDA streams. The link speed also closes the spill argument
+quantitatively: the spilled kernel above moved about 350\,MB in 48\,ms, i.e.\ 7.3\,GB/s, the speed of PCIe.
+
 \emph{Timeline patterns} (Fig.~\ref{fig:timeline17}). The course's diagnostic table maps what a timeline
 shows to a cause. We measured those patterns from PyTorch-profiler traces (\texttt{scripts/timeline\_patterns.py};
 Nsight Systems is not available under WSL here). Our eager decoder issues 1,260 kernel launches per step and

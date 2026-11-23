@@ -66,6 +66,18 @@ def main():
     rows = []
     for s in (1024, 2048, 4096, 4095, 4097, 4160, 8192):
         rows.append(gemm_row("gemm", s, s, s))
+    # L6: number formats vs hardware. FP16 runs on tensor cores on both GPUs; BF16 and TF32 tensor-core paths
+    # exist on Ampere (sm_86) but not Turing (sm_75); FP32 without TF32 uses the ordinary CUDA cores.
+    for label, dtype, tf32 in (("fp16", torch.float16, False), ("bf16", torch.bfloat16, False),
+                               ("tf32", torch.float32, True), ("fp32", torch.float32, False)):
+        torch.backends.cuda.matmul.allow_tf32 = tf32
+        try:
+            r = gemm_row(f"dtype_{label}", 4096, 4096, 4096, dtype)
+        except RuntimeError as e:  # format not supported by this GPU / library
+            r = {"kind": f"dtype_{label}", "m": 4096, "k": 4096, "n": 4096, "ms": float("nan"), "tflops": float("nan"),
+                 "gbps": float("nan"), "intensity": float("nan"), "error": str(e)[:60]}
+        rows.append(r)
+    torch.backends.cuda.matmul.allow_tf32 = False
     for b in (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048):
         rows.append(gemm_row("decode", b, spec.d_model, spec.d_ff))
     n = a.stream_mib * 2 ** 20 // 4
@@ -82,8 +94,9 @@ def main():
         r["device"] = name
         r["model"] = a.model
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    fields = list(dict.fromkeys(k for r in rows for k in r))
     with open(a.out, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w = csv.DictWriter(fh, fieldnames=fields, restval="")
         w.writeheader()
         w.writerows(rows)
     for r in rows:
