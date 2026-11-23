@@ -30,7 +30,8 @@ RUNS = ROOT / "results" / "local_rtx3050ti" / "runs"
 CASES = [("L14: as first run", "L14_planner_mix/doc0/rep0"),
          ("L14b: quiet machine", "L14b_quiet/doc0/rep0"),
          ("L14c: + 2 API servers", "L14c_api_servers/doc0-asc2/rep0"),
-         ("L14d: no inherited penalty", "L14d_no_penalty/doc0-nopenalty/rep0")]
+         ("L14d: no inherited penalty", "L14d_no_penalty/doc0-nopenalty/rep0"),
+         ("L14e: penalty, our sparse kernel", "L14e_sparse_penalty/doc0-sparse/rep0")]
 
 
 def main():
@@ -50,7 +51,8 @@ def main():
         row["Busiest core @256 (%)"] = "-" if pd.isna(busiest) else round(busiest)
         rows.append(row)
     for label, f in (("Offline engine, no penalty", "offline_decode.csv"),
-                     ("Offline engine, penalty 1.1", "offline_decode_penalty.csv")):
+                     ("Offline engine, penalty 1.1", "offline_decode_penalty.csv"),
+                     ("Offline engine, penalty 1.1, our kernel", "offline_decode_penalty_sparse.csv")):
         off = ROOT / "results" / "local_rtx3050ti" / f
         if off.exists():
             o = pd.read_csv(off).set_index("batch")

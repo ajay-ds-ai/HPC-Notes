@@ -417,3 +417,8 @@ changed. Mistakes stay in: they are part of the method.
 - **Lesson:** the bottleneck was a data-structure choice (dense histogram over the vocabulary) that turns an
   O(tokens) job into O(vocabulary) memory traffic and allocation; on a small GPU the allocation, not the FLOPs,
   is what hurts (spill). Fusion removes the intermediate tensors; sparsity removes the work.
+- **L1 served (L14e, registered before the run):** penalty on + sparse kernel injected into the engine process
+  (`kernels/site/sitecustomize.py`, active only with LLMCAP_SPARSE_PENALTY=1): 256 users 3.08 → 9.32 req/s
+  (no-penalty server 10.48; registered "within 15%": met, 11% below), iteration at ~250 streams 466 → 194 ms
+  (registered ≤ 171: missed by 13%); 16–64 users "unchanged within 10%": missed upward (64 users 13.75 → 18.97;
+  1 repeat). The served-vs-offline residual without any penalty (54–194 ms vs 18–35 ms) remains open.

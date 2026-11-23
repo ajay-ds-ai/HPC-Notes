@@ -1,0 +1,15 @@
+
+=== L14e_sparse_penalty / doc0-sparse / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031
+[L14e_sparse_penalty-doc0-sparse-r0] level L0 = 16 (closed)
+[L14e_sparse_penalty-doc0-sparse-r0] level L1 = 32 (closed)
+[L14e_sparse_penalty-doc0-sparse-r0] level L2 = 64 (closed)
+[L14e_sparse_penalty-doc0-sparse-r0] level L3 = 128 (closed)
+[L14e_sparse_penalty-doc0-sparse-r0] level L4 = 256 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      5.033     0.030     0.035    1.085    1.990         7.958       0
+        32.0      9.233     0.032     0.039    1.191    2.094         8.444       0
+        64.0     18.967     0.038     0.046    1.229    2.278         9.194       0
+       128.0     13.017     0.233     0.338    7.295   13.758        52.292       0
+       256.0      9.317     0.605     0.771   17.885   40.390       154.087       0
+[1/1] L14e_sparse_penalty/doc0-sparse/rep0: ok  (8.8 min elapsed)

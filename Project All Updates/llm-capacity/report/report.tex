@@ -597,7 +597,20 @@ starved, which explains the falling power and the engine thread spinning on its 
 A direct test confirms the mechanism (\texttt{scripts/spill\_test.py}): the 4\,GiB card accepted 7.2\,GiB of
 allocations, and the same \texttt{gt} kernel took 48\,ms on a tensor allocated after VRAM was full against 2.0\,ms
 on one inside VRAM (24$\times$). The Linux T4s should instead stop with out-of-memory; session~4 runs the same
-test there as a control, and E14 checks that the serving cliff does not appear. A smaller cost of about 3--5$\times$
+test there as a control, and E14 checks that the serving cliff does not appear.
+
+\textbf{Fixing it ourselves: a sparse, fused penalty kernel.} vLLM computes the penalties from two dense
+$n\times$vocabulary histograms and several element-wise passes over them, though only the few hundred tokens
+each request has seen matter. Our replacement (\texttt{kernels/sparse\_penalty.py}) sorts each request's
+tokens, keeps the unique ones, and applies the repetition, frequency and presence penalties to just those
+logits in one Triton program per request. It agrees with vLLM to $2\times10^{-6}$, and generated tokens are
+identical end to end (3,072 of 3,072). At 256 requests it takes 0.32\,ms instead of 18.3\,ms (56$\times$) and
+allocates 5\,MB of temporaries instead of 858\,MB (160$\times$). With it, the offline engine decodes a batch of
+256 \emph{with} the penalty in 35\,ms per step, against 345\,ms with vLLM's code and 37\,ms without any
+penalty. Served at 256 users, throughput rises from 3.1 to 9.3\,req/s, within 11\% of the no-penalty server
+(Table~\ref{tab:fediag}). The lesson is the course's memory wall in miniature: a dense data structure turned
+an $O(\text{tokens})$ job into $O(\text{vocabulary})$ memory traffic and allocation, and on a small GPU the
+allocation, not the arithmetic, was what hurt. A smaller cost of about 3--5$\times$
 over the offline engine remains without the penalty above about 100 streams; its cause is not yet separated.
 All our vLLM measurements include the default penalty, as a default deployment would, and it is the same in
 every vLLM comparison. Our Hugging Face servers apply no penalty, so the vLLM-over-HF gaps are if anything understated.
