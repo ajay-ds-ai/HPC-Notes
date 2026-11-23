@@ -446,10 +446,43 @@ engine on the T4. Replacing Triton attention with FlexAttention cuts long-prompt
 1.7--3$\times$ slower (141 vs.\ 47\,ms per token at 8 users), so long-document throughput falls
 2.8$\times$. Choose an attention kernel by its decode cost on this GPU, not its prefill speed.
 
+\textbf{Admission cap (E5).} Capping vLLM's running batch trades first-token time for per-token time. With
+8 running requests, chat throughput stops at 3.6\,req/s (predicted 3.4). Per-token time stays at 17\,ms, but at
+128 users the first token waits 34\,s. A cap of 32 stops at 9.9\,req/s (predicted 11.4), and caps of 128 and 256
+are indistinguishable at up to 128 users, as predicted.
+
+\textbf{INT4 weights (E6, H7).} AWQ 4-bit weights stream a quarter of the bytes. Single-user chat drops from
+20.8 to 8.2\,ms per token (2.5$\times$), and throughput at 64 users rises 1.3$\times$. Long documents, which are
+prefill-bound, keep their first-token capacity: 1.6 vs.\ 1.7 users under the strict SLO, 3.3 vs.\ 3.3 under the
+relaxed one. Under a 5\,s p95 latency target, however, document capacity rises 39\% (3.8 to 5.3 users), because
+the decode half of each request speeds up. H7 therefore holds for first-token SLOs and fails as registered
+for the p95 one. The price is quality: on our fixed checks, perplexity rises from 10.8 to 13.2 (+22\%), only 30\%
+of greedy answers are identical, and token overlap is 81\%.
+
+\textbf{Open-loop arrivals (E8, H9).} Under Poisson arrivals, throughput saturates near 1.4\,req/s and then
+\emph{falls} (0.84 at 2.5, 0.47 at 3\,req/s). Every arrival is admitted, so all of them decode slowly together.
+The frozen simulator predicted this collapse, though the measured one is milder. With gamma arrivals of
+CV~3, the p95-latency knee comes earlier (about 1.0 vs.\ 1.5\,req/s), as H9 predicted. Kingman's formula
+(Table~\ref{tab:kingman}), frozen before the data, fits Poisson waits at light load (0.11 vs.\ 0.12\,s at
+$\rho=0.22$). It over-predicts as load grows, because a batching engine is not one server and serves faster
+as its queue fills. Its central claim, that burstiness multiplies waiting by $(c_a^2+c_s^2)/(1+c_s^2)$, held in
+shape: we measured about $4\times$ against a predicted $5.5\times$.
+
+\begin{table}[t]
+\centering\caption{Kingman's formula (frozen before E8) vs.\ measured first-token waiting on the T4.}\label{tab:kingman}
+\resizebox{\columnwidth}{!}{\tab{t23_kingman}}
+\end{table}
+
+\textbf{Our continuous batcher, revisited.} A 512-column cache cut its single-user per-token time from 89 to
+41\,ms. That lies between the two registered outcomes (below 35\,ms confirms, above 60 falsifies): cache width
+explains about half of the excess. The rest comes from always decoding all 16 slots, which batch-size
+buckets like those of our static decoder would remove.
+
 \textbf{Blind predictions.} Before session~2 ran, we committed the simulator's predictions for every
-configuration it can represent (Table~\ref{tab:blind}). Across 49 blind configuration-levels, the median
-error is 6--8\% for throughput, 5--14\% for p95 latency and 8--11\% for per-token time. For p95 TTFT it is
-17--30\%: queueing tails are the hardest quantity to predict.
+configuration it can represent, and did the same before session~3 (Table~\ref{tab:blind}). For closed-loop
+experiments the median throughput error is 6--10\%, p95 latency 4--14\% and per-token time 8--14\%. Open-loop
+overload (E8) is harder, at 21\% for throughput, and p95 TTFT is the weakest quantity everywhere (17--66\%):
+queueing tails are the hardest thing to predict.
 
 \begin{table}[t]
 \centering\caption{Frozen predictions vs.\ measurement on the T4 (median absolute \% error).}\label{tab:blind}
@@ -538,7 +571,11 @@ Pinning server and client to separate cores changed nothing; AIPerf leaves the s
 vLLM's default of 1.0, so it measured random sampling while we decode greedily. With temperature 0 the
 two agree within $\sim$10\% on TTFT and TPOT. The remaining throughput gap is AIPerf's own: by Little's law
 it keeps 7.3 requests in flight when asked for 8, while ours keeps 8.06. A throughput figure is
-meaningless without the sampling settings and the concurrency actually achieved. \pending{T4 cross-check (E0)}
+meaningless without the sampling settings and the concurrency actually achieved. On the T4 (E0, three
+repeats each) chat agrees in per-token time within 4\%, and AIPerf's throughput is 14\% lower, the in-flight effect
+again. Its ``unique'' 1,500-token documents, however, were not unique: AIPerf draws synthetic prompts from a
+shared corpus, and vLLM's prefix cache hit 45\% of their tokens (our harness: 1\%). That inflated AIPerf's
+document throughput by 50\%. Synthetic prompts must be checked for accidental sharing before a cache is benchmarked.
 
 \begin{table*}[t]
 \centering\caption{Same vLLM server, two independent load generators (laptop, Qwen2.5-0.5B, chat, 64-token answers).}\label{tab:xcheck}

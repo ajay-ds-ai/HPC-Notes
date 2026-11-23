@@ -1,0 +1,632 @@
+[03:43:09] code at /kaggle/input/llm-capacity-code/stage/llm-capacity
+[03:44:03] $ nvidia-smi; nvidia-smi --query-gpu=name,driver_version,power.limit,clocks.max.sm,clocks.max.mem --format=csv > /kaggle/working/results/nvidia_smi_20261123_0344.csv
+Mon Nov 23 03:44:03 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   45C    P8             12W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |
+| N/A   42C    P8             12W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+[03:44:04] exit 0
+[03:44:04] $ pip install -q vllm==0.33.0 2>&1 | tail -5
+cuml-cu13 26.6.0 requires numba<0.65.0,>=0.60.0, but you have numba 0.65.0 which is incompatible.
+cudf-cu13 26.6.0 requires numba<0.65.0,>=0.60.0, but you have numba 0.65.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-api<=1.42.1,>=1.39, but you have opentelemetry-api 1.45.2 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-sdk<=1.42.1,>=1.39, but you have opentelemetry-sdk 1.45.2 which is incompatible.
+[03:48:16] exit 0
+[03:48:16] $ python -c "import vllm, torch, transformers; print('vllm', vllm.__version__, 'torch', torch.__version__, 'transformers', transformers.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.device_count())"
+vllm 0.33.0 torch 2.14.0+cu130 transformers 5.20.2 cuda True 2
+[03:48:42] exit 0
+[03:48:42] $ pip freeze > /kaggle/working/results/requirements_frozen_20261123_0348.txt
+[03:48:44] exit 0
+[03:48:44] $ python -m pytest -q tests 2>&1 | tail -15
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+  /usr/local/lib/python3.13/dist-packages/matplotlib/_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+    parser.resetCache()
+
+tests/test_harness.py::test_scaling_analysis_on_synthetic_e11
+  /usr/local/lib/python3.13/dist-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+21 passed, 14 warnings in 37.78s
+[03:49:26] exit 0
+[03:49:26] $ python scripts/graph_decode_check.py --model Qwen/Qwen2.5-0.5B-Instruct --max-len 1024 --steps 24 --out /kaggle/working/results/graph_decode_check_t4.csv 2>&1 | grep -vE 'Loading weights' | tail -8
+graph vs same decoder eager: 100.0% of greedy tokens identical (bucket (8, 512), 5 real rows)
+graph vs independent greedy reference (dynamic cache, unpadded): 100.0% identical
+sample: A KVS (Key-Value Store) is a type of data storage that uses a hash table to stor
+B= 1: eager  23.44  graph+1024-cache  10.65  graph+512-cache   9.43 ms/step   (2.2x, 2.5x)
+B= 2: eager  26.25  graph+1024-cache  11.12  graph+512-cache   9.70 ms/step   (2.4x, 2.7x)
+B= 4: eager  26.45  graph+1024-cache  12.85  graph+512-cache  10.67 ms/step   (2.1x, 2.5x)
+B= 8: eager  27.48  graph+1024-cache  16.74  graph+512-cache  13.09 ms/step   (1.6x, 2.1x)
+B=16: eager  27.68  graph+1024-cache  25.39  graph+512-cache  17.88 ms/step   (1.1x, 1.5x)
+[03:50:02] exit 0
+[03:50:02] $ python scripts/continuous_batching_check.py Qwen/Qwen2.5-0.5B-Instruct 2>&1 | grep -vE 'Loading weights' | tail -4
+capture=False: 1 compactions, up to 4 concurrent; tokens identical per request: [100, 100, 100, 100, 100, 100, 100, 100]
+capture=True: 1 compactions, up to 4 concurrent; tokens identical per request: [100, 100, 100, 100, 100, 100, 100, 100]
+OK: every request decoded exactly as it would alone
+[03:50:37] exit 0
+[03:50:37] $ pip install -q virtualenv && python -m virtualenv -q /kaggle/aiperf_env && /kaggle/aiperf_env/bin/pip install -q aiperf 2>&1 | tail -2
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+[03:52:09] exit 0
+[03:52:09] $ /kaggle/aiperf_env/bin/aiperf --version
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+0.14.0
+[03:52:09] exit 0
+[03:52:09] $ python scripts/run_matrix.py configs/experiments.json --only E5_max_num_seqs E6_quantisation E8_open_loop E0_repro:aiperf-cacheON-unique,aiperf-chat E2_baseline_ladder:hf-cb16-graphs-chat-L512
+
+=== E0_repro / aiperf-cacheON-unique / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E0_repro-aiperf-cacheON-unique-r0] level L0 = 1 (closed) via AIPerf
+[E0_repro-aiperf-cacheON-unique-r0] level L1 = 4 (closed) via AIPerf
+[E0_repro-aiperf-cacheON-unique-r0] level L2 = 8 (closed) via AIPerf
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.333     0.585     0.958    2.711    3.064        16.700       0
+         4.0      0.978     0.617     2.396    4.083    5.115        23.509       0
+         8.0      1.600     0.162     2.446    3.548    8.204        33.193       0
+[1/39] E0_repro/aiperf-cacheON-unique/rep0: ok  (6.8 min elapsed)
+
+=== E8_open_loop / bursty-cv3 / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E8_open_loop-bursty-cv3-r1] level L0 = 0.5 (open)
+[E8_open_loop-bursty-cv3-r1] level L1 = 1 (open)
+[E8_open_loop-bursty-cv3-r1] level L2 = 1.5 (open)
+[E8_open_loop-bursty-cv3-r1] level L3 = 2 (open)
+[E8_open_loop-bursty-cv3-r1] level L4 = 2.5 (open)
+[E8_open_loop-bursty-cv3-r1] level L5 = 3 (open)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         0.5      0.350     0.625     1.620    5.135    6.301        35.772       0
+         1.0      0.917     1.260     4.751    8.830   15.459        58.097       0
+         1.5      1.483     1.471     3.012   16.162   24.057       106.700       0
+         2.0      0.583     5.932    12.286   36.440   42.027       204.871       0
+         2.5      1.317     4.197     8.605   29.967   37.870       199.478       0
+         3.0      0.000    10.312    18.255   65.479   82.849       417.720       0
+[2/39] E8_open_loop/bursty-cv3/rep1: ok  (18.0 min elapsed)
+
+=== E5_max_num_seqs / seqs32 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 32
+[E5_max_num_seqs-seqs32-r0] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs32-r0] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs32-r0] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.422     0.096     0.109    2.461    2.507        18.683       0
+        64.0      9.956     3.444     3.534    6.737    6.920        26.046       0
+       128.0      9.667    10.275    10.382   13.616   13.713        26.114       0
+[3/39] E5_max_num_seqs/seqs32/rep0: ok  (23.1 min elapsed)
+
+=== E8_open_loop / poisson / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E8_open_loop-poisson-r1] level L0 = 0.5 (open)
+[E8_open_loop-poisson-r1] level L1 = 1 (open)
+[E8_open_loop-poisson-r1] level L2 = 1.5 (open)
+[E8_open_loop-poisson-r1] level L3 = 2 (open)
+[E8_open_loop-poisson-r1] level L4 = 2.5 (open)
+[E8_open_loop-poisson-r1] level L5 = 3 (open)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         0.5      0.500     0.610     0.970    3.694    4.973        24.511       0
+         1.0      1.017     0.614     0.966    4.546    7.125        34.437       0
+         1.5      1.400     0.672     1.812   11.140   13.447        75.738       1
+         2.0      1.317     0.807     2.623   21.979   27.701       135.967       0
+         2.5      1.133     1.328     2.897   32.370   42.743       231.774       0
+         3.0      0.350     4.258     6.749   55.334   76.749       406.915       0
+[4/39] E8_open_loop/poisson/rep1: ok  (33.6 min elapsed)
+
+=== E6_quantisation / fp16-doc / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-fp16-doc-r0] level L0 = 1 (closed)
+[E6_quantisation-fp16-doc-r0] level L1 = 4 (closed)
+[E6_quantisation-fp16-doc-r0] level L2 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.333     0.581     0.593    2.860    3.119        18.254       0
+         4.0      0.800     1.606     2.384    4.995    5.111        26.920       0
+         8.0      0.911     1.684     2.641    7.909    8.546        48.065       0
+[5/39] E6_quantisation/fp16-doc/rep0: ok  (37.9 min elapsed)
+
+=== E8_open_loop / bursty-cv3 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E8_open_loop-bursty-cv3-r0] level L0 = 0.5 (open)
+[E8_open_loop-bursty-cv3-r0] level L1 = 1 (open)
+[E8_open_loop-bursty-cv3-r0] level L2 = 1.5 (open)
+[E8_open_loop-bursty-cv3-r0] level L3 = 2 (open)
+[E8_open_loop-bursty-cv3-r0] level L4 = 2.5 (open)
+[E8_open_loop-bursty-cv3-r0] level L5 = 3 (open)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         0.5      0.050     0.735     1.173    3.561    3.618        19.446       0
+         1.0      0.483     4.126    14.473   27.413   29.719       123.186       0
+         1.5      1.750     2.136     5.075   16.598   24.851       112.944       2
+         2.0      0.667     3.539     7.565   34.710   50.673       240.954       0
+         2.5      0.250    13.834    28.461   75.070   85.410       461.473       0
+         3.0      0.033    12.813    34.879   83.285  101.536       525.960       0
+[6/39] E8_open_loop/bursty-cv3/rep0: ok  (49.7 min elapsed)
+
+=== E6_quantisation / fp16-doc / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-fp16-doc-r2] level L0 = 1 (closed)
+[E6_quantisation-fp16-doc-r2] level L1 = 4 (closed)
+[E6_quantisation-fp16-doc-r2] level L2 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.333     0.583     0.593    2.828    3.111        18.135       0
+         4.0      0.800     1.505     2.378    4.965    5.202        27.332       0
+         8.0      0.911     1.681     2.212    7.813    7.945        48.352       0
+[7/39] E6_quantisation/fp16-doc/rep2: ok  (54.0 min elapsed)
+
+=== E5_max_num_seqs / seqs32 / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 32
+[E5_max_num_seqs-seqs32-r2] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs32-r2] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs32-r2] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.489     0.067     0.072    2.482    2.530        18.995       0
+        64.0      9.956     3.458     3.561    6.779    6.972        26.149       0
+       128.0      9.889    10.332    10.470   13.670   13.813        26.130       0
+[8/39] E5_max_num_seqs/seqs32/rep2: ok  (58.6 min elapsed)
+
+=== E5_max_num_seqs / seqs32 / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 32
+[E5_max_num_seqs-seqs32-r1] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs32-r1] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs32-r1] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.400     0.065     0.074    2.505    2.554        19.143       0
+        64.0      9.956     3.401     3.547    6.656    6.929        25.805       0
+       128.0      9.956    10.362    10.452   13.678   13.776        26.035       0
+[9/39] E5_max_num_seqs/seqs32/rep1: ok  (63.2 min elapsed)
+
+=== E5_max_num_seqs / seqs256 / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 256
+[E5_max_num_seqs-seqs256-r2] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs256-r2] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs256-r2] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.289     0.067     0.075    2.518    2.580        19.301       0
+        64.0     14.222     0.120     0.137    4.286    4.359        32.762       0
+       128.0     19.911     0.235     0.261    6.253    6.349        47.263       0
+[10/39] E5_max_num_seqs/seqs256/rep2: ok  (67.5 min elapsed)
+
+=== E2_baseline_ladder / hf-cb16-graphs-chat-L512 / rep1
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching continuous --max-batch 16 --cuda-graphs --max-model-len 512 --port 8000
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r1] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r1] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r1] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r1] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.200     0.034     0.037    4.315    9.861        40.755       0
+         4.0      0.800     0.075     0.077    4.805    8.661        42.352       0
+        16.0      2.467     0.077     0.109    6.342   11.290        46.225       0
+        32.0      2.533     6.347     7.827   12.308   17.714        46.205       0
+[11/39] E2_baseline_ladder/hf-cb16-graphs-chat-L512/rep1: ok  (72.5 min elapsed)
+
+=== E0_repro / aiperf-chat / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E0_repro-aiperf-chat-r2] level L0 = 1 (closed) via AIPerf
+[E0_repro-aiperf-chat-r2] level L1 = 8 (closed) via AIPerf
+[E0_repro-aiperf-chat-r2] level L2 = 32 (closed) via AIPerf
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.378     0.035     0.051    2.499    2.781        19.305       0
+         8.0      3.200     0.082     0.144    2.288    2.373        17.347       0
+        32.0      8.533     0.116     0.172    3.432    3.501        25.982       0
+[12/39] E0_repro/aiperf-chat/rep2: ok  (77.7 min elapsed)
+
+=== E5_max_num_seqs / seqs8 / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 8
+[E5_max_num_seqs-seqs8-r1] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs8-r1] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs8-r1] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      3.578     2.255     2.288    4.430    4.490        17.121       0
+        64.0      3.556    15.529    15.970   17.683   18.136        17.025       0
+       128.0      3.556    33.458    33.749   35.619   35.916        17.013       0
+[13/39] E5_max_num_seqs/seqs8/rep1: ok  (83.4 min elapsed)
+
+=== E0_repro / aiperf-cacheON-unique / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E0_repro-aiperf-cacheON-unique-r1] level L0 = 1 (closed) via AIPerf
+[E0_repro-aiperf-cacheON-unique-r1] level L1 = 4 (closed) via AIPerf
+[E0_repro-aiperf-cacheON-unique-r1] level L2 = 8 (closed) via AIPerf
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.311     0.591     0.718    2.858    3.058        17.878       0
+         4.0      0.889     0.616     2.287    3.832    5.228        24.742       0
+         8.0      1.600     0.150     1.900    3.534    8.040        32.151       0
+[14/39] E0_repro/aiperf-cacheON-unique/rep1: ok  (88.9 min elapsed)
+
+=== E6_quantisation / fp16-doc / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-fp16-doc-r1] level L0 = 1 (closed)
+[E6_quantisation-fp16-doc-r1] level L1 = 4 (closed)
+[E6_quantisation-fp16-doc-r1] level L2 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.333     0.582     0.593    2.832    3.109        18.060       0
+         4.0      0.800     1.604     2.399    4.999    5.128        26.963       0
+         8.0      0.911     1.682     2.414    7.783    7.960        47.657       0
+[15/39] E6_quantisation/fp16-doc/rep1: ok  (93.2 min elapsed)
+
+=== E6_quantisation / fp16-chat / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-fp16-chat-r0] level L0 = 1 (closed)
+[E6_quantisation-fp16-chat-r0] level L1 = 16 (closed)
+[E6_quantisation-fp16-chat-r0] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.378     0.033     0.035    2.579    2.904        20.165       0
+        16.0      6.378     0.068     0.077    2.543    2.646        19.663       0
+        64.0     14.222     0.121     0.135    4.302    4.359        32.874       0
+[16/39] E6_quantisation/fp16-chat/rep0: ok  (97.6 min elapsed)
+
+=== E6_quantisation / fp16-chat / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-fp16-chat-r2] level L0 = 1 (closed)
+[E6_quantisation-fp16-chat-r2] level L1 = 16 (closed)
+[E6_quantisation-fp16-chat-r2] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.378     0.032     0.035    2.684    3.036        21.137       0
+        16.0      6.400     0.066     0.075    2.538    2.616        19.565       0
+        64.0     14.222     0.123     0.145    4.326    4.368        32.962       0
+[17/39] E6_quantisation/fp16-chat/rep2: ok  (102.1 min elapsed)
+
+=== E6_quantisation / fp16-chat / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-fp16-chat-r1] level L0 = 1 (closed)
+[E6_quantisation-fp16-chat-r1] level L1 = 16 (closed)
+[E6_quantisation-fp16-chat-r1] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.378     0.032     0.035    2.670    3.017        20.987       0
+        16.0      6.400     0.067     0.082    2.538    2.601        19.526       0
+        64.0     14.222     0.121     0.131    4.295    4.342        32.814       0
+[18/39] E6_quantisation/fp16-chat/rep1: ok  (106.5 min elapsed)
+
+=== E5_max_num_seqs / seqs128 / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 128
+[E5_max_num_seqs-seqs128-r2] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs128-r2] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs128-r2] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.378     0.067     0.076    2.513    2.572        19.295       0
+        64.0     14.222     0.122     0.132    4.255    4.341        32.590       0
+       128.0     19.911     0.236     0.267    6.236    6.355        47.168       0
+[19/39] E5_max_num_seqs/seqs128/rep2: ok  (111.5 min elapsed)
+
+=== E2_baseline_ladder / hf-cb16-graphs-chat-L512 / rep2
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching continuous --max-batch 16 --cuda-graphs --max-model-len 512 --port 8000
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r2] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r2] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r2] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r2] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.178     0.035     0.036    6.506    9.604        40.968       0
+         4.0      0.667     0.075     0.077    6.403    9.887        42.267       0
+        16.0      2.511     0.078     0.111    6.085   11.377        46.224       0
+        32.0      2.533     6.441     8.440   12.537   17.915        46.362       0
+[20/39] E2_baseline_ladder/hf-cb16-graphs-chat-L512/rep2: ok  (116.6 min elapsed)
+
+=== E8_open_loop / poisson / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E8_open_loop-poisson-r0] level L0 = 0.5 (open)
+[E8_open_loop-poisson-r0] level L1 = 1 (open)
+[E8_open_loop-poisson-r0] level L2 = 1.5 (open)
+[E8_open_loop-poisson-r0] level L3 = 2 (open)
+[E8_open_loop-poisson-r0] level L4 = 2.5 (open)
+[E8_open_loop-poisson-r0] level L5 = 3 (open)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         0.5      0.583     0.578     0.988    3.564    5.884        26.051       0
+         1.0      0.633     0.585     0.767    3.322    4.517        23.942       0
+         1.5      1.400     0.785     2.691   10.931   20.949        80.620       0
+         2.0      1.683     0.914     2.525   17.995   23.960       133.529       0
+         2.5      0.033     2.141     4.155   47.682   65.379       345.555       0
+         3.0      0.550     2.179     4.857   50.107   70.539       376.982       0
+[21/39] E8_open_loop/poisson/rep0: ok  (127.0 min elapsed)
+
+=== E0_repro / aiperf-chat / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E0_repro-aiperf-chat-r0] level L0 = 1 (closed) via AIPerf
+[E0_repro-aiperf-chat-r0] level L1 = 8 (closed) via AIPerf
+[E0_repro-aiperf-chat-r0] level L2 = 32 (closed) via AIPerf
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.378     0.034     0.050    2.419    2.703        18.793       0
+         8.0      3.200     0.076     0.117    2.298    2.368        17.448       0
+        32.0      8.533     0.135     0.186    3.436    3.532        25.977       0
+[22/39] E0_repro/aiperf-chat/rep0: ok  (132.2 min elapsed)
+
+=== E8_open_loop / bursty-cv3 / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E8_open_loop-bursty-cv3-r2] level L0 = 0.5 (open)
+[E8_open_loop-bursty-cv3-r2] level L1 = 1 (open)
+[E8_open_loop-bursty-cv3-r2] level L2 = 1.5 (open)
+[E8_open_loop-bursty-cv3-r2] level L3 = 2 (open)
+[E8_open_loop-bursty-cv3-r2] level L4 = 2.5 (open)
+[E8_open_loop-bursty-cv3-r2] level L5 = 3 (open)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         0.5      0.567     0.888     1.613    4.813    7.354        32.859       0
+         1.0      1.267     1.215     3.502   15.337   23.914       104.584       0
+         1.5      1.633     2.580     6.395   34.560   42.639       217.332       0
+         2.0      0.583     2.651     7.418   27.949   40.103       170.951       0
+         2.5      1.650     3.408     9.294   17.308   19.048        83.632       0
+         3.0      1.133     3.166     6.554   25.308   35.853       178.218       0
+[23/39] E8_open_loop/bursty-cv3/rep2: ok  (142.4 min elapsed)
+
+=== E5_max_num_seqs / seqs8 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 8
+[E5_max_num_seqs-seqs8-r0] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs8-r0] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs8-r0] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      3.556     2.259     2.293    4.432    4.494        17.092       0
+        64.0      3.556    15.558    15.987   17.719   18.176        17.035       0
+       128.0      3.556    33.478    33.805   35.644   35.988        17.106       0
+[24/39] E5_max_num_seqs/seqs8/rep0: ok  (147.5 min elapsed)
+
+=== E0_repro / aiperf-chat / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E0_repro-aiperf-chat-r1] level L0 = 1 (closed) via AIPerf
+[E0_repro-aiperf-chat-r1] level L1 = 8 (closed) via AIPerf
+[E0_repro-aiperf-chat-r1] level L2 = 32 (closed) via AIPerf
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.378     0.035     0.053    2.507    2.878        19.718       0
+         8.0      3.200     0.079     0.142    2.273    2.361        17.312       0
+        32.0      8.533     0.122     0.196    3.449    3.544        25.989       0
+[25/39] E0_repro/aiperf-chat/rep1: ok  (152.7 min elapsed)
+
+=== E8_open_loop / poisson / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E8_open_loop-poisson-r2] level L0 = 0.5 (open)
+[E8_open_loop-poisson-r2] level L1 = 1 (open)
+[E8_open_loop-poisson-r2] level L2 = 1.5 (open)
+[E8_open_loop-poisson-r2] level L3 = 2 (open)
+[E8_open_loop-poisson-r2] level L4 = 2.5 (open)
+[E8_open_loop-poisson-r2] level L5 = 3 (open)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         0.5      0.417     0.094     0.697    3.105    4.048        21.828       0
+         1.0      1.033     0.619     1.531    5.418   12.381        46.110       0
+         1.5      1.500     0.628     1.604    7.871   11.453        55.073       0
+         2.0      1.117     1.597     3.388   35.747   46.418       248.663       0
+         2.5      1.350     1.281     2.676   28.896   37.452       208.937       0
+         3.0      0.500     5.257     8.856   57.215   72.063       395.531       0
+[26/39] E8_open_loop/poisson/rep2: ok  (163.1 min elapsed)
+
+=== E2_baseline_ladder / hf-cb16-graphs-chat-L512 / rep0
+$ python servers/hf_baseline_server.py --model Qwen/Qwen2.5-1.5B-Instruct --batching continuous --max-batch 16 --cuda-graphs --max-model-len 512 --port 8000
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r0] level L0 = 1 (closed)
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r0] level L1 = 4 (closed)
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r0] level L2 = 16 (closed)
+[E2_baseline_ladder-hf-cb16-graphs-chat-L512-r0] level L3 = 32 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.178     0.034     0.036    5.377    9.578        40.729       0
+         4.0      0.689     0.075     0.078    5.514   10.607        42.082       0
+        16.0      2.622     0.077     0.110    5.920   11.103        46.194       0
+        32.0      2.711     5.744     8.322   11.523   17.238        46.783       0
+[27/39] E2_baseline_ladder/hf-cb16-graphs-chat-L512/rep0: ok  (168.2 min elapsed)
+
+=== E5_max_num_seqs / seqs256 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 256
+[E5_max_num_seqs-seqs256-r0] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs256-r0] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs256-r0] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.311     0.067     0.075    2.518    2.578        19.296       0
+        64.0     14.222     0.121     0.134    4.284    4.348        32.746       0
+       128.0     19.911     0.224     0.279    6.256    6.317        47.237       0
+[28/39] E5_max_num_seqs/seqs256/rep0: ok  (172.6 min elapsed)
+
+=== E5_max_num_seqs / seqs8 / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 8
+[E5_max_num_seqs-seqs8-r2] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs8-r2] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs8-r2] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      3.556     2.259     2.301    4.436    4.517        17.149       0
+        64.0      3.556    15.530    15.861   17.685   18.040        16.997       0
+       128.0      3.556    33.376    33.748   35.553   35.907        17.091       0
+[29/39] E5_max_num_seqs/seqs8/rep2: ok  (177.7 min elapsed)
+
+=== E5_max_num_seqs / seqs128 / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 128
+[E5_max_num_seqs-seqs128-r0] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs128-r0] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs128-r0] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.356     0.067     0.078    2.529    2.592        19.385       0
+        64.0     14.222     0.119     0.154    4.266    4.307        32.566       0
+       128.0     19.911     0.225     0.284    6.266    6.333        47.264       0
+[30/39] E5_max_num_seqs/seqs128/rep0: ok  (182.0 min elapsed)
+
+=== E6_quantisation / awq-doc / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct-AWQ --quantization awq --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-awq-doc-r0] level L0 = 1 (closed)
+[E6_quantisation-awq-doc-r0] level L1 = 4 (closed)
+[E6_quantisation-awq-doc-r0] level L2 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.533     0.616     0.637    1.838    1.894         9.655       0
+         4.0      0.978     1.736     2.420    3.976    4.027        18.520       0
+         8.0      1.067     2.893     3.645    7.102    7.662        35.535       0
+[31/39] E6_quantisation/awq-doc/rep0: ok  (187.5 min elapsed)
+
+=== E5_max_num_seqs / seqs256 / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 256
+[E5_max_num_seqs-seqs256-r1] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs256-r1] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs256-r1] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.222     0.071     0.081    2.535    2.621        19.482       0
+        64.0     14.222     0.117     0.133    4.249    4.280        32.482       0
+       128.0     19.911     0.221     0.254    6.190    6.276        46.867       0
+[32/39] E5_max_num_seqs/seqs256/rep1: ok  (191.9 min elapsed)
+
+=== E6_quantisation / awq-chat / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct-AWQ --quantization awq --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-awq-chat-r1] level L0 = 1 (closed)
+[E6_quantisation-awq-chat-r1] level L1 = 16 (closed)
+[E6_quantisation-awq-chat-r1] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.933     0.025     0.032    1.080    1.104         8.273       0
+        16.0     10.667     0.040     0.052    1.484    1.498        11.349       0
+        64.0     18.489     0.109     0.117    3.529    3.562        26.822       0
+[33/39] E6_quantisation/awq-chat/rep1: ok  (196.3 min elapsed)
+
+=== E6_quantisation / awq-doc / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct-AWQ --quantization awq --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-awq-doc-r1] level L0 = 1 (closed)
+[E6_quantisation-awq-doc-r1] level L1 = 4 (closed)
+[E6_quantisation-awq-doc-r1] level L2 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.533     0.616     0.639    1.854    1.898         9.717       0
+         4.0      0.978     1.740     2.426    3.974    4.001        18.507       0
+         8.0      1.067     2.776     3.338    7.094    7.152        35.851       0
+[34/39] E6_quantisation/awq-doc/rep1: ok  (200.8 min elapsed)
+
+=== E6_quantisation / awq-doc / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct-AWQ --quantization awq --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-awq-doc-r2] level L0 = 1 (closed)
+[E6_quantisation-awq-doc-r2] level L1 = 4 (closed)
+[E6_quantisation-awq-doc-r2] level L2 = 8 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.533     0.615     0.638    1.850    1.894         9.701       0
+         4.0      0.978     1.630     2.418    3.982    4.007        18.582       0
+         8.0      1.067     3.030     3.709    7.085    7.136        35.184       0
+[35/39] E6_quantisation/awq-doc/rep2: ok  (205.3 min elapsed)
+
+=== E5_max_num_seqs / seqs128 / rep1
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000 --max-num-seqs 128
+[E5_max_num_seqs-seqs128-r1] level L0 = 16 (closed)
+[E5_max_num_seqs-seqs128-r1] level L1 = 64 (closed)
+[E5_max_num_seqs-seqs128-r1] level L2 = 128 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      6.267     0.068     0.074    2.526    2.602        19.384       0
+        64.0     14.222     0.123     0.140    4.258    4.308        32.527       0
+       128.0     19.911     0.232     0.259    6.284    6.322        47.317       0
+[36/39] E5_max_num_seqs/seqs128/rep1: ok  (209.7 min elapsed)
+
+=== E0_repro / aiperf-cacheON-unique / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E0_repro-aiperf-cacheON-unique-r2] level L0 = 1 (closed) via AIPerf
+[E0_repro-aiperf-cacheON-unique-r2] level L1 = 4 (closed) via AIPerf
+[E0_repro-aiperf-cacheON-unique-r2] level L2 = 8 (closed) via AIPerf
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.311     0.594     0.723    2.897    3.137        18.221       0
+         4.0      0.889     0.620     1.706    3.874    5.160        24.962       0
+         8.0      1.600     0.137     2.994    3.522    8.653        31.961       0
+[37/39] E0_repro/aiperf-cacheON-unique/rep2: ok  (215.0 min elapsed)
+
+=== E6_quantisation / awq-chat / rep2
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct-AWQ --quantization awq --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-awq-chat-r2] level L0 = 1 (closed)
+[E6_quantisation-awq-chat-r2] level L1 = 16 (closed)
+[E6_quantisation-awq-chat-r2] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.933     0.024     0.029    1.064    1.094         8.191       0
+        16.0     10.711     0.040     0.053    1.487    1.514        11.383       0
+        64.0     18.467     0.107     0.117    3.541    3.569        26.896       0
+[38/39] E6_quantisation/awq-chat/rep2: ok  (219.5 min elapsed)
+
+=== E6_quantisation / awq-chat / rep0
+$ vllm serve Qwen/Qwen2.5-1.5B-Instruct-AWQ --quantization awq --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port 8000
+[E6_quantisation-awq-chat-r0] level L0 = 1 (closed)
+[E6_quantisation-awq-chat-r0] level L1 = 16 (closed)
+[E6_quantisation-awq-chat-r0] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+         1.0      0.933     0.024     0.026    1.070    1.098         8.241       0
+        16.0     10.667     0.041     0.054    1.484    1.501        11.347       0
+        64.0     18.489     0.103     0.123    3.536    3.566        26.835       0
+[39/39] E6_quantisation/awq-chat/rep0: ok  (223.9 min elapsed)
+[07:36:06] exit 0
+[07:36:06] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:06] exit 7
+[07:36:11] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:11] exit 7
+[07:36:16] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:16] exit 7
+[07:36:21] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:21] exit 7
+[07:36:26] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:27] exit 7
+[07:36:32] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:32] exit 7
+[07:36:37] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:37] exit 7
+[07:36:42] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:42] exit 7
+[07:36:47] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:47] exit 7
+[07:36:52] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:52] exit 7
+[07:36:57] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:36:57] exit 7
+[07:37:02] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:37:02] exit 7
+[07:37:07] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:37:07] exit 7
+[07:37:12] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:37:12] exit 0
+[07:37:12] $ python scripts/quality_check.py --model Qwen/Qwen2.5-1.5B-Instruct  --out /kaggle/working/results/quality/quality_fp16.json
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "perplexity": 10.828712723595816
+}
+[07:37:18] exit 0
+[07:37:28] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:37:28] exit 7
+[07:37:33] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:37:33] exit 7
+[07:37:38] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:37:38] exit 7
+[07:37:43] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:37:43] exit 7
+[07:37:48] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:37:48] exit 7
+[07:37:53] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:37:53] exit 7
+[07:37:58] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:37:58] exit 7
+[07:38:03] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:38:03] exit 7
+[07:38:08] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:38:08] exit 7
+[07:38:13] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:38:13] exit 7
+[07:38:18] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:38:18] exit 7
+[07:38:23] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:38:23] exit 7
+[07:38:28] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:38:28] exit 7
+[07:38:33] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:38:33] exit 7
+[07:38:38] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:38:38] exit 7
+[07:38:43] $ curl -s -m 3 localhost:8000/v1/models > /dev/null
+[07:38:43] exit 0
+[07:38:43] $ python scripts/quality_check.py --model Qwen/Qwen2.5-1.5B-Instruct-AWQ --reference /kaggle/working/results/quality/quality_fp16.json --out /kaggle/working/results/quality/quality_awq.json
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+  "perplexity": 13.22809399117182,
+  "vs_reference": {
+    "reference_model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "perplexity_ratio": 1.2215758538268118,
+    "exact_match": 0.3,
+    "mean_token_overlap": 0.8145765828374524
+  }
+}
+[07:38:46] exit 0
+[07:38:56] session finished in 235.9 min

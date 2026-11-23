@@ -1,0 +1,1833 @@
+{
+  "data": {
+    "benchmark_id": "cf1809735b39",
+    "end_ns": 1795418657238321571,
+    "endpoint_summaries": {
+      "127.0.0.1:8000": {
+        "endpoint_url": "http://127.0.0.1:8000/metrics",
+        "info": {
+          "avg_fetch_latency_ms": 8.140858353741496,
+          "avg_update_interval_ms": 334.5711583006993,
+          "duration_seconds": 47.843675637,
+          "first_fetch_ns": 1795418609394645934,
+          "first_update_ns": 1795418609394645934,
+          "last_fetch_ns": 1795418657238321571,
+          "last_update_ns": 1795418657238321571,
+          "median_update_interval_ms": 333.573131,
+          "total_fetches": 147,
+          "unique_updates": 144
+        },
+        "metrics": {
+          "http_request_duration_highr_seconds": {
+            "description": "Latency with many buckets but no API specific labels. Made for more accurate percentile calculations.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "0.01": 0,
+                  "0.025": 0,
+                  "0.05": 0,
+                  "0.075": 0,
+                  "0.1": 0,
+                  "0.25": 0,
+                  "0.5": 0,
+                  "0.75": 0,
+                  "1.0": 0,
+                  "1.5": 0,
+                  "10.0": 15,
+                  "2.0": 0,
+                  "2.5": 0,
+                  "3.0": 6,
+                  "3.5": 15,
+                  "30.0": 15,
+                  "4.0": 15,
+                  "4.5": 15,
+                  "5.0": 15,
+                  "60.0": 15,
+                  "7.5": 15
+                },
+                "stats": {
+                  "avg": 3.0521335040670237,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 2.87366052518052,
+                  "p1_estimate": 2.802927876562807,
+                  "p25_estimate": 2.959935110164283,
+                  "p50_estimate": 3.0550172017621127,
+                  "p5_estimate": 2.8343646092817907,
+                  "p75_estimate": 3.160796802448683,
+                  "p90_estimate": 3.224447823685916,
+                  "p95_estimate": 3.245664830764994,
+                  "p99_estimate": 3.262638436428256,
+                  "sum": 45.782002561005356,
+                  "sum_rate": 0.9563925948939784
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "http_request_duration_seconds": {
+            "description": "Latency with only few buckets by handler. Made to be only used if aggregation by handler is important.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 0,
+                  "0.1": 0,
+                  "0.5": 0,
+                  "1.0": 0
+                },
+                "labels": {
+                  "handler": "/v1/models",
+                  "method": "GET"
+                },
+                "stats": {
+                  "count": 0
+                }
+              },
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "0.1": 0,
+                  "0.5": 0,
+                  "1.0": 0
+                },
+                "labels": {
+                  "handler": "/v1/chat/completions",
+                  "method": "POST"
+                },
+                "stats": {
+                  "avg": 3.0521335040670237,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 1.4104267008134046,
+                  "p1_estimate": 1.0410426700813404,
+                  "p25_estimate": 2.0260667520335116,
+                  "p50_estimate": 3.0521335040670237,
+                  "p5_estimate": 1.2052133504067024,
+                  "p75_estimate": 4.078200256100535,
+                  "p90_estimate": 4.6938403073206425,
+                  "p95_estimate": 4.899053657727345,
+                  "p99_estimate": 5.063224338052707,
+                  "sum": 45.782002561005356,
+                  "sum_rate": 0.9563925948939784
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "http_requests": {
+            "description": "Total number of requests by method, status and handler.",
+            "series": [
+              {
+                "labels": {
+                  "handler": "/v1/models",
+                  "method": "GET",
+                  "status": "2xx"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "handler": "/v1/chat/completions",
+                  "method": "POST",
+                  "status": "2xx"
+                },
+                "stats": {
+                  "rate": 0.31335214977312353,
+                  "total": 15.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "process_cpu_seconds": {
+            "description": "Total user and system CPU time spent in seconds.",
+            "series": [
+              {
+                "stats": {
+                  "rate": 0.06162592278871428,
+                  "total": 2.9499999999999993
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "process_max_fds": {
+            "description": "Maximum number of open file descriptors.",
+            "series": [
+              {
+                "stats": {
+                  "avg": 1048576.0,
+                  "max": 1048576.0,
+                  "min": 1048576.0,
+                  "p1": 1048576.0,
+                  "p10": 1048576.0,
+                  "p25": 1048576.0,
+                  "p5": 1048576.0,
+                  "p50": 1048576.0,
+                  "p75": 1048576.0,
+                  "p90": 1048576.0,
+                  "p95": 1048576.0,
+                  "p99": 1048576.0,
+                  "std": 0.0
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "process_open_fds": {
+            "description": "Number of open file descriptors.",
+            "series": [
+              {
+                "stats": {
+                  "avg": 51.0,
+                  "max": 51.0,
+                  "min": 51.0,
+                  "p1": 51.0,
+                  "p10": 51.0,
+                  "p25": 51.0,
+                  "p5": 51.0,
+                  "p50": 51.0,
+                  "p75": 51.0,
+                  "p90": 51.0,
+                  "p95": 51.0,
+                  "p99": 51.0,
+                  "std": 0.0
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "process_resident_memory_bytes": {
+            "description": "Resident memory size in bytes.",
+            "series": [
+              {
+                "stats": {
+                  "avg": 1948578934.4217687,
+                  "max": 1949179904.0,
+                  "min": 1947607040.0,
+                  "p1": 1947607040.0,
+                  "p10": 1947738112.0,
+                  "p25": 1948393472.0,
+                  "p5": 1947607040.0,
+                  "p50": 1948655616.0,
+                  "p75": 1949048832.0,
+                  "p90": 1949179904.0,
+                  "p95": 1949179904.0,
+                  "p99": 1949179904.0,
+                  "std": 497298.93032729346
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "process_start_time_seconds": {
+            "description": "Start time of the process since unix epoch in seconds.",
+            "series": [
+              {
+                "stats": {
+                  "avg": 1795418509.0099998,
+                  "max": 1795418509.01,
+                  "min": 1795418509.01,
+                  "p1": 1795418509.01,
+                  "p10": 1795418509.01,
+                  "p25": 1795418509.01,
+                  "p5": 1795418509.01,
+                  "p50": 1795418509.01,
+                  "p75": 1795418509.01,
+                  "p90": 1795418509.01,
+                  "p95": 1795418509.01,
+                  "p99": 1795418509.01,
+                  "std": 2.392336877326352e-7
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "process_virtual_memory_bytes": {
+            "description": "Virtual memory size in bytes.",
+            "series": [
+              {
+                "stats": {
+                  "avg": 9942691840.0,
+                  "max": 9942691840.0,
+                  "min": 9942691840.0,
+                  "p1": 9942691840.0,
+                  "p10": 9942691840.0,
+                  "p25": 9942691840.0,
+                  "p5": 9942691840.0,
+                  "p50": 9942691840.0,
+                  "p75": 9942691840.0,
+                  "p90": 9942691840.0,
+                  "p95": 9942691840.0,
+                  "p99": 9942691840.0,
+                  "std": 0.0
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "python_gc_collections": {
+            "description": "Number of times this generation was collected",
+            "series": [
+              {
+                "labels": {
+                  "generation": "0"
+                },
+                "stats": {
+                  "rate": 0.020890143318208237,
+                  "total": 1.0
+                }
+              },
+              {
+                "labels": {
+                  "generation": "1"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "generation": "2"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "python_gc_objects_collected": {
+            "description": "Objects collected during gc",
+            "series": [
+              {
+                "labels": {
+                  "generation": "0"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "generation": "1"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "generation": "2"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "python_gc_objects_uncollectable": {
+            "description": "Uncollectable objects found during GC",
+            "series": [
+              {
+                "labels": {
+                  "generation": "0"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "generation": "1"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "generation": "2"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "python_info": {
+            "description": "Python platform information",
+            "series": [
+              {
+                "labels": {
+                  "implementation": "CPython",
+                  "major": "3",
+                  "minor": "13",
+                  "patchlevel": "16",
+                  "version": "3.13.16"
+                },
+                "stats": {
+                  "avg": 1.0,
+                  "max": 1.0,
+                  "min": 1.0,
+                  "p1": 1.0,
+                  "p10": 1.0,
+                  "p25": 1.0,
+                  "p5": 1.0,
+                  "p50": 1.0,
+                  "p75": 1.0,
+                  "p90": 1.0,
+                  "p95": 1.0,
+                  "p99": 1.0,
+                  "std": 0.0
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "vllm:admission_rejections": {
+            "description": "Number of admission attempts rejected by a queue limit, by reason.",
+            "series": [
+              {
+                "labels": {
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "reason": "max_num_queued_reqs"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "reason": "max_num_queued_tokens"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:cache_config_info": {
+            "description": "Information of the LLMEngine CacheConfig",
+            "series": [
+              {
+                "labels": {
+                  "_block_size_resolved": "True",
+                  "block_size": "16",
+                  "cache_dtype": "auto",
+                  "cache_hit_alignment_tokens": "None",
+                  "effective_attention_block_size": "16",
+                  "enable_mamba_shared_prefix_checkpoint": "False",
+                  "enable_prefix_caching": "True",
+                  "engine": "0",
+                  "gpu_memory_utilization": "0.85",
+                  "hash_block_size": "None",
+                  "is_attention_free": "False",
+                  "kv_cache_dtype_skip_layers": "[]",
+                  "kv_cache_layout": "None",
+                  "kv_cache_max_concurrency": "156.609375",
+                  "kv_cache_memory_bytes": "None",
+                  "kv_cache_size_tokens": "320736",
+                  "kv_offloading_backend": "native",
+                  "kv_offloading_size": "None",
+                  "kv_sharing_fast_prefill": "False",
+                  "mamba_block_size": "None",
+                  "mamba_cache_dtype": "auto",
+                  "mamba_cache_mode": "none",
+                  "mamba_page_size_padded": "None",
+                  "mamba_ssm_cache_dtype": "auto",
+                  "num_cpu_blocks": "None",
+                  "num_gpu_blocks": "20046",
+                  "num_gpu_blocks_override": "None",
+                  "prefix_cache_retention_interval": "0",
+                  "prefix_caching_hash_algo": "sha256",
+                  "prefix_match_unit": "None",
+                  "replayssm_buffer_len": "16",
+                  "simple_cpu_offload_num_blocks": "None",
+                  "skip_page_size_padded": "None",
+                  "sliding_window": "None",
+                  "swa_bounded_replay": "True",
+                  "use_kda_recoverssm": "False",
+                  "use_replayssm": "False",
+                  "user_specified_block_size": "False"
+                },
+                "stats": {
+                  "avg": 1.0,
+                  "max": 1.0,
+                  "min": 1.0,
+                  "p1": 1.0,
+                  "p10": 1.0,
+                  "p25": 1.0,
+                  "p5": 1.0,
+                  "p50": 1.0,
+                  "p75": 1.0,
+                  "p90": 1.0,
+                  "p95": 1.0,
+                  "p99": 1.0,
+                  "std": 0.0
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "vllm:e2e_request_latency_seconds": {
+            "description": "Histogram of e2e request latency in seconds.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "0.3": 0,
+                  "0.5": 0,
+                  "0.8": 0,
+                  "1.0": 0,
+                  "1.5": 0,
+                  "10.0": 15,
+                  "120.0": 15,
+                  "15.0": 15,
+                  "1920.0": 15,
+                  "2.0": 0,
+                  "2.5": 0,
+                  "20.0": 15,
+                  "240.0": 15,
+                  "30.0": 15,
+                  "40.0": 15,
+                  "480.0": 15,
+                  "5.0": 15,
+                  "50.0": 15,
+                  "60.0": 15,
+                  "7680.0": 15,
+                  "960.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 3.0502147833506266,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 2.595648264043243,
+                  "p1_estimate": 2.5662635168255084,
+                  "p25_estimate": 2.657176538577124,
+                  "p50_estimate": 3.0013545322418214,
+                  "p5_estimate": 2.579323404477835,
+                  "p75_estimate": 3.374645496735529,
+                  "p90_estimate": 3.5986200754317528,
+                  "p95_estimate": 3.673278268330494,
+                  "p99_estimate": 3.733004822649487,
+                  "sum": 45.7532217502594,
+                  "sum_rate": 0.9557913596326811
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:engine_sleep_state": {
+            "description": "Engine sleep state; awake = 0 means engine is sleeping; awake = 1 means engine is awake; weights_offloaded = 1 means sleep level 1; discard_all = 1 means sleep level 2.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "sleep_state": "awake"
+                },
+                "stats": {
+                  "avg": 1.0,
+                  "max": 1.0,
+                  "min": 1.0,
+                  "p1": 1.0,
+                  "p10": 1.0,
+                  "p25": 1.0,
+                  "p5": 1.0,
+                  "p50": 1.0,
+                  "p75": 1.0,
+                  "p90": 1.0,
+                  "p95": 1.0,
+                  "p99": 1.0,
+                  "std": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "sleep_state": "weights_offloaded"
+                },
+                "stats": {
+                  "avg": 0.0,
+                  "max": 0.0,
+                  "min": 0.0,
+                  "p1": 0.0,
+                  "p10": 0.0,
+                  "p25": 0.0,
+                  "p5": 0.0,
+                  "p50": 0.0,
+                  "p75": 0.0,
+                  "p90": 0.0,
+                  "p95": 0.0,
+                  "p99": 0.0,
+                  "std": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "sleep_state": "discard_all"
+                },
+                "stats": {
+                  "avg": 0.0,
+                  "max": 0.0,
+                  "min": 0.0,
+                  "p1": 0.0,
+                  "p10": 0.0,
+                  "p25": 0.0,
+                  "p5": 0.0,
+                  "p50": 0.0,
+                  "p75": 0.0,
+                  "p90": 0.0,
+                  "p95": 0.0,
+                  "p99": 0.0,
+                  "std": 0.0
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "vllm:estimated_flops_per_gpu": {
+            "description": "Estimated number of floating point operations per GPU (for Model Flops Utilization calculations).",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:estimated_read_bytes_per_gpu": {
+            "description": "Estimated number of bytes read from memory per GPU (for Model Flops Utilization calculations).",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:estimated_write_bytes_per_gpu": {
+            "description": "Estimated number of bytes written to memory per GPU (for Model Flops Utilization calculations).",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:external_prefix_cache_hits": {
+            "description": "External prefix cache hits from KV connector cross-instance cache sharing, in terms of number of cached tokens.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:external_prefix_cache_queries": {
+            "description": "External prefix cache queries from KV connector cross-instance cache sharing, in terms of number of queried tokens.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:generation_tokens": {
+            "description": "Number of generation tokens processed.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 40.10907517095981,
+                  "total": 1920.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:inter_token_latency_seconds": {
+            "description": "Histogram of inter-token latency in seconds.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 1905,
+                  "0.01": 0,
+                  "0.025": 1905,
+                  "0.05": 1905,
+                  "0.075": 1905,
+                  "0.1": 1905,
+                  "0.15": 1905,
+                  "0.2": 1905,
+                  "0.3": 1905,
+                  "0.4": 1905,
+                  "0.5": 1905,
+                  "0.75": 1905,
+                  "1.0": 1905,
+                  "10.0": 1905,
+                  "2.5": 1905,
+                  "20.0": 1905,
+                  "40.0": 1905,
+                  "5.0": 1905,
+                  "7.5": 1905,
+                  "80.0": 1905
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 0.019323604871392144,
+                  "count": 1905,
+                  "count_rate": 39.79572302118669,
+                  "p10_estimate": 0.016557761064075013,
+                  "p1_estimate": 0.01593544620742866,
+                  "p25_estimate": 0.017594952491818937,
+                  "p50_estimate": 0.019323604871392144,
+                  "p5_estimate": 0.016212030588160373,
+                  "p75_estimate": 0.02105225725096535,
+                  "p90_estimate": 0.022089448678709274,
+                  "p95_estimate": 0.022435179154623914,
+                  "p99_estimate": 0.022711763535355627,
+                  "sum": 36.811467280002034,
+                  "sum_rate": 0.7689968272327756
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:iteration_tokens_total": {
+            "description": "Histogram of number of tokens per engine_step.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 1920,
+                  "1.0": 1905,
+                  "1024.0": 1905,
+                  "128.0": 1905,
+                  "16.0": 1905,
+                  "16384.0": 1920,
+                  "2048.0": 1920,
+                  "256.0": 1905,
+                  "32.0": 1905,
+                  "4096.0": 1920,
+                  "512.0": 1905,
+                  "64.0": 1905,
+                  "8.0": 1905,
+                  "8192.0": 1920
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 12.8203125,
+                  "count": 1920,
+                  "count_rate": 40.10907517095981,
+                  "p10_estimate": 0.12112415821239454,
+                  "p1_estimate": 0.030462740889559883,
+                  "p25_estimate": 0.2722265204171189,
+                  "p50_estimate": 0.5240637907583263,
+                  "p5_estimate": 0.07075670414415305,
+                  "p75_estimate": 0.7759010610995336,
+                  "p90_estimate": 0.9270034233042581,
+                  "p95_estimate": 0.9773708773724995,
+                  "p99_estimate": 1.0,
+                  "sum": 24615.0,
+                  "sum_rate": 514.2108777776957
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:kv_cache_usage_perc": {
+            "description": "KV-cache usage. 1 means 100 percent usage.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 0.0038023291132367096,
+                  "max": 0.00518832626590171,
+                  "min": 0.0,
+                  "p1": 0.0,
+                  "p10": 0.0,
+                  "p25": 0.0047892242454476985,
+                  "p5": 0.0,
+                  "p50": 0.004938887503117995,
+                  "p75": 0.005038663008231525,
+                  "p90": 0.005138438513344945,
+                  "p95": 0.005138438513344945,
+                  "p99": 0.00518832626590171,
+                  "std": 0.0021352053657988936
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "vllm:mm_cache_hits": {
+            "description": "Multi-modal cache hits, in terms of number of cached items.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:mm_cache_queries": {
+            "description": "Multi-modal cache queries, in terms of number of queried items.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:num_preemptions": {
+            "description": "Cumulative number of preemption from the engine.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:num_requests_running": {
+            "description": "Number of requests in model execution batches.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 0.7619047619047619,
+                  "max": 1.0,
+                  "min": 0.0,
+                  "p1": 0.0,
+                  "p10": 0.0,
+                  "p25": 1.0,
+                  "p5": 0.0,
+                  "p50": 1.0,
+                  "p75": 1.0,
+                  "p90": 1.0,
+                  "p95": 1.0,
+                  "p99": 1.0,
+                  "std": 0.42737384317068816
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "vllm:num_requests_waiting": {
+            "description": "Number of requests waiting to be processed.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 0.0,
+                  "max": 0.0,
+                  "min": 0.0,
+                  "p1": 0.0,
+                  "p10": 0.0,
+                  "p25": 0.0,
+                  "p5": 0.0,
+                  "p50": 0.0,
+                  "p75": 0.0,
+                  "p90": 0.0,
+                  "p95": 0.0,
+                  "p99": 0.0,
+                  "std": 0.0
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "vllm:num_requests_waiting_by_reason": {
+            "description": "Number of waiting requests by reason. Reason labels: 'capacity' = waiting for scheduling capacity; 'deferred' = deferred by transient constraints (LoRA budget, KV transfer, blocked status). Sum of all reasons equals vllm:num_requests_waiting.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "reason": "capacity"
+                },
+                "stats": {
+                  "avg": 0.0,
+                  "max": 0.0,
+                  "min": 0.0,
+                  "p1": 0.0,
+                  "p10": 0.0,
+                  "p25": 0.0,
+                  "p5": 0.0,
+                  "p50": 0.0,
+                  "p75": 0.0,
+                  "p90": 0.0,
+                  "p95": 0.0,
+                  "p99": 0.0,
+                  "std": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "reason": "deferred"
+                },
+                "stats": {
+                  "avg": 0.0,
+                  "max": 0.0,
+                  "min": 0.0,
+                  "p1": 0.0,
+                  "p10": 0.0,
+                  "p25": 0.0,
+                  "p5": 0.0,
+                  "p50": 0.0,
+                  "p75": 0.0,
+                  "p90": 0.0,
+                  "p95": 0.0,
+                  "p99": 0.0,
+                  "std": 0.0
+                }
+              }
+            ],
+            "type": "gauge"
+          },
+          "vllm:prefix_cache_hits": {
+            "description": "Prefix cache hits, in terms of number of cached tokens.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 5.0136343963699765,
+                  "total": 240.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:prefix_cache_queries": {
+            "description": "Prefix cache queries, in terms of number of queried tokens.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 479.1154370031059,
+                  "total": 22935.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:prompt_tokens": {
+            "description": "Number of prefill tokens processed.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 479.1154370031059,
+                  "total": 22935.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:prompt_tokens_by_source": {
+            "description": "Number of prompt tokens by source.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "source": "local_compute"
+                },
+                "stats": {
+                  "rate": 474.10180260673593,
+                  "total": 22695.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "source": "local_cache_hit"
+                },
+                "stats": {
+                  "rate": 5.0136343963699765,
+                  "total": 240.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "source": "external_kv_transfer"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:prompt_tokens_cached": {
+            "description": "Number of cached prompt tokens (local + external).",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 5.0136343963699765,
+                  "total": 240.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:prompt_tokens_cached_by_source": {
+            "description": "Prefix-cache hit tokens by the cache tier that supplied them: device (local HBM), host (offloaded to DRAM), disk, p2p (transferred from another vLLM instance) or external_unspecified. Counted at admission; sums to vllm:prefix_cache_hits + vllm:external_prefix_cache_hits.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "source": "device"
+                },
+                "stats": {
+                  "rate": 5.0136343963699765,
+                  "total": 240.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "source": "host"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "source": "p2p"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "source": "disk"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+                  "source": "external_unspecified"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:request_decode_time_seconds": {
+            "description": "Histogram of time spent in DECODE phase for request.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "0.3": 0,
+                  "0.5": 0,
+                  "0.8": 0,
+                  "1.0": 0,
+                  "1.5": 0,
+                  "10.0": 15,
+                  "120.0": 15,
+                  "15.0": 15,
+                  "1920.0": 15,
+                  "2.0": 0,
+                  "2.5": 7,
+                  "20.0": 15,
+                  "240.0": 15,
+                  "30.0": 15,
+                  "40.0": 15,
+                  "480.0": 15,
+                  "5.0": 15,
+                  "50.0": 15,
+                  "60.0": 15,
+                  "7680.0": 15,
+                  "960.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 2.4540978186668023,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 2.2362482304769995,
+                  "p1_estimate": 2.1556090111856943,
+                  "p25_estimate": 2.3625718759375562,
+                  "p50_estimate": 2.532028181957444,
+                  "p5_estimate": 2.191448664204052,
+                  "p75_estimate": 2.5672296558244128,
+                  "p90_estimate": 2.5883505401445936,
+                  "p95_estimate": 2.5953908349179877,
+                  "p99_estimate": 2.601023070736703,
+                  "sum": 36.811467280002034,
+                  "sum_rate": 0.7689968272327756
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_generation_tokens": {
+            "description": "Number of generation tokens processed.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "1.0": 0,
+                  "10.0": 0,
+                  "100.0": 0,
+                  "1000.0": 15,
+                  "2.0": 0,
+                  "20.0": 0,
+                  "200.0": 15,
+                  "2000.0": 15,
+                  "5.0": 0,
+                  "50.0": 0,
+                  "500.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 128.0,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 100.0,
+                  "p1_estimate": 100.0,
+                  "p25_estimate": 102.8,
+                  "p50_estimate": 125.6,
+                  "p5_estimate": 100.0,
+                  "p75_estimate": 148.93333333333334,
+                  "p90_estimate": 162.93333333333334,
+                  "p95_estimate": 167.6,
+                  "p99_estimate": 171.33333333333334,
+                  "sum": 1920.0,
+                  "sum_rate": 40.10907517095981
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_inference_time_seconds": {
+            "description": "Histogram of time spent in RUNNING phase for request.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "0.3": 0,
+                  "0.5": 0,
+                  "0.8": 0,
+                  "1.0": 0,
+                  "1.5": 0,
+                  "10.0": 15,
+                  "120.0": 15,
+                  "15.0": 15,
+                  "1920.0": 15,
+                  "2.0": 0,
+                  "2.5": 0,
+                  "20.0": 15,
+                  "240.0": 15,
+                  "30.0": 15,
+                  "40.0": 15,
+                  "480.0": 15,
+                  "5.0": 15,
+                  "50.0": 15,
+                  "60.0": 15,
+                  "7680.0": 15,
+                  "960.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 3.0382902733334047,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 2.5879565592491973,
+                  "p1_estimate": 2.5585404211302567,
+                  "p25_estimate": 2.6465560244474498,
+                  "p50_estimate": 2.987840087555636,
+                  "p5_estimate": 2.57161426029423,
+                  "p75_estimate": 3.3612182489971376,
+                  "p90_estimate": 3.585245145862039,
+                  "p95_estimate": 3.659920778150339,
+                  "p99_estimate": 3.719661283980979,
+                  "sum": 45.574354100001074,
+                  "sum_rate": 0.9520547887837936
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_max_num_generation_tokens": {
+            "description": "Histogram of maximum number of requested generation tokens.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "1.0": 0,
+                  "10.0": 0,
+                  "100.0": 0,
+                  "1000.0": 15,
+                  "2.0": 0,
+                  "20.0": 0,
+                  "200.0": 15,
+                  "2000.0": 15,
+                  "5.0": 0,
+                  "50.0": 0,
+                  "500.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 128.0,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 100.0,
+                  "p1_estimate": 100.0,
+                  "p25_estimate": 102.8,
+                  "p50_estimate": 125.6,
+                  "p5_estimate": 100.0,
+                  "p75_estimate": 148.93333333333334,
+                  "p90_estimate": 162.93333333333334,
+                  "p95_estimate": 167.6,
+                  "p99_estimate": 171.33333333333334,
+                  "sum": 1920.0,
+                  "sum_rate": 40.10907517095981
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_num_preemptions": {
+            "description": "Histogram of the number of times a request was preempted.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "1.0": 15,
+                  "10.0": 15,
+                  "2.0": 15,
+                  "20.0": 15,
+                  "3.0": 15,
+                  "4.0": 15,
+                  "5.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 0.0,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 0.0,
+                  "p1_estimate": 0.0,
+                  "p25_estimate": 0.0,
+                  "p50_estimate": 0.0,
+                  "p5_estimate": 0.0,
+                  "p75_estimate": 0.0,
+                  "p90_estimate": 0.0,
+                  "p95_estimate": 0.0,
+                  "p99_estimate": 0.0,
+                  "sum": 0.0,
+                  "sum_rate": 0.0
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_params_max_tokens": {
+            "description": "Histogram of the max_tokens request parameter.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "1.0": 0,
+                  "10.0": 0,
+                  "100.0": 0,
+                  "1000.0": 15,
+                  "2.0": 0,
+                  "20.0": 0,
+                  "200.0": 15,
+                  "2000.0": 15,
+                  "5.0": 0,
+                  "50.0": 0,
+                  "500.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 128.0,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 100.0,
+                  "p1_estimate": 100.0,
+                  "p25_estimate": 102.8,
+                  "p50_estimate": 125.6,
+                  "p5_estimate": 100.0,
+                  "p75_estimate": 148.93333333333334,
+                  "p90_estimate": 162.93333333333334,
+                  "p95_estimate": 167.6,
+                  "p99_estimate": 171.33333333333334,
+                  "sum": 1920.0,
+                  "sum_rate": 40.10907517095981
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_params_n": {
+            "description": "Histogram of the n request parameter.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "1.0": 15,
+                  "10.0": 15,
+                  "2.0": 15,
+                  "20.0": 15,
+                  "5.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 1.0,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 0.5266666666666666,
+                  "p1_estimate": 0.44266666666666665,
+                  "p25_estimate": 0.6666666666666666,
+                  "p50_estimate": 0.9,
+                  "p5_estimate": 0.48,
+                  "p75_estimate": 1.0,
+                  "p90_estimate": 1.0,
+                  "p95_estimate": 1.0,
+                  "p99_estimate": 1.0,
+                  "sum": 15.0,
+                  "sum_rate": 0.31335214977312353
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_prefill_kv_computed_tokens": {
+            "description": "Histogram of new KV tokens computed during prefill (excluding cached tokens).",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "1.0": 0,
+                  "10.0": 0,
+                  "100.0": 0,
+                  "1000.0": 0,
+                  "2.0": 0,
+                  "20.0": 0,
+                  "200.0": 0,
+                  "2000.0": 15,
+                  "5.0": 0,
+                  "50.0": 0,
+                  "500.0": 0
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 1513.0,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 1139.6666666666667,
+                  "p1_estimate": 1055.6666666666665,
+                  "p25_estimate": 1279.6666666666665,
+                  "p50_estimate": 1513.0,
+                  "p5_estimate": 1093.0,
+                  "p75_estimate": 1746.3333333333335,
+                  "p90_estimate": 1886.3333333333335,
+                  "p95_estimate": 1932.9999999999998,
+                  "p99_estimate": 1970.3333333333333,
+                  "sum": 22695.0,
+                  "sum_rate": 474.10180260673593
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_prefill_time_seconds": {
+            "description": "Histogram of time spent in PREFILL phase for request.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "0.3": 0,
+                  "0.5": 0,
+                  "0.8": 15,
+                  "1.0": 15,
+                  "1.5": 15,
+                  "10.0": 15,
+                  "120.0": 15,
+                  "15.0": 15,
+                  "1920.0": 15,
+                  "2.0": 15,
+                  "2.5": 15,
+                  "20.0": 15,
+                  "240.0": 15,
+                  "30.0": 15,
+                  "40.0": 15,
+                  "480.0": 15,
+                  "5.0": 15,
+                  "50.0": 15,
+                  "60.0": 15,
+                  "7680.0": 15,
+                  "960.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 0.5841924546666026,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 0.5167113491131943,
+                  "p1_estimate": 0.502567016729205,
+                  "p25_estimate": 0.5402852364198429,
+                  "p50_estimate": 0.5795750485975909,
+                  "p5_estimate": 0.5088533866776447,
+                  "p75_estimate": 0.627522497154736,
+                  "p90_estimate": 0.6562909662890231,
+                  "p95_estimate": 0.6658804560004521,
+                  "p99_estimate": 0.6735520477695953,
+                  "sum": 8.76288681999904,
+                  "sum_rate": 0.18305796155101794
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_prompt_tokens": {
+            "description": "Number of prefill tokens processed.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "1.0": 0,
+                  "10.0": 0,
+                  "100.0": 0,
+                  "1000.0": 0,
+                  "2.0": 0,
+                  "20.0": 0,
+                  "200.0": 0,
+                  "2000.0": 15,
+                  "5.0": 0,
+                  "50.0": 0,
+                  "500.0": 0
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 1529.0,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 1155.6666666666667,
+                  "p1_estimate": 1071.6666666666665,
+                  "p25_estimate": 1295.6666666666665,
+                  "p50_estimate": 1529.0,
+                  "p5_estimate": 1109.0,
+                  "p75_estimate": 1762.3333333333335,
+                  "p90_estimate": 1902.3333333333335,
+                  "p95_estimate": 1948.9999999999998,
+                  "p99_estimate": 1986.3333333333333,
+                  "sum": 22935.0,
+                  "sum_rate": 479.1154370031059
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_queue_time_seconds": {
+            "description": "Histogram of time spent in WAITING phase for request.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "0.3": 15,
+                  "0.5": 15,
+                  "0.8": 15,
+                  "1.0": 15,
+                  "1.5": 15,
+                  "10.0": 15,
+                  "120.0": 15,
+                  "15.0": 15,
+                  "1920.0": 15,
+                  "2.0": 15,
+                  "2.5": 15,
+                  "20.0": 15,
+                  "240.0": 15,
+                  "30.0": 15,
+                  "40.0": 15,
+                  "480.0": 15,
+                  "5.0": 15,
+                  "50.0": 15,
+                  "60.0": 15,
+                  "7680.0": 15,
+                  "960.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 0.000018353266568738036,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 0.000019687540949155502,
+                  "p1_estimate": 2.7562557328817703e-6,
+                  "p25_estimate": 0.000019687540949155502,
+                  "p50_estimate": 0.000019687540949155502,
+                  "p5_estimate": 0.000013781278664408852,
+                  "p75_estimate": 0.000019687540949155502,
+                  "p90_estimate": 0.000019687540949155502,
+                  "p95_estimate": 0.000019687540949155502,
+                  "p99_estimate": 0.000019687540949155502,
+                  "sum": 0.00027529899853107054,
+                  "sum_rate": 5.7510355346732625e-6
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:request_success": {
+            "description": "Count of successfully processed requests.",
+            "series": [
+              {
+                "labels": {
+                  "engine": "0",
+                  "finished_reason": "stop",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "finished_reason": "length",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.31335214977312353,
+                  "total": 15.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "finished_reason": "abort",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "finished_reason": "error",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              },
+              {
+                "labels": {
+                  "engine": "0",
+                  "finished_reason": "repetition",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "rate": 0.0,
+                  "total": 0.0
+                }
+              }
+            ],
+            "type": "counter"
+          },
+          "vllm:request_time_per_output_token_seconds": {
+            "description": "Histogram of time_per_output_token_seconds per request.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "0.01": 0,
+                  "0.025": 15,
+                  "0.05": 15,
+                  "0.075": 15,
+                  "0.1": 15,
+                  "0.15": 15,
+                  "0.2": 15,
+                  "0.3": 15,
+                  "0.4": 15,
+                  "0.5": 15,
+                  "0.75": 15,
+                  "1.0": 15,
+                  "10.0": 15,
+                  "2.5": 15,
+                  "20.0": 15,
+                  "40.0": 15,
+                  "5.0": 15,
+                  "7.5": 15,
+                  "80.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 0.019323604871392144,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 0.017069357584931395,
+                  "p1_estimate": 0.016562151945477728,
+                  "p25_estimate": 0.017914700317354176,
+                  "p50_estimate": 0.01932360487139214,
+                  "p5_estimate": 0.0167875766741238,
+                  "p75_estimate": 0.020732509425430104,
+                  "p90_estimate": 0.021577852157852885,
+                  "p95_estimate": 0.021859633068660476,
+                  "p99_estimate": 0.022085057797306552,
+                  "sum": 0.2898540730708822,
+                  "sum_rate": 0.006055093127817131
+                }
+              }
+            ],
+            "type": "histogram"
+          },
+          "vllm:time_to_first_token_seconds": {
+            "description": "Histogram of time to first token in seconds.",
+            "series": [
+              {
+                "buckets": {
+                  "+Inf": 15,
+                  "0.001": 0,
+                  "0.005": 0,
+                  "0.01": 0,
+                  "0.02": 0,
+                  "0.04": 0,
+                  "0.06": 0,
+                  "0.08": 0,
+                  "0.1": 0,
+                  "0.25": 0,
+                  "0.5": 0,
+                  "0.75": 15,
+                  "1.0": 15,
+                  "10.0": 15,
+                  "160.0": 15,
+                  "2.5": 15,
+                  "20.0": 15,
+                  "2560.0": 15,
+                  "40.0": 15,
+                  "5.0": 15,
+                  "640.0": 15,
+                  "7.5": 15,
+                  "80.0": 15
+                },
+                "labels": {
+                  "engine": "0",
+                  "model_name": "Qwen/Qwen2.5-1.5B-Instruct"
+                },
+                "stats": {
+                  "avg": 0.5965591907501221,
+                  "count": 15,
+                  "count_rate": 0.31335214977312353,
+                  "p10_estimate": 0.5234363745168686,
+                  "p1_estimate": 0.5072144304708481,
+                  "p25_estimate": 0.5504729479269028,
+                  "p50_estimate": 0.5955339036102931,
+                  "p5_estimate": 0.5144241833801906,
+                  "p75_estimate": 0.6425172726808628,
+                  "p90_estimate": 0.6707072941232046,
+                  "p95_estimate": 0.6801039679373185,
+                  "p99_estimate": 0.6876213069886097,
+                  "sum": 8.948387861251831,
+                  "sum_rate": 0.18693310488846562
+                }
+              }
+            ],
+            "type": "histogram"
+          }
+        }
+      }
+    },
+    "endpoints_configured": [
+      "http://127.0.0.1:8000/metrics"
+    ],
+    "endpoints_successful": [
+      "http://127.0.0.1:8000/metrics"
+    ],
+    "error_summary": [],
+    "phase": "profiling",
+    "phase_index": 1,
+    "phase_kind": "profiling",
+    "phase_name": "profiling",
+    "phase_results": [],
+    "profiling_index": 0,
+    "start_ns": 1795418609394645934
+  },
+  "phase": {
+    "end_ns": 1795418655232302064,
+    "phase_index": 1,
+    "phase_kind": "profiling",
+    "phase_name": "profiling",
+    "profiling_index": 0,
+    "start_ns": 1795418609386531998,
+    "was_cancelled": false
+  },
+  "schema_version": 1,
+  "warnings": []
+}

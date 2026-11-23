@@ -44,6 +44,8 @@ def main():
     for f in map(Path, a.frozen):
         t0 = frozen_at(f)
         p = pd.read_csv(f)
+        if "modelled" not in p:  # other frozen formats (e.g. Kingman) are scored by their own scripts
+            continue
         p = p[p.modelled]
         for exp, g in p.groupby("experiment"):
             summ = ROOT / "results" / "tables" / f"{exp}_summary.csv"

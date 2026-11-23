@@ -1,0 +1,4 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<02:14,  2.50it/s]Loading weights:  33%|███▎      | 112/338 [00:00<00:00, 286.63it/s]Loading weights:  51%|█████     | 172/338 [00:00<00:00, 281.21it/s]Loading weights:  64%|██████▍   | 217/338 [00:00<00:00, 299.69it/s]Loading weights:  76%|███████▋  | 258/338 [00:01<00:00, 277.92it/s]Loading weights:  87%|████████▋ | 293/338 [00:01<00:00, 271.79it/s]Loading weights:  97%|█████████▋| 327/338 [00:01<00:00, 282.86it/s]Loading weights: 100%|██████████| 338/338 [00:01<00:00, 263.48it/s]
+======== Running on http://0.0.0.0:8000 ========
+(Press CTRL+C to quit)

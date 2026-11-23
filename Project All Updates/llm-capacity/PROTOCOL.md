@@ -152,4 +152,7 @@ result and still goes in the report.
 - 23 Nov 2026 (later): the F1 mechanism was corrected after an offline test (engine + penalty, no front end)
   reproduced the collapse at batch 256 (345 vs 37 ms/step). Attributed to GPU memory spilling to host RAM under
   WSL's sysmem fallback (consistent, indirect evidence). Measurements are unchanged; interpretation changed.
+- 23 Nov 2026 (afternoon): session 3 scored. H7 holds for TTFT-based SLOs, fails as registered for the p95 ≤ 5 s SLO
+  (document capacity +39%); H8 holds (session 2: 13 ms eager floor at B = 1); H9 holds (bursty knee earlier).
+  L512 expectation: in between (40.8 ms). Kingman (L2) scored in t23.
 

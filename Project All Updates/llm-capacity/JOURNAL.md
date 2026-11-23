@@ -469,3 +469,24 @@ changed. Mistakes stay in: they are part of the method.
   the core topology is virtual and vCPUs float over host threads, so guest-side affinity is not host affinity.
   (3) CPU vs laptop GPU: prefill 85× (compute-peak ratio 80×), decode 12× (bandwidth 4.4× × bytes FP32/FP16 2× =
   8.8×): each phase follows its own roof on both processors.
+
+## 2026-11-23 (afternoon): session 3 results (T4 x2 machine, 39/39 runs ok, 236 min); session 4 launched
+- **E5 (cap on running requests):** seqs8 3.56 req/s (pred 3.38), seqs32 9.9 (pred 11.4), seqs128 = seqs256
+  (pred: never binds at ≤ 128 users). The cap trades TTFT for TPOT: seqs8 at 128 users TPOT 17 ms, p95 TTFT 34 s.
+- **E6 / H7 (AWQ INT4):** chat 1-user TPOT 20.8 → 8.2 ms (2.5×), 64 users 14.2 → 18.5 req/s; documents: strict
+  1.7 → 1.6, relaxed 3.3 → 3.3 users (unchanged, as H7 says) but p95 ≤ 5 s 3.8 → 5.3 (+39%, fails as registered
+  for that SLO: the decode half of a document request speeds up). Quality: perplexity 10.83 → 13.23 (+22%),
+  greedy exact match 30%, token overlap 81%.
+- **E8 / H9 (open loop):** Poisson saturates ~1.4 req/s then falls (0.84 at 2.5, 0.47 at 3): the admit-everyone
+  collapse the frozen simulator predicted (milder than predicted: 0.45, 0.10). Bursty CV 3 knee earlier (~1.0 vs
+  1.5 req/s): H9 holds. **L2 Kingman scored:** Poisson waits 0.12 / 0.22 / 0.50 / 0.97 s vs predicted 0.11 / 0.32 /
+  0.80 / 3.28: right at light load, over-predicts as ρ grows (a batching engine serves faster as its queue grows:
+  not one server; also μ = 2.24 from the closed loop is not the open-loop service rate). Bursty/Poisson waiting
+  ratio measured ~4× (3.8, 3.9, 4.0; 12 at 1 req/s, noisy) vs predicted 5.5×: the variability law holds in shape.
+- **L512 test:** cb batcher single-user TPOT 88.7 → 40.8 ms: between "confirms" (< 35) and "falsifies" (> 60).
+  Cache width explains about half; the rest is decoding all 16 slots at any occupancy (fix: batch buckets).
+- **E0 AIPerf on the T4:** chat TPOT within 4%, throughput −14% (in-flight effect). "Unique" documents: AIPerf's
+  synthetic prompts share prefixes from its corpus → 45% prefix-cache hit rate (ours 1%) → +50% throughput.
+  Synthetic "unique" prompts must be checked for accidental sharing.
+- **Blind scores (t17) incl. session 3:** E5 throughput 9.8%, E6 6.1%, E8 20.6%; p95 TTFT 31–66%.
+- Session 4 launched (kernel v8, T4 x2): E9 E10 E11 E12 E14 + X_ceilings X_spill X_pcie X_attention X_allreduce.
