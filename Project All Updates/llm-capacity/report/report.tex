@@ -734,6 +734,8 @@ A controlled test showed that costs only $\sim$8\% per step; the real cause was 
 the 4\,GB laptop, where the WSL driver silently spills GPU allocations to host RAM. Right-sized
 cache buckets fixed both, and the superseded run is kept as evidence.
 
+\input{course_map_snippet}
+
 \textbf{Observations.}
 (1)~Prompt length and reuse, not concurrency, decide capacity.
 (2)~On a T4, long-prompt serving is prefill-bound and prefill is attention-heavy.

@@ -1,17 +1,17 @@
 # Fdb version 3
-["bibtex report"] 1795412523 "report.aux" "report.bbl" "report" 1795412524
+["bibtex report"] 1795412916 "report.aux" "report.bbl" "report" 1795412916
   "/usr/share/texlive/texmf-dist/bibtex/bst/ieeetran/IEEEtran.bst" 1440712899 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
   "refs.bib" 1795332884 5625 563548c01897ec671ebcf9c03a294ac4 ""
-  "report.aux" 1795412523 18197 182bbc1435b75c77afbc4ddbe46667bf "pdflatex"
+  "report.aux" 1795412916 18599 373b8090867f86a1ec5de4f9e4475a61 "pdflatex"
   (generated)
   "report.bbl"
   "report.blg"
-["pdflatex"] 1795412523 "report.tex" "report.pdf" "report" 1795412524
+["pdflatex"] 1795412916 "report.tex" "report.pdf" "report" 1795412916
   "../results/figures//f11_mva.pdf" 1795380245 20496 d31d6a9bd83b9fe0eddf0759446adb46 ""
   "../results/figures//f13_frontend_fit.pdf" 1795412458 15423 152316e07ad62c190269ea167c2d24ee ""
   "../results/figures//f14_ceilings.pdf" 1795410897 19647 5fc1c68008318384ff264425e4f60863 ""
   "../results/figures//f15_usl.pdf" 1795410985 23198 823d3b02ad251e6960cc1d518f9ba40b ""
-  "../results/figures//f17_timeline_patterns.pdf" 1795412478 22599 9dcff9f8e94462f1a4c8d0c50836c9a0 ""
+  "../results/figures//f17_timeline_patterns.pdf" 1795412547 21972 629f1746b3f776a6eb2ca261884329d8 ""
   "../results/figures//f1_workload_throughput_latency.pdf" 1795380238 21898 43d380371af3976d22fa601904deb44d ""
   "../results/figures//f2_prefix_caching_ablation.pdf" 1795380238 20518 aed6fab604d77f9a941f397bd7f37bc7 ""
   "../results/figures//f3_roofline_t4.pdf" 1795380239 19994 915f2d7010a675519aabc8d8839adb5d ""
@@ -34,6 +34,7 @@
   "../results/tables/t1_hardware_software.tex" 1795380241 701 6c743d3dc18c10fed17424a756d0e942 ""
   "../results/tables/t20b_usl_key.tex" 1795410985 938 60d35ceea9e3835b58de629c7b002404 ""
   "../results/tables/t21_utilisation.tex" 1795411027 1538 51353806805f64f426b54e3043f22496 ""
+  "../results/tables/t22_course_map.tex" 1795412875 3321 2144cc74184923b56f72632d83ed1871 ""
   "../results/tables/t2_first_principles.tex" 1795380241 613 9e7477d91a43a52882699408a2f71cdd ""
   "../results/tables/t3_prefix_caching_ablation.tex" 1795380241 580 00ad72f238829bc394d33cd28399e2fb ""
   "../results/tables/t4_calibration.tex" 1795380241 624 18ab51888102d1b817e2fbbf57dc7ecd ""
@@ -166,10 +167,11 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1644012257 39432 7155514e09a3d69036fac785183a21c2 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1795333343 128028 f533b797fba58d231669ea19e894e23e ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1795333344 1405658 93855fdc0bb9faa6a525b4cb92e449e1 ""
-  "report.aux" 1795412523 18197 182bbc1435b75c77afbc4ddbe46667bf "pdflatex"
-  "report.bbl" 1795412523 4757 0c28d4171589f4d660f3912aebbffaf9 "bibtex report"
-  "report.out" 1795412523 3691 ecceb91e67cbe8f4e8d36d8d66763331 "pdflatex"
-  "report.tex" 1795412494 51416 203c70cbd395637f4282d083fdad00c5 ""
+  "course_map_snippet.tex" 1795412886 776 2afc5d60b5998381b04de08ddca29d4c ""
+  "report.aux" 1795412916 18599 373b8090867f86a1ec5de4f9e4475a61 "pdflatex"
+  "report.bbl" 1795412916 4757 0c28d4171589f4d660f3912aebbffaf9 "bibtex report"
+  "report.out" 1795412916 3691 ecceb91e67cbe8f4e8d36d8d66763331 "pdflatex"
+  "report.tex" 1795412916 51678 309afb4aaa88c0f63d67cd6899e0604f ""
   (generated)
   "report.aux"
   "report.log"
