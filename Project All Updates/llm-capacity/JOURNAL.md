@@ -390,3 +390,15 @@ changed. Mistakes stay in: they are part of the method.
   accepted 7.24 GiB of [256 × vocab] int64 allocations (sysmem fallback active, no OOM); `gt` on a tensor allocated
   after VRAM was full took 48.3 ms vs 2.0 ms in VRAM (24×), the same order as the 58 ms seen inside the server.
   The mechanism is now shown, not only inferred. Session 4 runs it on the T4s as `X_spill` (expect OOM: control).
+
+## 2026-11-23: L-series learning plan; L2 Kingman predictions frozen before E8 lands
+- Learning plan L1–L8 (fused Triton penalty kernel, Kingman, CPU/OpenMP scaling, MPI ring all-reduce by hand,
+  pinned memory and overlap, number formats vs hardware, IO-aware attention, speculative decoding). Each entry
+  is written as expectation → measurement → lesson.
+- **L2 expectation** (`scripts/kingman.py`, frozen_20261123T115103_kingman_E8.csv, committed before E8 is fetched):
+  the T4 serving doc1500-reuse50 as one queue; μ = 2.24 req/s (E3 USL X_max; 2.06 as the low bound);
+  service time bimodal (cached 0.04 s / unique 0.57 s) → cs² = 0.76. Kingman: Poisson waits 0.11 / 0.32 / 0.80 /
+  3.3 s at 0.5 / 1 / 1.5 / 2 req/s; gamma CV 3 waits 5.5× longer at equal load ((9 + 0.76)/(1 + 0.76)).
+  Caveats written down now: (a) a batching engine is not a single server, so Kingman's s is an effective
+  service time; (b) gamma with shape 1/9 delivers a few huge bursts, so a 60 s window has high variance;
+  (c) at ρ ≥ 1 the measured wait depends on the window length, not on any steady state.
