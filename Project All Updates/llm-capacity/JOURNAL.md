@@ -455,3 +455,17 @@ changed. Mistakes stay in: they are part of the method.
   rank waited in the collective forever. MPI has no fault tolerance by default; a failed rank hangs the job.
 - Also learned on the way: `pgrep -f pattern` matches the shell running it when the pattern is in its own command
   line (killed my own loop twice); let `timeout` clean up instead.
+
+## 2026-11-23: L3, the model on the CPU (threads, placement, CPU roofline)
+- **Expected:** compute (GEMM, prefill) ~2× on two separate cores, little from SMT siblings; decode memory-bound
+  near weight bytes / bandwidth and not scaling once DRAM is saturated.
+- **Measured** (`scripts/cpu_scaling.py`, Qwen2.5-0.5B FP32, taskset-pinned processes): GEMM 100 → 149–170 → 223
+  GFLOP/s (1, 2, 4 threads); read bandwidth 30 → 40 → 42 GB/s; prefill(256) 3.19 → 1.91–1.97 → 1.86 s (1.6–1.7×),
+  Karp-Flatt 0.20–0.24 at 2 threads, 0.44 at 4 (overhead grows with p); decode 124 → 100–102 → 106 ms/token
+  (≤ 1.24×; 4 threads worse than 2), about 2× the read-bandwidth floor (48–66 ms): per-operator dispatch overhead.
+- **Surprises / lessons:** (1) my first decode "floor" was wrong twice: it doubled bytes and used a copy (read +
+  write) test for a read-only workload; a read-only stream is the right ceiling. (2) "Same core" SMT pinning beat
+  "separate cores" on GEMM in one run and not in the other: inside WSL2/Hyper-V (and any cloud VM, Kaggle included)
+  the core topology is virtual and vCPUs float over host threads, so guest-side affinity is not host affinity.
+  (3) CPU vs laptop GPU: prefill 85× (compute-peak ratio 80×), decode 12× (bandwidth 4.4× × bytes FP32/FP16 2× =
+  8.8×): each phase follows its own roof on both processors.

@@ -708,6 +708,16 @@ flash within 20\%. It under-predicted the math kernel by about $4\times$, becaus
 data than the simple count assumes. The T4 (sm\_75) has no FlashAttention, which is why attention is 55\% of its
 prefill time; session~4 measures the same comparison there.
 
+\emph{The same model on the CPU.} WSL exposes two physical cores with two hyperthreads each
+(\texttt{scripts/cpu\_scaling.py}). FP32 prefill of 256 tokens scales 1.6--1.7$\times$ from 1 to 2--4 threads, and its
+Karp--Flatt serial fraction rises from 0.20 to 0.44: overhead that grows with threads. Decode does not scale
+(at best 1.24$\times$). It is memory-bound at about twice the read-bandwidth floor (100 vs.\ 48\,ms per token), the
+remainder being per-operator dispatch, the CPU's version of launch overhead. Thread placement inside the VM
+mattered little, and not as the textbook predicts: the guest's core layout is virtual, and the hypervisor schedules
+virtual CPUs freely over the host's 16 threads. Against the laptop GPU, prefill is 85$\times$ slower on the CPU,
+matching the 80$\times$ ratio of compute peaks. Decode is 12$\times$ slower, close to the bandwidth ratio (4.4$\times$)
+times the byte ratio of FP32 to FP16 weights (2$\times$). Each phase follows its own roof on both processors.
+
 \emph{Timeline patterns} (Fig.~\ref{fig:timeline17}). The course's diagnostic table maps what a timeline
 shows to a cause. We measured those patterns from PyTorch-profiler traces (\texttt{scripts/timeline\_patterns.py};
 Nsight Systems is not available under WSL here). Our eager decoder issues 1,260 kernel launches per step and
