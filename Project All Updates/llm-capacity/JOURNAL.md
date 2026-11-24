@@ -593,3 +593,18 @@ Machine: WSL2 VM with 4 vCPUs (2 cores × SMT) of a Ryzen 9 5900HX (Zen 3): L1d 
   Tiling did not pay at 1,024 (working set fits) but did at 2,048: ikj 13.1 vs tiled 24.5 (1.9×). Cachegrind (n = 256):
   D1 miss rate ijk 49.7% vs ikj 4.9% vs tiled 5.1% (16× fewer misses); LL misses identical (14.6 k compulsory). gprof:
   saxpy 54% of samples over 488,481 calls, AoS 13% vs SoA 2.6%: calls by instrumentation, time by 100 Hz sampling.
+
+## 2026-11-24: M11a and M10 expectations (written before measurement)
+- **M11a (critical batch size, W12 §6.6; 6ND / MFU, W12 Topic 1):** character-level GPT (4 layers, d = 256, 4 heads,
+  context 128, ~3.2M parameters) trained on the course notes themselves (525 KB, 143 characters; 90/10 split) with
+  AdamW until validation loss ≤ 2.0 nats/char (uniform would be 4.96). Batch sizes 4–256 sequences, three learning
+  rates each, keeping the fastest. Expected: below the critical batch size, doubling B halves the steps (examples
+  constant); above it, steps barely fall. McCandlish's (S/Smin − 1)(E/Emin − 1) = 1 fits the points, with
+  B_crit = Emin/Smin between 16 and 128 sequences (2k–16k tokens). Hardware efficiency moves the other way: MFU
+  (6N × tokens/s over the measured 17.7 TFLOP/s) rises with B from ~1–2% to 20–30%. The best batch is where both meet.
+- **M10 (MPI collectives and overlap, W9–11):** 4 ranks on the laptop's shared memory, MPI_Allreduce forced to each Open
+  MPI algorithm for 8 B–64 MB: recursive doubling fastest for small messages (log p steps, latency-bound), ring and
+  Rabenseifner fastest for large (bandwidth-optimal, 2(p−1)/p · n), basic linear worst for large (the root reduces all
+  p−1 messages). Non-blocking MPI_Iallreduce of 64 MB overlapped with ~50 ms of numpy compute: with no MPI calls during
+  the compute, little overlap (< 20%: the library only progresses inside MPI calls); polling MPI_Test every ~1 ms
+  during the compute: > 70% of the communication hidden.
