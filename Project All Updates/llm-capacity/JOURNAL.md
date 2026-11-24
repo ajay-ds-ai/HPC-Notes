@@ -675,3 +675,17 @@ Machine: WSL2 VM with 4 vCPUs (2 cores × SMT) of a Ryzen 9 5900HX (Zen 3): L1d 
   peak 23.2 TFLOP/s) is the test of the 30–40% prediction.
 - **Session 5 launch list** (after the 28 Nov quota reset): E15_spec_decode E16_stragglers E17_pipeline E12_profile
   X_ddp X_pipe X_mfu. Estimated ~3 GPU-hours.
+
+## 2026-11-24: N2 and N6 expectations (written before measurement)
+- **N2 (mixed precision, DRAM/FP/BF notes):** the 3.2M-parameter char GPT on the course notes, same seed and data, 800
+  steps, five ways: fp32; autocast fp16 without loss scaling; autocast fp16 with GradScaler; autocast bf16; and pure fp16
+  (weights and optimiser in fp16, no fp32 master copy). Expected: fp32, bf16 and fp16 + scaler end within ~2% of each
+  other in loss; fp16 without scaling close too at this scale (losses ~1–4, gradients rarely below fp16's 6e-8), with a
+  measurable fraction of gradient values that would underflow; **pure fp16 stalls**: Adam updates of ~lr = 2e-3 × O(1)
+  relative are fine, but weight increments below half an fp16 ulp of the weight (ulp at 0.05 ≈ 3e-5) round away, so
+  loss plateaus well above the others. Speed: fp16/bf16 ~1.5–2× fp32 on tensor cores.
+- **N6 (HPL vs HPCG, W1–2 benchmarks; W3–4 sparse formats):** HPL-like dense LU solve (2/3 n³ FLOPs) vs HPCG-like conjugate
+  gradient on a 27-point 3D stencil in CSR (each SpMV 2 FLOPs per nonzero, ~12 bytes moved per nonzero: AI ≈ 0.17 FLOP/B).
+  Expected: dense LU at 60–90% of the processor's measured GEMM ceiling (CPU fp64; laptop GPU fp32, since GeForce fp64 runs at
+  1/64 rate); sparse CG at 1–5% of peak, within 2× of bandwidth × 0.17 (CPU ~25 GB/s → ~4 GFLOP/s; GPU ~180 GB/s → ~25–30).
+  The same hardware ranks ~20–100× apart depending on which benchmark is asked: why Top500 (HPL) and HPCG lists differ.
