@@ -726,3 +726,10 @@ but lets them overlap with compute.
   calibration; vLLM capped at 8 running; chat answers uniform 16–256 tokens): FCFS → SJF mean latency 2.7 → 2.2 s (16 users),
   5.4 → 3.6 (32), 10.8 → 6.0 (64); short answers (≤ 64 tokens) 1.7/4.4/9.8 → ~0.5 s; long answers (≥ 192) p95 4.3/7.3/12.8 →
   19/72/98 s (starvation); throughput unchanged (~5.9 req/s). Caveat written now: a 60 s window truncates the longest waits.
+- **N9 measured** (L16_sjf, laptop, t25): FCFS → SJF mean latency 1.94 → 1.51 s (−22%; predicted −18%), 3.96 → 2.84 (−28%;
+  −34%), 8.38 → 4.44 (−47%; −45%) ✓; short answers 0.45 s (predicted 0.50) ✓; long-answer p95 3.0 → 11.3, 5.2 → 44.2,
+  9.6 → 52.1 s (predicted 19 / 72 / 98: same shape, smaller, as the 60 s window truncates the longest waits);
+  throughput unchanged (7.6–8.3 req/s) ✓. The simulator's absolute FCFS latencies were 30–40% high: the uncapped,
+  penalty-free laptop engine served 8.0 req/s against the model's 5.9. **Lesson:** SJF is a mean-vs-tail trade: it
+  minimises mean waiting (Kleinrock) by charging the long requests, so a serving SLO on p95 must cap starvation
+  (e.g. ageing the priority), not just sort by length.

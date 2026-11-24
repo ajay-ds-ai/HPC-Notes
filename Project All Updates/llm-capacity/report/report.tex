@@ -851,6 +851,12 @@ A dense LU solve (HPL-like) reached 61\% of the CPU's fp64 GEMM ceiling. Conjuga
 less than the CPU, because consumer cards cut fp64. Yet the GPU is 5--6$\times$ faster on the bandwidth-bound CG.
 The two benchmarks rank the same two processors in opposite orders.
 
+\emph{Scheduling: shortest job first.} With vLLM capped at 8 running requests and chat answers of 16--256
+tokens, admitting the shortest known answer first (vLLM's priority policy) cut mean latency by 22--47\%, as a
+simulator extended with the policy predicted (18--45\%), and made short answers near-instant (0.45\,s). The cost is the
+long answers: their p95 grew from 3--10\,s to 11--52\,s, with throughput unchanged. SJF minimises the mean by charging
+the tail, so a p95 SLO needs a guard against starvation, such as ageing the priority.
+
 \emph{Timeline patterns} (Fig.~\ref{fig:timeline17}). The course's diagnostic table maps what a timeline
 shows to a cause. We measured those patterns from PyTorch-profiler traces (\texttt{scripts/timeline\_patterns.py};
 Nsight Systems is not available under WSL here). Our eager decoder issues 1,260 kernel launches per step and

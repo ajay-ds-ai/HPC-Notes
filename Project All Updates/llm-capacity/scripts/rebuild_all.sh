@@ -27,6 +27,7 @@ step python3 scripts/roofline_ceilings.py
 step python3 scripts/usl_analysis.py
 step python3 scripts/utilisation.py
 step ~/venvs/llmcap/bin/python learning/gpt/critical_batch_fit.py
+step python3 learning/queueing/sjf.py compare
 step python3 scripts/course_map.py
 # timeline_patterns.py decoder needs the GPU; its figure is redrawn from the saved traces:
 step python3 -c "import sys; sys.path.insert(0, \"scripts\"); import timeline_patterns as tp; from pathlib import Path; T = Path(\"results/local_rtx3050ti/timeline\"); tp.figure({\"eager (one launch per kernel)\": tp.load_events(T / \"trace_eager.json.gz\"), \"CUDA graph replay\": tp.load_events(T / \"trace_graph.json.gz\")}, \"f17_timeline_patterns\")"

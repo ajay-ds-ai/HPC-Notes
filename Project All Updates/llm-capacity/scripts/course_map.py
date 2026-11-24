@@ -46,6 +46,8 @@ ROWS = [
      "45% of fp32 grads below fp16 min normal; pure fp16 loses 21.5% of updates at lr 3e-5; eps 1e-8 -> NaN", "Results"),
     ("Weeks 1-2, 3-4", "HPL vs HPCG; sparse formats (CSR)", "learning/hpc/hpl_hpcg.py; N6",
      "CPU: LU 61% vs CG 2% of peak; laptop GPU fp64 128 GFLOP/s < CPU, yet 5-6x CPU on CG (bandwidth)", "Results"),
+    ("Weeks 1-2 (scheduling)", "Shortest-job-first vs FCFS (queueing)", "learning/queueing/sjf.py; L16, N9",
+     "SJF mean latency -22..-47% (pred. -18..-45%); long-answer p95 3-10 s -> 11-52 s (starvation)", "Results"),
     ("Weeks 3-4", "Fork-join, oversubscription, core affinity", "telemetry.CpuSampler; L14b, L14c",
      "Load generator < 20% of a core; engine thread spins at 92-98% of one core while waiting on the GPU", "Results"),
     ("Weeks 3-4", "Cache tiling and tile quantisation", "ceilings.py; t19",

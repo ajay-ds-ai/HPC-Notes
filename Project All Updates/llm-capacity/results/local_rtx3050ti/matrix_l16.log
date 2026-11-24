@@ -1,0 +1,22 @@
+
+=== L16_sjf / fcfs / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031 --max-num-seqs 8 --generation-config vllm
+[L16_sjf-fcfs-r0] level L0 = 16 (closed)
+[L16_sjf-fcfs-r0] level L1 = 32 (closed)
+[L16_sjf-fcfs-r0] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      8.283     0.974     1.348    1.923    2.818         7.299       0
+        32.0      8.067     2.985     3.578    3.947    4.987         7.350       0
+        64.0      7.717     7.337     8.208    8.390    9.551         7.547       0
+[1/2] L16_sjf/fcfs/rep0: ok  (5.6 min elapsed)
+
+=== L16_sjf / sjf / rep0
+$ vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port 8031 --max-num-seqs 8 --generation-config vllm --scheduling-policy priority
+[L16_sjf-sjf-r0] level L0 = 16 (closed)
+[L16_sjf-sjf-r0] level L1 = 32 (closed)
+[L16_sjf-sjf-r0] level L2 = 64 (closed)
+ level_value  req_per_s  ttft_p50  ttft_p95  lat_p50  lat_p95  tpot_mean_ms  errors
+        16.0      7.950     0.137     1.013    1.132    2.578         7.339       0
+        32.0      7.633     0.147    10.244    1.210   12.050         7.512       0
+        64.0      7.750     0.145    28.703    1.206   30.764         7.535       0
+[2/2] L16_sjf/sjf/rep0: ok  (11.2 min elapsed)
