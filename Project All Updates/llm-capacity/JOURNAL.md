@@ -536,3 +536,19 @@ changed. Mistakes stay in: they are part of the method.
   24 layers ≈ 312 of the step's 1,260 kernels. Predicted decode step speed-up: ~20–25% eager (each launch ~20 µs
   of gap), ~5–8% inside a CUDA graph (each removed kernel ~2 µs). At prefill sizes (2,048 × 4,864) the unfused
   chain is bandwidth-bound and fusion should approach the byte ratio (fp32 intermediates: ~6–10× fewer bytes).
+- **M1 measured** (`scripts/coalescing.py`, laptop): stride s fp32 reads 177.6 / 88.6 / 45.8 / 23.0 / 22.9 / 22.5 GB/s at
+  s = 1, 2, 4, 8, 16, 32 vs the 32-byte-sector prediction 177.6 / 88.8 / 44.4 / 22.2 (flat): exact. s = 64: 14.8 (below
+  the plateau: each element also opens a new DRAM burst/row). A first run read a 4 GB array at s = 64 and measured
+  1.9 GB/s: the WSL spill again; arrays now capped at 1 GiB. Paged KV gather (2 heads × 64 dims fp16, random blocks):
+  74 / 125 / 167–170 GB/s for 1 / 2 / ≥ 4-token blocks. **Prediction partly wrong:** full bandwidth needs ~1 KB of
+  contiguous data per block (4 tokens here), not 128 B; tiny blocks also make tiny programs (latency, index loads).
+  vLLM's 16-token blocks (4 KB per layer here) sit on the plateau; above that, block size only buys fragmentation
+  (B/2 tokens wasted per sequence on average).
+- **M2 measured** (`kernels/fused_ops.py`, `scripts/fusion_bench.py`): fused outputs 99.97–100% bit-identical (rest
+  1 fp16 ulp); greedy tokens identical over 32 steps at batch 1 and 16. Kernels per decode step 1,261 → 893 (−368;
+  predicted −312: HF RMSNorm is 8 kernels). Eager step −10% (B = 1) / −17.5% (B = 16), below the predicted −20–25%:
+  ~10 µs saved per kernel. Graph step −7.2% / −6.5% (predicted −5–8% ✓): ~1.7 µs per kernel. Prefill sizes (8,192 rows):
+  RMSNorm 6.5× (1.57 → 0.24 ms; predicted byte ratio 6–10× ✓), SiLU×mul 1.64× (byte ratio 5/3 = 1.67 ✓, at 171 GB/s).
+  **Surprise:** at decode sizes, a fused SiLU×mul called alone is slower (0.087 vs 0.073 ms): Triton's Python launcher
+  costs more than one PyTorch launch. **Lesson:** fusion buys bytes at large sizes (exactly the byte ratio) and
+  kernel count at small sizes, and the latter pays only where launches are free (inside a CUDA graph).

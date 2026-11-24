@@ -802,6 +802,16 @@ virtual CPUs freely over the host's 16 threads. Against the laptop GPU, prefill 
 matching the 80$\times$ ratio of compute peaks. Decode is 12$\times$ slower, close to the bandwidth ratio (4.4$\times$)
 times the byte ratio of FP32 to FP16 weights (2$\times$). Each phase follows its own roof on both processors.
 
+\emph{Coalescing and fusion.} A Triton kernel reading fp32 with stride $s$ reproduces the 32-byte-sector
+model exactly: 178, 89, 46 and 23\,GB/s at $s=1,2,4,8$, then flat. A paged KV-cache gather reaches full bandwidth
+once a block holds about 1\,KB of contiguous data (4 tokens here); vLLM's 16-token blocks sit on that plateau, so
+block size beyond it is a fragmentation choice, not a bandwidth one. Fusing Qwen2's RMSNorm (8 kernels) and
+SiLU$\times$up (2) into one Triton kernel each removes 368 of the decode step's 1,261 kernels, with identical
+greedy tokens. The step gets 10--18\% faster eager and 7\% faster inside a CUDA graph (about 1.7\,\textmu s per
+kernel removed). At prefill sizes the gains equal the byte ratios: 6.5$\times$ for RMSNorm and 1.64$\times$ for
+SiLU$\times$up (predicted 1.67). Fusion buys bytes at large sizes and launches at small ones, and the latter
+only where launches are cheap.
+
 \emph{Timeline patterns} (Fig.~\ref{fig:timeline17}). The course's diagnostic table maps what a timeline
 shows to a cause. We measured those patterns from PyTorch-profiler traces (\texttt{scripts/timeline\_patterns.py};
 Nsight Systems is not available under WSL here). Our eager decoder issues 1,260 kernel launches per step and
