@@ -608,3 +608,21 @@ Machine: WSL2 VM with 4 vCPUs (2 cores × SMT) of a Ryzen 9 5900HX (Zen 3): L1d 
   p−1 messages). Non-blocking MPI_Iallreduce of 64 MB overlapped with ~50 ms of numpy compute: with no MPI calls during
   the compute, little overlap (< 20%: the library only progresses inside MPI calls); polling MPI_Test every ~1 ms
   during the compute: > 70% of the communication hidden.
+
+## 2026-11-24: session 5 predictions (M4, M5, M11b, M12), written before any T4 run
+- **E15 / M4, speculative decoding** (1.5B target, 0.5B draft; no inherited penalty in all three configs): draft token
+  cost c ≈ 0.32 of a target step (weight bytes 0.99 / 3.09 GB); verifying k + 1 tokens ≈ 1.1 memory-bound target steps.
+  Expected tokens per round (1 − α^(k+1)) / (1 − α). α = 0.7: k = 2 → 1.26×, k = 4 → 1.16×; α = 0.8: k = 2 → 1.40×,
+  k = 4 → 1.41×. **Prediction:** single-user TPOT improves 1.15–1.4×, k = 2 ≥ k = 4 unless α ≥ 0.8; at 64 users,
+  throughput falls 20–40% (verification turns spare bandwidth into compute the batch no longer has).
+- **E16 / M5, stragglers** (replica on GPU 1 time-shared 50% with a matmul loop): at 128 users JSQ throughput ≥ 1.3×
+  round-robin and p95 ≥ 30% lower (E11 without a straggler: within 3%).
+- **X_ddp / M11b, data-parallel training** (GPT d = 512 × 8 layers ≈ 25.6M parameters, 102 MB fp32 gradients; 16 × 256
+  tokens per GPU; ring all-reduce over the measured link, 102 MB / 3.9 GB/s ≈ 26 ms + ~95 µs per bucket):
+  1-GPU step ≈ 65–80 ms (6N·T = 0.63 TFLOP at ~8–10 TFLOP/s). Weak-scaling efficiency: buckets of 25 MB (default,
+  overlapped with backward; the last bucket is exposed) 0.85–0.92; 1 MB buckets (~100 all-reduces, latency) 0.80–0.88;
+  200 MB (one all-reduce after backward, no overlap) 0.72–0.76; accumulation of 4 micro-batches without no_sync
+  0.85–0.92, with no_sync 0.95–0.98.
+- **X_ddp / M12, FSDP FULL_SHARD** (whole model as one unit, no auto-wrap): peak memory per GPU ~150 MB below DDP
+  (gradients + Adam state halved; the full parameters are still gathered for compute because nothing is wrapped
+  finer), step 10–20 ms slower than DDP (all-gather + reduce-scatter = 1.5× DDP's traffic).

@@ -29,6 +29,7 @@ VLLM_METRIC_PREFIXES = (
     "vllm:prompt_tokens_total", "vllm:generation_tokens_total",
     "vllm:request_success_total", "vllm:iteration_tokens_total",
     "router_inflight", "router_requests_total",  # servers/router.py: per-replica load balance
+    "vllm:spec_decode",  # speculative decoding: drafts, accepted tokens, per-position acceptance (M4)
 )
 
 

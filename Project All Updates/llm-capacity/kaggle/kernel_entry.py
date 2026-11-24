@@ -154,6 +154,18 @@ def main():
     if "X_attention" in ONLY.split():  # L7: IO-aware attention on the T4 (no FlashAttention on sm_75); needs X_ceilings first
         sh(f"python scripts/attention_io.py --model Qwen/Qwen2.5-1.5B-Instruct --ceilings {WORK}/results/ceilings_t4.csv "
            f"--out {WORK}/results/attention_io_t4.csv", cwd=root)
+    if "X_ddp" in ONLY.split():  # M11b / M12: data-parallel training on the two T4s
+        out = f"{WORK}/results/ddp_t4.jsonl"
+        tr = "python -m torch.distributed.run --standalone"
+        for cmd in (f"CUDA_VISIBLE_DEVICES=0 {tr} --nproc_per_node 1 learning/gpt/ddp_train.py --mode single",
+                    f"CUDA_VISIBLE_DEVICES=0 {tr} --nproc_per_node 1 learning/gpt/ddp_train.py --mode single --accum 4",
+                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode ddp --bucket-mb 25",
+                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode ddp --bucket-mb 1",
+                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode ddp --bucket-mb 200",
+                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode ddp --bucket-mb 25 --accum 4",
+                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode ddp --bucket-mb 25 --accum 4 --no-sync",
+                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode fsdp"):
+            sh(f"{cmd} --out {out} 2>&1 | grep -E '^\\{{|Error' | tail -3", cwd=root)
     if "X_allreduce" in ONLY.split():
         sh("nvidia-smi topo -m")
         sh(f"python scripts/allreduce_bench.py --out {WORK}/results/allreduce_t4.csv", cwd=root)

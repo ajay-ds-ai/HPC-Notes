@@ -465,6 +465,27 @@
           "load": "--mix chat-varlen:1.0 --think-s 2 --levels 8,16,32,64,128,256 --warmup-s 20 --measure-s 60"
         }
       ]
+    },
+    {
+      "id": "E15_spec_decode",
+      "question": "M4: does speculative decoding with the 0.5B as draft speed up the 1.5B, and when does it stop paying?",
+      "hypothesis": "Roofline: verifying k+1 tokens costs about one memory-bound decode step and a draft token about 0.32 of a target token (weight bytes). With acceptance 0.7-0.8, 1-user per-token time improves 1.15-1.4x (k=2 at least as good as k=4 unless acceptance >= 0.8); at 64 users throughput falls 20-40% because verification turns spare bandwidth into compute the batch no longer has. All three configs run without the inherited penalty (--generation-config vllm).",
+      "repeats": 2,
+      "configs": [
+        {"name": "base", "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --generation-config vllm", "load": "--workload chat --levels 1,4,16,64 --warmup-s 15 --measure-s 45"},
+        {"name": "spec-k2", "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --generation-config vllm --speculative-config '{{\"model\": \"Qwen/Qwen2.5-0.5B-Instruct\", \"num_speculative_tokens\": 2}}'", "load": "--workload chat --levels 1,4,16,64 --warmup-s 15 --measure-s 45"},
+        {"name": "spec-k4", "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --generation-config vllm --speculative-config '{{\"model\": \"Qwen/Qwen2.5-0.5B-Instruct\", \"num_speculative_tokens\": 4}}'", "load": "--workload chat --levels 1,4,16,64 --warmup-s 15 --measure-s 45"}
+      ]
+    },
+    {
+      "id": "E16_stragglers",
+      "question": "M5: with one replica slowed (its GPU time-shared 50% with a matmul loop), how much does join-shortest-queue beat round-robin?",
+      "hypothesis": "Round-robin sends half the requests to the slow replica, so saturated throughput is capped near twice the slow replica's; join-shortest-queue shifts load to the fast one (throughput near the sum of both). Predicted at 128 users: JSQ throughput at least 1.3x RR and p95 latency at least 30% lower; without the straggler (E11) they were within 3%.",
+      "repeats": 2,
+      "configs": [
+        {"name": "dp2-rr-straggler", "env": {"CUDA_VISIBLE_DEVICES": "0,1", "VLLM_SERVER_DEV_MODE": "1", "STRAGGLER_GPU": "1", "STRAGGLER_DUTY": "0.5"}, "server": "bash servers/launch_dp.sh {model} {port} round_robin", "load": "--workload chat-varlen --levels 16,32,64,128 --warmup-s 10 --measure-s 45"},
+        {"name": "dp2-jsq-straggler", "env": {"CUDA_VISIBLE_DEVICES": "0,1", "VLLM_SERVER_DEV_MODE": "1", "STRAGGLER_GPU": "1", "STRAGGLER_DUTY": "0.5"}, "server": "bash servers/launch_dp.sh {model} {port} jsq", "load": "--workload chat-varlen --levels 16,32,64,128 --warmup-s 10 --measure-s 45"}
+      ]
     }
   ]
 }

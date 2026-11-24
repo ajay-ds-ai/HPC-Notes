@@ -1,0 +1,4 @@
+Smin 288.0
+Emin 9216.0
+Bcrit_sequences 32.00
+Bcrit_tokens 4096
