@@ -487,6 +487,16 @@
         {"name": "dp2-rr-straggler", "env": {"CUDA_VISIBLE_DEVICES": "0,1", "VLLM_SERVER_DEV_MODE": "1", "STRAGGLER_GPU": "1", "STRAGGLER_DUTY": "0.5"}, "server": "bash servers/launch_dp.sh {model} {port} round_robin", "load": "--workload chat-varlen --levels 16,32,64,128 --warmup-s 10 --measure-s 45"},
         {"name": "dp2-jsq-straggler", "env": {"CUDA_VISIBLE_DEVICES": "0,1", "VLLM_SERVER_DEV_MODE": "1", "STRAGGLER_GPU": "1", "STRAGGLER_DUTY": "0.5"}, "server": "bash servers/launch_dp.sh {model} {port} jsq", "load": "--workload chat-varlen --levels 16,32,64,128 --warmup-s 10 --measure-s 45"}
       ]
+    },
+    {
+      "id": "E17_pipeline",
+      "question": "N1b: how does vLLM pipeline parallelism over the two T4s compare with one GPU, tensor parallelism and two replicas (E11)?",
+      "hypothesis": "Single-request TPOT 5-15 percent worse than one GPU (two half-model stages in sequence plus a hop per token); saturated chat throughput 1.5-1.9x one GPU, between tensor parallelism (1.3x) and two replicas (2.0x).",
+      "repeats": 2,
+      "configs": [
+        {"name": "pp2-doc", "env": {"CUDA_VISIBLE_DEVICES": "0,1", "VLLM_SERVER_DEV_MODE": "1"}, "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --pipeline-parallel-size 2", "load": "--workload doc1500-unique --levels 1,4,8,16,32 --warmup-s 10 --measure-s 45"},
+        {"name": "pp2-chat", "env": {"CUDA_VISIBLE_DEVICES": "0,1", "VLLM_SERVER_DEV_MODE": "1"}, "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --pipeline-parallel-size 2", "load": "--workload chat-varlen --levels 16,32,64,128,256 --warmup-s 10 --measure-s 45"}
+      ]
     }
   ]
 }

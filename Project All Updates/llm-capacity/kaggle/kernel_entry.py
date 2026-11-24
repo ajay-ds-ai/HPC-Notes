@@ -166,6 +166,17 @@ def main():
                     f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode ddp --bucket-mb 25 --accum 4 --no-sync",
                     f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode fsdp"):
             sh(f"{cmd} --out {out} 2>&1 | grep -E '^\\{{|Error' | tail -3", cwd=root)
+    if "X_pipe" in ONLY.split():  # N1a: GPipe by hand over the two T4s vs one GPU with the same micro-batches
+        out = f"{WORK}/results/pipeline_t4.jsonl"
+        tr = "python -m torch.distributed.run --standalone"
+        for m in (1, 2, 4, 8, 16):
+            sh(f"CUDA_VISIBLE_DEVICES=0 {tr} --nproc_per_node 1 learning/gpt/pipeline_train.py --mode single --micro {m} "
+               f"--out {out} 2>&1 | grep -E '^\\{{|Error' | tail -2", cwd=root)
+            sh(f"{tr} --nproc_per_node 2 learning/gpt/pipeline_train.py --mode pipe --micro {m} --out {out} "
+               f"2>&1 | grep -E '^\\{{|Error' | tail -2", cwd=root)
+    if "X_mfu" in ONLY.split():  # N5: the MFU playbook on one T4 (peak = the T4's measured FP16 ceiling, session 4)
+        sh(f"CUDA_VISIBLE_DEVICES=0 python learning/gpt/mfu_playbook.py --peak 23.2e12 --out {WORK}/results/n5_mfu_t4.csv "
+           f"2>&1 | tail -8", cwd=root)
     if "X_allreduce" in ONLY.split():
         sh("nvidia-smi topo -m")
         sh(f"python scripts/allreduce_bench.py --out {WORK}/results/allreduce_t4.csv", cwd=root)

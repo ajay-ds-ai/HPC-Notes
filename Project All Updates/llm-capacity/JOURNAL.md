@@ -665,3 +665,13 @@ Machine: WSL2 VM with 4 vCPUs (2 cores × SMT) of a Ryzen 9 5900HX (Zen 3): L1d 
   data-starved pattern visible as GPU idle between steps; (1) data prefetched on the GPU: small gain at this size;
   (2) AMP fp16: 2.5–3× (tensor cores); (3) fused AdamW: +5–10%; (4) batch 8 → 32: +20–40%; (5) torch.compile: +10–25%.
   End: ~30–40% of the measured ceiling on the T4.
+- **N1a built** (`learning/gpt/pipeline_train.py`): GPipe over two stages with NCCL send/recv (gloo through host memory
+  for one-GPU smoke tests). Correctness: after 3 training steps the sum of all parameters matches the single-GPU run to
+  1.6e-9 relative (same init, same data; only summation order differs). Timing waits for the T4s (`X_pipe`, m = 1..16).
+- **N5 laptop** (`learning/gpt/mfu_playbook.py`, MFU over the measured 17.7 TFLOP/s): naive 16.4% (higher than the 2–4%
+  predicted for the T4 because the laptop's FP32/FP16 gap is 4×, not 6×); data on GPU 0.98× (batch too small to
+  matter); AMP fp16 1.94× (predicted 2.5–3×); **fused AdamW 1.25× (predicted +5–10%: ~100 parameter tensors × per-tensor
+  kernels = launch-bound optimiser)**; batch 32 1.24× ✓; torch.compile 1.10× ✓; final 53.7%. The T4 run (`X_mfu`,
+  peak 23.2 TFLOP/s) is the test of the 30–40% prediction.
+- **Session 5 launch list** (after the 28 Nov quota reset): E15_spec_decode E16_stragglers E17_pipeline E12_profile
+  X_ddp X_pipe X_mfu. Estimated ~3 GPU-hours.
