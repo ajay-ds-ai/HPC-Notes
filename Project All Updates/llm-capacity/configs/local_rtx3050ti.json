@@ -217,6 +217,16 @@
           "load": "--mix chat-varlen:1.0 --think-s 2 --levels 16,32,64,128,256 --warmup-s 20 --measure-s 60"
         }
       ]
+    },
+    {
+      "id": "L16_sjf",
+      "question": "N9: with vLLM capped at 8 running requests, how does shortest-job-first (priority = known answer length) compare with FCFS?",
+      "hypothesis": "Frozen: frozen_20261125T003543_sjf_laptop.csv. SJF cuts mean latency 18-45 percent and short-answer latency to ~0.5 s, while the p95 of long answers grows several-fold (starvation); throughput unchanged. No inherited penalty, so the laptop's memory spill does not interfere.",
+      "repeats": 1,
+      "configs": [
+        {"name": "fcfs", "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port {port} --max-num-seqs 8 --generation-config vllm", "load": "--workload chat-varlen --levels 16,32,64 --warmup-s 20 --measure-s 60"},
+        {"name": "sjf", "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.80 --port {port} --max-num-seqs 8 --generation-config vllm --scheduling-policy priority", "load": "--workload chat-varlen --levels 16,32,64 --warmup-s 20 --measure-s 60 --priority-by-length"}
+      ]
     }
   ]
 }

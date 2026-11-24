@@ -110,6 +110,7 @@ def simulate_closed_loop(
     cache_warm: bool = True,
     arrival_times: np.ndarray | None = None,
     window: tuple[float, float] | None = None,
+    policy: str = "fcfs",
 ) -> SimResult:
     """Simulate N closed-loop users.
 
@@ -123,6 +124,7 @@ def simulate_closed_loop(
         prefill the full prompt, because in-flight requests cannot share blocks that are not yet computed.
     w: one Workload, or a mix [(weight, Workload), ...]; each request draws its class by weight, and
         each class keeps its own shared prefix in the cache.
+    policy: "fcfs" (arrival order) or "sjf" (admit the waiting request with the shortest answer first; non-preemptive).
     arrival_times + measure="window": open loop (see simulate_open_loop). Request i arrives at
         arrival_times[i] whatever the engine does; ``window`` = (t0, t1) mirrors the harness: throughput
         counts completions inside it, latency percentiles use requests that arrived inside it.
@@ -196,7 +198,10 @@ def simulate_closed_loop(
                 chunks.append((r, c))
                 budget -= c
         while waiting and budget > 0 and len(running) < p.max_num_seqs:
-            r = waiting.pop(0)
+            if policy == "sjf":  # non-preemptive shortest-job-first by (known) answer length, as vLLM's priority policy
+                r = waiting.pop(min(range(len(waiting)), key=lambda j: (waiting[j].out_total, waiting[j].arrival)))
+            else:
+                r = waiting.pop(0)
             running.append(r)
             c = min(r.prefill_left, budget)
             chunks.append((r, c))
@@ -270,6 +275,7 @@ def simulate_closed_loop(
         concurrency, rps, rps * float(out.mean()), ttft, lat, tpot,
         mean_batch=batch_acc / max(steps, 1), mean_waiting=wait_acc / max(steps, 1),
         prefill_time_share=busy_prefill / busy_total if busy_total else 0.0,
+        extra={"out_tokens": out},
     )
 
 

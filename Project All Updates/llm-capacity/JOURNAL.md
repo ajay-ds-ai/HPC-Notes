@@ -720,3 +720,9 @@ but lets them overlap with compute.
   `--wrap block` (per-block FSDP units); X_ddp runs all of them on the T4s. One-process smoke test (nothing is sharded with
   one rank): peak 1,089 MiB DDP vs 993 MiB FSDP: the 96 MiB difference is DDP's separate gradient buckets, as predicted
   (102 MB). The sharding savings need the two T4s.
+
+## 2026-11-25: N9 expectation (SJF vs FCFS), frozen before the run
+- `learning/queueing/sjf.py predict` (simulator gains `policy="sjf"`, non-preemptive by known answer length; laptop
+  calibration; vLLM capped at 8 running; chat answers uniform 16–256 tokens): FCFS → SJF mean latency 2.7 → 2.2 s (16 users),
+  5.4 → 3.6 (32), 10.8 → 6.0 (64); short answers (≤ 64 tokens) 1.7/4.4/9.8 → ~0.5 s; long answers (≥ 192) p95 4.3/7.3/12.8 →
+  19/72/98 s (starvation); throughput unchanged (~5.9 req/s). Caveat written now: a 60 s window truncates the longest waits.

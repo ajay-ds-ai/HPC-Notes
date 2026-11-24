@@ -52,13 +52,15 @@ def tokenize_fn(base_url: str, model: str):
         return None
 
 
-async def one_request(session, base_url, model, messages, osl, timeout_s, fixed_output=True) -> dict:
+async def one_request(session, base_url, model, messages, osl, timeout_s, fixed_output=True, priority=None) -> dict:
     payload = {
         "model": model, "messages": messages, "max_tokens": osl, "temperature": 0.0,
         "stream": True, "stream_options": {"include_usage": True},
     }
     if fixed_output:
         payload.update({"ignore_eos": True, "min_tokens": osl})
+    if priority is not None:  # vLLM --scheduling-policy priority: lower is served first (N9: shortest job first)
+        payload["priority"] = int(priority)
     rec = {"t_send": time.time(), "ok": False, "err": "", "ttft": None, "latency": None,
            "output_tokens": 0, "prompt_tokens": None, "itl": []}
     t0 = time.perf_counter()
@@ -129,7 +131,8 @@ class Level:
         messages, tags = self.factory.build(self.name, i)
         self.in_flight += 1
         rec = await one_request(self.session, self.a.base_url, self.a.model, messages,
-                                tags["max_tokens"], self.a.timeout, not self.a.natural_eos)
+                                tags["max_tokens"], self.a.timeout, not self.a.natural_eos,
+                                priority=tags["max_tokens"] if self.a.priority_by_length else None)
         self.in_flight -= 1
         rec.update({"level": self.name, "level_value": self.value, "i": i, "user": user,
                     "phase": self.phase(rec["t_send"]), **tags})
@@ -291,6 +294,8 @@ def parse_args(argv=None):
     ap.add_argument("--natural-eos", action="store_true", help="let the model stop at EOS (not recommended)")
     ap.add_argument("--mode", choices=["closed", "open"], default="closed")
     ap.add_argument("--server-pid", type=int, help="server process (tree) whose CPU use cpu.csv records")
+    ap.add_argument("--priority-by-length", action="store_true",
+                    help="send priority = the request's answer length (oracle shortest-job-first with vLLM's priority policy)")
     ap.add_argument("--levels", default="1,2,4,8", help="users (closed) or req/s (open)")
     ap.add_argument("--arrival", choices=["poisson", "gamma"], default="poisson")
     ap.add_argument("--cv", type=float, default=2.0, help="inter-arrival CV for --arrival gamma")
