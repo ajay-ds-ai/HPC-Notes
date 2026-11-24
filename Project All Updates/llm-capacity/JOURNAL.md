@@ -703,3 +703,20 @@ Machine: WSL2 VM with 4 vCPUs (2 cores × SMT) of a Ryzen 9 5900HX (Zen 3): L1d 
   128 GFLOP/s (GeForce fp64 cut, below the CPU), LU 115, SpMV 18.2 (154 GB/s: bandwidth-bound work barely notices fp64),
   CG 17.0. HPL/HPCG ratio: CPU 30×, GPU fp32 67×, GPU fp64 7×. The laptop GPU is no better than the CPU on fp64 HPL yet
   5–6× better on HPCG: the two benchmarks rank the same machines in different orders.
+
+## 2026-11-25: N4 expectations (ZeRO stages on 2 × T4; written before any T4 run)
+Model state per GPU for the 25.6M-parameter GPT (fp32: parameters 102 MB, gradients 102 MB, Adam moments 205 MB; activations
+A are the same in every variant, so differences in peak memory are differences in model state):
+- DDP: 410 MB + gradient buckets (a separate 102 MB copy unless gradient_as_bucket_view) ≈ 512 MB + A.
+- ZeRO-1 (DDP + ZeroRedundancyOptimizer: optimiser state sharded): ≈ 410 MB + A (−102).
+- ZeRO-2 (FSDP SHARD_GRAD_OP: gradients and optimiser sharded, parameters kept gathered between forward and backward):
+  ≈ 102 + 51 + 102 = 255 MB + A.
+- ZeRO-3 (FSDP FULL_SHARD), whole model as one unit: the full parameters are gathered for compute: ≈ 306 MB + A;
+  wrapped per transformer block: one block (≈ 12.6 MB) gathered at a time: ≈ 217 MB + A, the smallest.
+Step time: ZeRO-1 ≈ DDP (+ a parameter broadcast after the step); ZeRO-2/3 add an all-gather per pass (1.5× DDP's
+traffic); per-block wrapping adds per-layer collective latency (16 more all-gathers per step at ~95 µs each ≈ +1.5 ms)
+but lets them overlap with compute.
+- **N4 built:** `ddp_train.py` gains `--mode zero1` (DDP + ZeroRedundancyOptimizer), `--sharding grad_op` (ZeRO-2) and
+  `--wrap block` (per-block FSDP units); X_ddp runs all of them on the T4s. One-process smoke test (nothing is sharded with
+  one rank): peak 1,089 MiB DDP vs 993 MiB FSDP: the 96 MiB difference is DDP's separate gradient buckets, as predicted
+  (102 MB). The sharding savings need the two T4s.

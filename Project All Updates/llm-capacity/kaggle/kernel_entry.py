@@ -164,7 +164,11 @@ def main():
                     f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode ddp --bucket-mb 200",
                     f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode ddp --bucket-mb 25 --accum 4",
                     f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode ddp --bucket-mb 25 --accum 4 --no-sync",
-                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode fsdp"):
+                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode fsdp",
+                    # N4: ZeRO stages (memory per GPU vs DDP)
+                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode zero1 --bucket-mb 25",
+                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode fsdp --sharding grad_op",
+                    f"{tr} --nproc_per_node 2 learning/gpt/ddp_train.py --mode fsdp --wrap block"):
             sh(f"{cmd} --out {out} 2>&1 | grep -E '^\\{{|Error' | tail -3", cwd=root)
     if "X_pipe" in ONLY.split():  # N1a: GPipe by hand over the two T4s vs one GPU with the same micro-batches
         out = f"{WORK}/results/pipeline_t4.jsonl"

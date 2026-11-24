@@ -34,7 +34,11 @@ from critical_batch import GPT  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--mode", choices=["single", "ddp", "fsdp"], default="ddp")
+    ap.add_argument("--mode", choices=["single", "ddp", "zero1", "fsdp"], default="ddp")
+    ap.add_argument("--sharding", choices=["full", "grad_op"], default="full",
+                    help="fsdp: full = ZeRO-3 (FULL_SHARD), grad_op = ZeRO-2 (SHARD_GRAD_OP)")
+    ap.add_argument("--wrap", choices=["none", "block"], default="none",
+                    help="fsdp: shard the whole model as one unit, or each transformer block separately")
     ap.add_argument("--bucket-mb", type=float, default=25)
     ap.add_argument("--accum", type=int, default=1)
     ap.add_argument("--no-sync", action="store_true")
@@ -51,13 +55,21 @@ def main():
     vocab = 256
     model = GPT(vocab, a.ctx, d=512, layers=8, heads=8).cuda()
     n_params = sum(p.numel() for p in model.parameters())
-    if a.mode == "ddp":
+    if a.mode in ("ddp", "zero1"):
         from torch.nn.parallel import DistributedDataParallel as DDP
         model = DDP(model, bucket_cap_mb=a.bucket_mb)
     elif a.mode == "fsdp":
         from torch.distributed.fsdp import FullyShardedDataParallel as FSDP, ShardingStrategy
-        model = FSDP(model, sharding_strategy=ShardingStrategy.FULL_SHARD, use_orig_params=True)
-    opt = torch.optim.AdamW(model.parameters(), lr=3e-4)
+        from torch.distributed.fsdp.wrap import ModuleWrapPolicy
+        from critical_batch import Block
+        model = FSDP(model, use_orig_params=True,
+                     sharding_strategy=ShardingStrategy.FULL_SHARD if a.sharding == "full" else ShardingStrategy.SHARD_GRAD_OP,
+                     auto_wrap_policy=ModuleWrapPolicy({Block}) if a.wrap == "block" else None)
+    if a.mode == "zero1":  # ZeRO stage 1: each rank keeps the Adam state of half the parameters
+        from torch.distributed.optim import ZeroRedundancyOptimizer
+        opt = ZeroRedundancyOptimizer(model.parameters(), optimizer_class=torch.optim.AdamW, lr=3e-4)
+    else:
+        opt = torch.optim.AdamW(model.parameters(), lr=3e-4)
     scaler = torch.amp.GradScaler()
     g = torch.Generator(device="cuda").manual_seed(rank)
     times = []
@@ -69,7 +81,7 @@ def main():
         for micro in range(a.accum):
             x = torch.randint(vocab, (a.batch, a.ctx), device="cuda", generator=g)
             last = micro == a.accum - 1
-            ctx = model.no_sync() if (a.no_sync and not last and a.mode == "ddp") else contextlib.nullcontext()
+            ctx = model.no_sync() if (a.no_sync and not last and a.mode in ("ddp", "zero1")) else contextlib.nullcontext()
             with ctx:
                 with torch.autocast("cuda", dtype=torch.float16):
                     loss = F.cross_entropy(model(x[:, :-1]).float().reshape(-1, vocab), x[:, 1:].reshape(-1)) / a.accum
@@ -85,7 +97,9 @@ def main():
     dist.all_reduce(peak, op=dist.ReduceOp.MAX)
     if rank == 0:
         tokens = a.batch * (a.ctx - 1) * a.accum * world
-        row = {"mode": a.mode, "gpus": world, "bucket_mb": a.bucket_mb if a.mode == "ddp" else None, "accum": a.accum,
+        row = {"mode": a.mode, "gpus": world, "bucket_mb": a.bucket_mb if a.mode in ("ddp", "zero1") else None,
+               "sharding": a.sharding if a.mode == "fsdp" else None, "wrap": a.wrap if a.mode == "fsdp" else None,
+               "accum": a.accum,
                "no_sync": a.no_sync, "batch_per_gpu": a.batch, "ctx": a.ctx, "params": n_params,
                "grad_MB_fp32": n_params * 4 / 1e6, "step_s": step_s, "tokens_per_s": tokens / step_s,
                "peak_MiB_per_gpu": peak.item(), "device": torch.cuda.get_device_name()}
