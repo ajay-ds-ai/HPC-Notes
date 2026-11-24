@@ -519,3 +519,20 @@ changed. Mistakes stay in: they are part of the method.
   unfused; the calibrated 55% tracks the unfused curve. The vLLM server trace failed (vLLM 0.33 needs
   --profiler-config); kernel_entry fixed.
 - Report: every \pending filled; observations (1)–(10) and conclusion rewritten; abstract rewritten. 15 pages.
+
+## 2026-11-24: M-series learning plan; M1 and M2 expectations (written before any measurement)
+- Plan M1–M12 (course topics the project had not touched): coalescing/layout, kernel fusion, tiling/autotuning,
+  speculative decoding, stragglers, INT8 GEMV, memory-latency table, OpenMP mechanics, vectorisation + gprof +
+  cachegrind, MPI collectives/overlap, data-parallel training + critical batch size, ZeRO/FSDP memory.
+- **M1 expectation (coalescing):** a warp's loads are served in 32-byte sectors. Reading fp32 with stride s
+  elements, useful bandwidth ≈ BW(1) / min(s, 8): halves per doubling of s up to s = 8, then flat at 1/8.
+  Paged KV gather (dim innermost, random physical blocks): once a contiguous run is ≥ 128 B (one head's
+  64–128-dim fp16 vector already is), block size barely matters for bandwidth; very small blocks (1–2 tokens)
+  lose some to index loads and DRAM row-buffer misses. Block size is chosen for fragmentation (≈ B/2 tokens wasted
+  per sequence) and table size, not bandwidth.
+- **M2 expectation (fusion):** HF's Qwen2 RMSNorm is ~7 element-wise kernels (fp32 upcast, pow, mean, +eps, rsqrt,
+  mul, downcast, × weight), SiLU×up is 2. Fused: 1 each. At decode sizes (≤ 256 × 896 fp16 ≈ 0.5 MB) these are
+  launch/latency-bound, not bandwidth-bound: fusion saves kernels, not bytes. Removing ~13 kernels per layer ×
+  24 layers ≈ 312 of the step's 1,260 kernels. Predicted decode step speed-up: ~20–25% eager (each launch ~20 µs
+  of gap), ~5–8% inside a CUDA graph (each removed kernel ~2 µs). At prefill sizes (2,048 × 4,864) the unfused
+  chain is bandwidth-bound and fusion should approach the byte ratio (fp32 intermediates: ~6–10× fewer bytes).
