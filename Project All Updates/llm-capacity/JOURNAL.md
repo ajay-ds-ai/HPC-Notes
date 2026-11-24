@@ -647,3 +647,21 @@ Machine: WSL2 VM with 4 vCPUs (2 cores × SMT) of a Ryzen 9 5900HX (Zen 3): L1d 
   the CPUs copying, so a transfer only overlaps with compute when a core is free to do it: overlap needs an idle resource.
 - **Also checked:** vLLM 0.19 runs draft-model speculative decoding (0.5B drafting 0.5B: 42/42 accepted) but disables async
   scheduling for it, a confound for E15 (the baseline keeps async scheduling). E15 gains `spec-ngram4` as a contrast.
+
+## 2026-11-24: N-series plan; N1 and N5 expectations (written before measurement)
+- Approved: N1 pipeline parallelism, N5 MFU playbook, N2 mixed precision, N6 HPL vs HPCG, N9 SJF vs FCFS, N4 ZeRO stages.
+- **N1a, GPipe by hand** (GPT d = 512 × 8 layers, 25.6M parameters, split 4 + 4 layers over the two T4s, fp32, batch 16 ×
+  256 tokens split into m micro-batches; all forwards, then all backwards; activations and their gradients sent with
+  NCCL send/recv). Pipeline efficiency E(m) = T_1GPU / (2 · T_pipe). The bubble model gives E = m / (m + p − 1) with
+  p = 2: 0.50, 0.67, 0.80, 0.89, 0.94 for m = 1, 2, 4, 8, 16. Two corrections pull it down at large m: small micro-batches
+  run less efficiently (measured separately as one GPU with m-way gradient accumulation), and each micro-batch sends
+  (16/m) × 256 × 512 × 4 B forward and back over the 3.9 GB/s link (~4 ms per step in total). Predicted: E rises from
+  ~0.5 to a peak of ~0.75–0.85 at m = 4–8 and falls slightly at m = 16.
+- **N1b, vLLM pipeline parallelism** (`--pipeline-parallel-size 2`, same loads as E11): single-request TPOT 5–15% worse
+  than one GPU (two half-model stages in sequence plus a hop per token), saturated chat throughput 1.5–1.9× one GPU:
+  between tensor parallelism (1.3×) and two replicas (2.0×).
+- **N5, the MFU playbook** (W12 case study; the same GPT, one change at a time, MFU = 6N · tokens/s over the measured
+  FP16 ceiling): (0) fp32, batch 8, data made on the CPU and copied from pageable memory every step: ~2–4% (T4), the
+  data-starved pattern visible as GPU idle between steps; (1) data prefetched on the GPU: small gain at this size;
+  (2) AMP fp16: 2.5–3× (tensor cores); (3) fused AdamW: +5–10%; (4) batch 8 → 32: +20–40%; (5) torch.compile: +10–25%.
+  End: ~30–40% of the measured ceiling on the T4.
