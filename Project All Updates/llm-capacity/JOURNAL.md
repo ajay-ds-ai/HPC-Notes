@@ -552,3 +552,22 @@ changed. Mistakes stay in: they are part of the method.
   **Surprise:** at decode sizes, a fused SiLU×mul called alone is slower (0.087 vs 0.073 ms): Triton's Python launcher
   costs more than one PyTorch launch. **Lesson:** fusion buys bytes at large sizes (exactly the byte ratio) and
   kernel count at small sizes, and the latter pays only where launches are free (inside a CUDA graph).
+
+## 2026-11-24: M7–M9 expectations (independent CPU experiments; written before measurement)
+Machine: WSL2 VM with 4 vCPUs (2 cores × SMT) of a Ryzen 9 5900HX (Zen 3): L1d 32 KB, L2 512 KB, L3 16 MB, AVX2 + FMA.
+- **M7 (memory hierarchy, the W1–2 latency table):** a random pointer chase steps at ~1 ns in L1 (≤ 32 KB), ~3 ns in L2
+  (≤ 512 KB), ~10–12 ns in L3 (≤ 16 MB) and ~80–110 ns in DRAM (VM overhead possible); steps at the three cache sizes.
+  Sequential single-thread read bandwidth falls by level: L1 > 100 GB/s, DRAM ~20–30 GB/s (measured 30 earlier).
+  Column-major traversal of a 4,096² double matrix ~8–15× slower than row-major (one 8-byte use per 64-byte line + TLB).
+- **M8 (OpenMP):** triangular loop on 4 threads: schedule(static) ≈ 1.75× slower than ideal (last block gets 7/16 of the
+  work); dynamic/guided ≈ ideal. False sharing: 4 threads incrementing adjacent counters several times slower than
+  padded counters (less between SMT siblings, which share L1; the VM's virtual topology may blur this). Summing 10^8
+  values: reduction ≈ ideal, atomic 10–50× slower, critical ~100× slower. Recursive tasks (fib 32): no cutoff slower
+  than serial (task overhead), cutoff ~2× faster than serial on 2 cores. Reduction results differ in the last bits
+  across thread counts (FP addition is not associative).
+- **M9 (vectorisation, tiling, profilers):** saxpy in L1: -O3 -march=native (AVX2, 8 floats) 4–8× over -O2 scalar
+  (GCC 11 does not vectorise at -O2); at 10^7 elements (memory-bound) only ~1.2×. A function whose pointers may alias
+  vectorises only behind a runtime overlap check; `restrict` removes it. AoS vs SoA position update: SoA ~2–3× faster.
+  GEMM n = 1,024: naive ijk ~1 GFLOP/s (strided B column), ikj ~10× better, cache-blocked + vectorised + 2 threads
+  tens of GFLOP/s, MKL (numpy) ~150–200; cachegrind on n = 256: naive ijk has far more D1 misses than ikj/tiled.
+  gprof attributes ~100% of time to the multiply function (nothing else to find; the lesson is reading the flat profile).
