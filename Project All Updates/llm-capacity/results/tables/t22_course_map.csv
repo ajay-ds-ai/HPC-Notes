@@ -10,6 +10,8 @@ Weeks 3-4,"OpenMP scheduling, false sharing, synchronisation, tasks",learning/cp
 "Weeks 3-4, 5-7","Vectorisation, loop order, tiling; cachegrind, gprof","learning/cpu/vec.c, gemm.c; M9","AVX2 4.1x in cache, 1.17x from DRAM; ijk->ikj 51x (L1 misses 49.7% -> 4.9%); tiling 1.9x at n = 2048",Results
 Weeks 9-11,"Collective algorithms, non-blocking overlap",scripts/mpi_collectives.py; M10,"Recursive doubling wins < 128 KB, Rabenseifner/ring at 32 MB; Iallreduce hides 31-57% with a free core, 0% without",Results
 Week 12,"Statistical efficiency, critical batch size, 6ND",learning/gpt/critical_batch.py; M11a,B_crit = 81 sequences (10.4k tokens); MFU 4.7 -> 34.7% with batch,Results
+Weeks 1-2 (FP notes),"Mixed precision, loss scaling, master weights",learning/gpt/mixed_precision.py; N2,45% of fp32 grads below fp16 min normal; pure fp16 loses 21.5% of updates at lr 3e-5; eps 1e-8 -> NaN,Results
+"Weeks 1-2, 3-4",HPL vs HPCG; sparse formats (CSR),learning/hpc/hpl_hpcg.py; N6,"CPU: LU 61% vs CG 2% of peak; laptop GPU fp64 128 GFLOP/s < CPU, yet 5-6x CPU on CG (bandwidth)",Results
 Weeks 3-4,"Fork-join, oversubscription, core affinity","telemetry.CpuSampler; L14b, L14c",Load generator < 20% of a core; engine thread spins at 92-98% of one core while waiting on the GPU,Results
 Weeks 3-4,Cache tiling and tile quantisation,ceilings.py; t19,4095/4097 GEMMs 8% slower than 4096/4160,Results
 Weeks 5-7,Sampling profiler (hotspots),py-spy on the vLLM engine,73% of the engine loop in one penalty-path function,Results

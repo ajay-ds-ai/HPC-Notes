@@ -841,6 +841,16 @@ CPUs themselves move the data, so overlap needs a free core.
 \label{fig:critbatch}
 \end{figure}
 
+\emph{Number formats in training; HPL vs.\ HPCG.} Training the small GPT in fp32, fp16 with loss scaling,
+fp16 without it and bf16 gave final losses within 1\%. Of the fp32 gradient values, though, 45\% lie below fp16's
+smallest normal number and 0.5\% below its smallest subnormal, which is why loss scaling exists. Pure fp16 with no fp32
+master weights trained at a large learning rate but lost 21.5\% of its weight updates per step to rounding at a
+fine-tuning-sized one (3\% at the large one), and Adam's default $\epsilon=10^{-8}$ rounds to zero in fp16 (NaN at once).
+A dense LU solve (HPL-like) reached 61\% of the CPU's fp64 GEMM ceiling. Conjugate gradient on a 27-point stencil
+(HPCG-like) reached 2\%, bandwidth-bound at about 21\,GB/s. On the laptop GPU, fp64 GEMM runs at only 128\,GFLOP/s,
+less than the CPU, because consumer cards cut fp64. Yet the GPU is 5--6$\times$ faster on the bandwidth-bound CG.
+The two benchmarks rank the same two processors in opposite orders.
+
 \emph{Timeline patterns} (Fig.~\ref{fig:timeline17}). The course's diagnostic table maps what a timeline
 shows to a cause. We measured those patterns from PyTorch-profiler traces (\texttt{scripts/timeline\_patterns.py};
 Nsight Systems is not available under WSL here). Our eager decoder issues 1,260 kernel launches per step and

@@ -689,3 +689,17 @@ Machine: WSL2 VM with 4 vCPUs (2 cores × SMT) of a Ryzen 9 5900HX (Zen 3): L1d 
   Expected: dense LU at 60–90% of the processor's measured GEMM ceiling (CPU fp64; laptop GPU fp32, since GeForce fp64 runs at
   1/64 rate); sparse CG at 1–5% of peak, within 2× of bandwidth × 0.17 (CPU ~25 GB/s → ~4 GFLOP/s; GPU ~180 GB/s → ~25–30).
   The same hardware ranks ~20–100× apart depending on which benchmark is asked: why Top500 (HPL) and HPCG lists differ.
+- **N2 measured** (`learning/gpt/mixed_precision.py`; laptop, 800 steps, lr 2e-3): val loss fp32 1.717, fp16 + scaler 1.718,
+  bf16 1.723, fp16 no scaler 1.729 (all within 1% ✓), pure fp16 (eps 1e-4) 1.758 (+2.4%); pure fp16 with eps 1e-8: NaN from
+  the first evaluation (eps rounds to 0 in fp16). Speed: fp16/bf16 1.8–1.9× fp32, pure fp16 2.45×. Of fp32 gradient values,
+  0.5% are below fp16's smallest subnormal and **45% below its smallest normal** (lost precision without scaling).
+  **Prediction wrong:** pure fp16 did not stall at lr 2e-3: Adam's normalised updates (~2e-3) dwarf the fp16 ulp near the
+  weights (~3e-5). At lr 3e-5 it falls progressively behind (3.043 vs 2.979 at step 800), and a direct count shows why:
+  per step, **3.2% (lr 2e-3) vs 21.5% (lr 3e-5)** of weights with a nonzero gradient are left unchanged because the
+  increment rounds away. fp32 master weights exist for small-learning-rate training such as fine-tuning.
+- **N6 measured** (`learning/hpc/hpl_hpcg.py`; 27-point stencil 64³, 6.86M nonzeros): CPU fp64 GEMM 149, LU 91 (61% ✓),
+  SpMV 3.3 (2.2%, 21 GB/s effective ✓), CG 3.0 GFLOP/s (2.0%). GPU fp32 GEMM 4,499, LU 1,378 (31%: below the predicted
+  50–80%, panel factorisation is latency-bound at n = 4,096), SpMV 19.9 (0.44%, 124 GB/s), CG 20.5. GPU fp64 GEMM only
+  128 GFLOP/s (GeForce fp64 cut, below the CPU), LU 115, SpMV 18.2 (154 GB/s: bandwidth-bound work barely notices fp64),
+  CG 17.0. HPL/HPCG ratio: CPU 30×, GPU fp32 67×, GPU fp64 7×. The laptop GPU is no better than the CPU on fp64 HPL yet
+  5–6× better on HPCG: the two benchmarks rank the same machines in different orders.

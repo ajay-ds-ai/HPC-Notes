@@ -1,0 +1,2 @@
+pure fp16, lr 0.002: share of weights with a nonzero gradient that the step left unchanged = 3.2% (steps 5-19)
+pure fp16, lr 3e-05: share of weights with a nonzero gradient that the step left unchanged = 21.5% (steps 5-19)
