@@ -1,0 +1,10 @@
+memlat
+memlat_vec
+omp
+vec_O2
+vec_O3
+vec_pg
+gemm
+gmon.out
+cg_*.txt
+vec_report.txt

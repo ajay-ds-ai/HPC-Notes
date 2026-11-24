@@ -1,0 +1,13 @@
+build,test,variant,n,value,unit
+O2,saxpy,in L1,4096,8.13,GFLOPs
+O2,saxpy,from DRAM,10000000,3.97,GFLOPs
+O2,aliasing,no restrict,4096,0.26,ns_per_elem
+O2,aliasing,restrict,4096,0.27,ns_per_elem
+O2,layout,AoS,4000000,2.659,ns_per_particle
+O2,layout,SoA,4000000,0.463,ns_per_particle
+O3native,saxpy,in L1,4096,33.53,GFLOPs
+O3native,saxpy,from DRAM,10000000,4.63,GFLOPs
+O3native,aliasing,no restrict,4096,0.09,ns_per_elem
+O3native,aliasing,restrict,4096,0.09,ns_per_elem
+O3native,layout,AoS,4000000,2.790,ns_per_particle
+O3native,layout,SoA,4000000,0.355,ns_per_particle

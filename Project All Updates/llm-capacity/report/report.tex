@@ -812,6 +812,17 @@ kernel removed). At prefill sizes the gains equal the byte ratios: 6.5$\times$ f
 SiLU$\times$up (predicted 1.67). Fusion buys bytes at large sizes and launches at small ones, and the latter
 only where launches are cheap.
 
+\emph{Independent CPU experiments} (\texttt{learning/cpu}). Outside the serving stack, we measured
+the remaining CPU topics of the course on the laptop's two Zen~3 cores. A pointer chase recovers the latency table:
+0.9\,ns in L1, 3\,ns in L2, 10--13\,ns in L3 and 107--180\,ns in DRAM. The DRAM step comes at 8\,MB rather than at L3's
+16\,MB, because 8\,MB of 4\,KB pages is the second-level TLB's reach. With OpenMP, a static schedule on an imbalanced
+loop ran 1.8$\times$ slower than a guided one. False sharing cost 42--121$\times$, and an atomic or critical update cost
+185--474$\times$ more than a reduction. AVX2 sped up an in-cache saxpy 4.1$\times$ but a DRAM-bound one only 1.17$\times$.
+For GEMM, loop interchange alone gave 51$\times$ (0.58 to 29\,GFLOP/s), and cache blocking added 1.9$\times$ only once
+the matrices outgrew the cache. Cachegrind attributed the interchange gain to a 16$\times$ drop in L1 misses (49.7\%
+vs.\ 4.9\% miss rate). Several first measurements measured the instrument instead (a dependent add chain, a
+\texttt{volatile} accumulator, a compiler-interchanged loop), each caught by a prediction that did not fit.
+
 \emph{Timeline patterns} (Fig.~\ref{fig:timeline17}). The course's diagnostic table maps what a timeline
 shows to a cause. We measured those patterns from PyTorch-profiler traces (\texttt{scripts/timeline\_patterns.py};
 Nsight Systems is not available under WSL here). Our eager decoder issues 1,260 kernel launches per step and

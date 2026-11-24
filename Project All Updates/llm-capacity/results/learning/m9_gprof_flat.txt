@@ -1,0 +1,13 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls   s/call   s/call  name    
+ 53.65      2.06     2.06   488481     0.00     0.00  saxpy
+ 13.80      2.59     0.53   500000     0.00     0.00  add_alias
+ 13.80      3.12     0.53   500000     0.00     0.00  add_restrict
+ 13.02      3.62     0.50       50     0.01     0.01  move_aos
+  2.60      3.72     0.10       50     0.00     0.00  move_soa
+  2.08      3.80     0.08                             main
+  1.04      3.84     0.04        2     0.02     1.05  bench_saxpy
+  0.00      3.84     0.00       12     0.00     0.00  now

@@ -5,6 +5,9 @@ Weeks 1-2,"Timing GPU code correctly (warm-up, sync, events)","microbench.py, ce
 Weeks 1-2,"SIMT execution, kernel-launch overhead","graph_decoder.py; E2, E7",Own CUDA graphs: 28.6 -> 20.8 ms/token; vLLM without graphs loses 31-50% throughput,Launch-bound decode
 Weeks 1-2,"Memory coalescing, warps, data layout",coalescing.py (Triton); M1,Stride s reads 178/89/46/23 GB/s (32-byte sectors); paged KV needs ~1 KB contiguous per block,Results
 "Weeks 1-2, 12",Kernel fusion (memory wall),"kernels/fused_ops.py, fusion_bench.py; M2","1,261 -> 893 kernels/step, graph step -7%; prefill RMSNorm 6.5x, SiLU-mul 1.64x = byte ratio",Results
+Weeks 1-2,Memory hierarchy latency table (CPU),learning/cpu/memlat.c; M7,L1 0.9 / L2 3 / L3 10-13 / DRAM 107-180 ns; DRAM step at 8 MB = L2 TLB reach,Results
+Weeks 3-4,"OpenMP scheduling, false sharing, synchronisation, tasks",learning/cpu/omp.c; M8,"static 1.8x slower than guided; false sharing 42-121x; atomic 185x, critical 474x vs reduction",Results
+"Weeks 3-4, 5-7","Vectorisation, loop order, tiling; cachegrind, gprof","learning/cpu/vec.c, gemm.c; M9","AVX2 4.1x in cache, 1.17x from DRAM; ijk->ikj 51x (L1 misses 49.7% -> 4.9%); tiling 1.9x at n = 2048",Results
 Weeks 3-4,"Fork-join, oversubscription, core affinity","telemetry.CpuSampler; L14b, L14c",Load generator < 20% of a core; engine thread spins at 92-98% of one core while waiting on the GPU,Results
 Weeks 3-4,Cache tiling and tile quantisation,ceilings.py; t19,4095/4097 GEMMs 8% slower than 4096/4160,Results
 Weeks 5-7,Sampling profiler (hotspots),py-spy on the vLLM engine,73% of the engine loop in one penalty-path function,Results

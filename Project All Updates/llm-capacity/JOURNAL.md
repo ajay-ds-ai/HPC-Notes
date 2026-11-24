@@ -571,3 +571,25 @@ Machine: WSL2 VM with 4 vCPUs (2 cores × SMT) of a Ryzen 9 5900HX (Zen 3): L1d 
   GEMM n = 1,024: naive ijk ~1 GFLOP/s (strided B column), ikj ~10× better, cache-blocked + vectorised + 2 threads
   tens of GFLOP/s, MKL (numpy) ~150–200; cachegrind on n = 256: naive ijk has far more D1 misses than ikj/tiled.
   gprof attributes ~100% of time to the multiply function (nothing else to find; the lesson is reading the flat profile).
+- **M7 measured** (`learning/cpu/memlat.c`, `run_m7.sh`): pointer-chase latency 0.9 ns (≤ 32 KB), 2.7–3.2 ns (64–256 KB),
+  5.4 (512 KB), 10–13 ns (1–4 MB), then **66 ns already at 8 MB** and 107–180 ns beyond (rising with size). Predicted
+  steps at 32 KB / 512 KB / 16 MB; the third step is at 8 MB: 8 MB of 4 KB pages = 2,048 pages = Zen 3's L2 TLB reach,
+  so page walks, not L3 capacity, set the effective boundary. Bandwidth: the first scalar loop read 43 GB/s at every
+  cache level (add-chain bound), the AVX2 single-accumulator loop 48 GB/s (vaddpd latency bound); with 16 accumulators:
+  131 GB/s L1/L2, 107–111 L3, 23–27 DRAM. Row- vs column-major 4,096² doubles: 9.0× at -O2 (predicted 8–15×); at
+  -O3 -ffast-math 1.0×: the compiler interchanged the loops once reassociation was allowed. A first version with a
+  volatile accumulator gave 2.4× (both loops memory-op bound). **Lessons:** the instrument is often the bottleneck
+  (latency chains, volatile, compiler rewrites); TLB reach is a level of the hierarchy.
+- **M8 measured** (`omp.c`, 1–4 threads): triangular loop at 4 threads: static 252 ms, static-1 157, dynamic-16 166,
+  guided 142 (static 1.8× slower than guided; predicted 1.75 ✓); scaling to 4 vCPUs 3.3–3.8× for good schedules (SMT
+  helps a latency-bound FP loop). False sharing: adjacent vs padded counters 42× slower at 2 threads, 121× at 4
+  (predicted "several times": far worse). Sum of 2·10^7: reduction 0.18 ns/add, atomic 33 (185×), critical 85 (474×)
+  (predicted 10–50× / ~100×: worse). Tasks fib(32): no cutoff 325× slower than serial, cutoff 20 1.8× faster.
+  Reduction results differ at ~1e-13 across 1–4 threads (FP addition not associative) ✓.
+- **M9 measured:** saxpy in L1 8.1 → 33.5 GFLOP/s at -O3 AVX2 (4.1×, predicted 4–8 ✓), from DRAM 4.0 → 4.6 (1.17×,
+  predicted ~1.2 ✓). Aliasing: GCC "versioned the loop for vectorization because of possible aliasing", so `restrict`
+  changed nothing (0.09 ns/elem both) ✓. AoS vs SoA 6–8× (predicted 2–3: AoS moves 32 B per particle for 8 useful).
+  GEMM n = 1,024: ijk 0.58, ikj 29.4 (51×), tiled 25.0 / 47.6 / 67.7 (1/2/4 threads), MKL 88 / 167 / 239 GFLOP/s.
+  Tiling did not pay at 1,024 (working set fits) but did at 2,048: ikj 13.1 vs tiled 24.5 (1.9×). Cachegrind (n = 256):
+  D1 miss rate ijk 49.7% vs ikj 4.9% vs tiled 5.1% (16× fewer misses); LL misses identical (14.6 k compulsory). gprof:
+  saxpy 54% of samples over 488,481 calls, AoS 13% vs SoA 2.6%: calls by instrumentation, time by 100 Hz sampling.
