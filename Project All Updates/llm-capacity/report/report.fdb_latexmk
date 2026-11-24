@@ -1,12 +1,12 @@
 # Fdb version 3
-["bibtex report"] 1795492096 "report.aux" "report.bbl" "report" 1795492097
+["bibtex report"] 1795492096 "report.aux" "report.bbl" "report" 1795492105
   "/usr/share/texlive/texmf-dist/bibtex/bst/ieeetran/IEEEtran.bst" 1440712899 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
   "refs.bib" 1795332884 5625 563548c01897ec671ebcf9c03a294ac4 ""
-  "report.aux" 1795492096 19690 b1dd17f860434cc26171c86e80e63c2f "pdflatex"
+  "report.aux" 1795492105 19690 b1dd17f860434cc26171c86e80e63c2f "pdflatex"
   (generated)
   "report.bbl"
   "report.blg"
-["pdflatex"] 1795492096 "report.tex" "report.pdf" "report" 1795492097
+["pdflatex"] 1795492105 "report.tex" "report.pdf" "report" 1795492105
   "../results/figures//f11_mva.pdf" 1795380245 20496 d31d6a9bd83b9fe0eddf0759446adb46 ""
   "../results/figures//f13_frontend_fit.pdf" 1795412458 15423 152316e07ad62c190269ea167c2d24ee ""
   "../results/figures//f14_ceilings.pdf" 1795457865 21478 cc4d85f2af564d0058418bd0ad5c6496 ""
@@ -36,7 +36,7 @@
   "../results/tables/t1_hardware_software.tex" 1795380241 701 6c743d3dc18c10fed17424a756d0e942 ""
   "../results/tables/t20b_usl_key.tex" 1795410985 938 60d35ceea9e3835b58de629c7b002404 ""
   "../results/tables/t21_utilisation.tex" 1795457947 1558 d04aac67bcda4acf43d52dd560ebfffc ""
-  "../results/tables/t22_course_map.tex" 1795492095 5136 bad5096cd648c22defdf0d5ca8cffcca ""
+  "../results/tables/t22_course_map.tex" 1795492104 5127 17215d3991e78443fda0709ab54f4130 ""
   "../results/tables/t23_kingman.tex" 1795420758 821 e8dd5f9610ce9fdb670f0339c2eddd85 ""
   "../results/tables/t2_first_principles.tex" 1795380241 613 9e7477d91a43a52882699408a2f71cdd ""
   "../results/tables/t3_prefix_caching_ablation.tex" 1795380241 580 00ad72f238829bc394d33cd28399e2fb ""
@@ -171,9 +171,9 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1795333343 128028 f533b797fba58d231669ea19e894e23e ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1795333344 1405658 93855fdc0bb9faa6a525b4cb92e449e1 ""
   "course_map_snippet.tex" 1795412886 776 2afc5d60b5998381b04de08ddca29d4c ""
-  "report.aux" 1795492096 19690 b1dd17f860434cc26171c86e80e63c2f "pdflatex"
+  "report.aux" 1795492105 19690 b1dd17f860434cc26171c86e80e63c2f "pdflatex"
   "report.bbl" 1795492096 4757 0c28d4171589f4d660f3912aebbffaf9 "bibtex report"
-  "report.out" 1795492096 3691 ecceb91e67cbe8f4e8d36d8d66763331 "pdflatex"
+  "report.out" 1795492105 3691 ecceb91e67cbe8f4e8d36d8d66763331 "pdflatex"
   "report.tex" 1795492095 68608 dbb6104d8e79e9961dabcfe9cb28a07d ""
   (generated)
   "report.aux"
