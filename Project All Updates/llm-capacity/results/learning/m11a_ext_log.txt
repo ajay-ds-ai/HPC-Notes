@@ -1,0 +1,21 @@
+corpus: 518337 chars, vocab 143
+{'B': 4, 'lr': 0.0014, 'steps': 2560, 'examples': 10240, 'reached': True, 'best_val': 1.9163, 'params_nonemb': 3196160, 'tokens_per_s': 41895.9063, 'mfu_pct_of_17.7TF': 4.5392}
+{'B': 4, 'lr': 0.0028, 'steps': 3584, 'examples': 14336, 'reached': True, 'best_val': 1.955, 'params_nonemb': 3196160, 'tokens_per_s': 42646.6286, 'mfu_pct_of_17.7TF': 4.6205}
+{'B': 8, 'lr': 0.002, 'steps': 1280, 'examples': 10240, 'reached': True, 'best_val': 1.9471, 'params_nonemb': 3196160, 'tokens_per_s': 84576.5364, 'mfu_pct_of_17.7TF': 9.1634}
+{'B': 8, 'lr': 0.004, 'steps': 1792, 'examples': 14336, 'reached': True, 'best_val': 1.9915, 'params_nonemb': 3196160, 'tokens_per_s': 84181.6231, 'mfu_pct_of_17.7TF': 9.1206}
+{'B': 16, 'lr': 0.0028, 'steps': 768, 'examples': 12288, 'reached': True, 'best_val': 1.9806, 'params_nonemb': 3196160, 'tokens_per_s': 165751.5715, 'mfu_pct_of_17.7TF': 17.9583}
+{'B': 16, 'lr': 0.0057, 'steps': 1152, 'examples': 18432, 'reached': True, 'best_val': 1.96, 'params_nonemb': 3196160, 'tokens_per_s': 163287.9887, 'mfu_pct_of_17.7TF': 17.6913}
+{'B': 32, 'lr': 0.004, 'steps': 576, 'examples': 18432, 'reached': True, 'best_val': 1.9483, 'params_nonemb': 3196160, 'tokens_per_s': 234064.7264, 'mfu_pct_of_17.7TF': 25.3596}
+{'B': 32, 'lr': 0.008, 'steps': 2048, 'examples': 65536, 'reached': True, 'best_val': 1.982, 'params_nonemb': 3196160, 'tokens_per_s': 237181.5427, 'mfu_pct_of_17.7TF': 25.6973}
+{'B': 64, 'lr': 0.0057, 'steps': 384, 'examples': 24576, 'reached': True, 'best_val': 1.9406, 'params_nonemb': 3196160, 'tokens_per_s': 274023.0635, 'mfu_pct_of_17.7TF': 29.6889}
+{'B': 64, 'lr': 0.0113, 'steps': 1728, 'examples': 110592, 'reached': True, 'best_val': 1.9952, 'params_nonemb': 3196160, 'tokens_per_s': 276549.0414, 'mfu_pct_of_17.7TF': 29.9625}
+{'B': 128, 'lr': 0.008, 'steps': 768, 'examples': 98304, 'reached': True, 'best_val': 1.9884, 'params_nonemb': 3196160, 'tokens_per_s': 300498.8104, 'mfu_pct_of_17.7TF': 32.5574}
+{'B': 128, 'lr': 0.016, 'steps': 1296, 'examples': 165888, 'reached': True, 'best_val': 1.9731, 'params_nonemb': 3196160, 'tokens_per_s': 302720.3599, 'mfu_pct_of_17.7TF': 32.7981}
+  B     lr  steps  examples  best_val  tokens_per_s  mfu_pct_of_17.7TF
+  4 0.0014   2560     10240    1.9163    41895.9063             4.5392
+  8 0.0020   1280     10240    1.9471    84576.5364             9.1634
+ 16 0.0028    768     12288    1.9806   165751.5715            17.9583
+ 32 0.0040    576     18432    1.9483   234064.7264            25.3596
+ 64 0.0057    384     24576    1.9406   274023.0635            29.6889
+128 0.0080    768     98304    1.9884   300498.8104            32.5574
+fit: Smin = 437 steps, Emin = 6912 sequences, B_crit = 15.8 sequences (2025 tokens)

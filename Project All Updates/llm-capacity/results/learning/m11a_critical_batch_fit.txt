@@ -1,4 +1,5 @@
-Smin 288.0
-Emin 9216.0
-Bcrit_sequences 32.00
-Bcrit_tokens 4096
+Smin 117.4
+Emin 9516.5
+Bcrit_sequences 81.07
+Bcrit_tokens 10377
+runs 33

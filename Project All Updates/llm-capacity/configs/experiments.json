@@ -474,6 +474,7 @@
       "configs": [
         {"name": "base", "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --generation-config vllm", "load": "--workload chat --levels 1,4,16,64 --warmup-s 15 --measure-s 45"},
         {"name": "spec-k2", "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --generation-config vllm --speculative-config '{{\"model\": \"Qwen/Qwen2.5-0.5B-Instruct\", \"num_speculative_tokens\": 2}}'", "load": "--workload chat --levels 1,4,16,64 --warmup-s 15 --measure-s 45"},
+        {"name": "spec-ngram4", "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --generation-config vllm --speculative-config '{{\"method\": \"ngram\", \"num_speculative_tokens\": 4, \"prompt_lookup_max\": 4}}'", "load": "--workload chat --levels 1,4,16,64 --warmup-s 15 --measure-s 45"},
         {"name": "spec-k4", "server": "vllm serve {model} --dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --port {port} --generation-config vllm --speculative-config '{{\"model\": \"Qwen/Qwen2.5-0.5B-Instruct\", \"num_speculative_tokens\": 4}}'", "load": "--workload chat --levels 1,4,16,64 --warmup-s 15 --measure-s 45"}
       ]
     },

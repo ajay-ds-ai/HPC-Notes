@@ -1,0 +1,6 @@
+p,variant,seconds,overlap
+4,communication alone,0.07921391699999991,nan
+4,compute alone,0.11010165400000016,nan
+4,blocking then compute,0.1879108559999998,nan
+4,"Iallreduce, no MPI calls while computing",0.193824416,-0.074653043605964
+4,"Iallreduce, MPI_Test after each chunk",0.1810634180000008,0.08644236087957867

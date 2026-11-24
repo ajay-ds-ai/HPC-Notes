@@ -10,6 +10,8 @@
            blocking (communicate, then compute), non-blocking with no MPI call during the compute, and non-blocking
            with MPI_Test after every compute chunk (the library only advances a transfer inside MPI calls).
            overlap = (blocking - variant) / min(t_comm, t_compute): 1 = fully hidden, 0 = none.
+           Run with one BLAS thread per rank (mpirun -x OMP_NUM_THREADS=1 -x OPENBLAS_NUM_THREADS=1): a first run let each
+           rank's numpy start 4 BLAS threads, 16 threads on 4 vCPUs, and measured oversubscription instead.
 """
 from __future__ import annotations
 
@@ -93,7 +95,8 @@ def overlap(out):
     t_nb = slowest_median(nonblocking, 5)
     t_poll = slowest_median(nonblocking_poll, 5)
     hide = min(t_comm, t_comp)
-    rows = [{"p": P, "variant": v, "seconds": t, "overlap": (t_block - t) / hide}
+    rows = [{"p": P, "variant": v, "seconds": t,
+             "overlap": (t_block - t) / hide if v.startswith("Iallreduce") else float("nan")}
             for v, t in (("communication alone", t_comm), ("compute alone", t_comp), ("blocking then compute", t_block),
                          ("Iallreduce, no MPI calls while computing", t_nb), ("Iallreduce, MPI_Test after each chunk", t_poll))]
     if RANK == 0:

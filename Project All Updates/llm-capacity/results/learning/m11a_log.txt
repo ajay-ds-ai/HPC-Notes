@@ -1,0 +1,31 @@
+corpus: 518337 chars, vocab 143
+{'B': 4, 'lr': 0.0002, 'steps': 6144, 'examples': 24576, 'reached': True, 'best_val': 1.9858, 'params_nonemb': 3196160, 'tokens_per_s': 43252.8869, 'mfu_pct_of_17.7TF': 4.6862}
+{'B': 4, 'lr': 0.0004, 'steps': 3584, 'examples': 14336, 'reached': True, 'best_val': 1.9924, 'params_nonemb': 3196160, 'tokens_per_s': 44103.0032, 'mfu_pct_of_17.7TF': 4.7783}
+{'B': 4, 'lr': 0.0007, 'steps': 2560, 'examples': 10240, 'reached': True, 'best_val': 1.976, 'params_nonemb': 3196160, 'tokens_per_s': 43735.9129, 'mfu_pct_of_17.7TF': 4.7385}
+{'B': 8, 'lr': 0.0003, 'steps': 3072, 'examples': 24576, 'reached': True, 'best_val': 1.9809, 'params_nonemb': 3196160, 'tokens_per_s': 84092.0092, 'mfu_pct_of_17.7TF': 9.1109}
+{'B': 8, 'lr': 0.0005, 'steps': 2048, 'examples': 16384, 'reached': True, 'best_val': 1.9343, 'params_nonemb': 3196160, 'tokens_per_s': 85646.6884, 'mfu_pct_of_17.7TF': 9.2793}
+{'B': 8, 'lr': 0.001, 'steps': 1280, 'examples': 10240, 'reached': True, 'best_val': 1.9994, 'params_nonemb': 3196160, 'tokens_per_s': 84849.7852, 'mfu_pct_of_17.7TF': 9.193}
+{'B': 16, 'lr': 0.0004, 'steps': 1664, 'examples': 26624, 'reached': True, 'best_val': 1.963, 'params_nonemb': 3196160, 'tokens_per_s': 165049.2565, 'mfu_pct_of_17.7TF': 17.8822}
+{'B': 16, 'lr': 0.0007, 'steps': 1024, 'examples': 16384, 'reached': True, 'best_val': 1.9868, 'params_nonemb': 3196160, 'tokens_per_s': 163127.8022, 'mfu_pct_of_17.7TF': 17.674}
+{'B': 16, 'lr': 0.0014, 'steps': 768, 'examples': 12288, 'reached': True, 'best_val': 1.9136, 'params_nonemb': 3196160, 'tokens_per_s': 162811.4002, 'mfu_pct_of_17.7TF': 17.6397}
+{'B': 32, 'lr': 0.0005, 'steps': 896, 'examples': 28672, 'reached': True, 'best_val': 1.9663, 'params_nonemb': 3196160, 'tokens_per_s': 233112.6823, 'mfu_pct_of_17.7TF': 25.2565}
+{'B': 32, 'lr': 0.001, 'steps': 576, 'examples': 18432, 'reached': True, 'best_val': 1.9688, 'params_nonemb': 3196160, 'tokens_per_s': 235315.9273, 'mfu_pct_of_17.7TF': 25.4952}
+{'B': 32, 'lr': 0.002, 'steps': 384, 'examples': 12288, 'reached': True, 'best_val': 1.9784, 'params_nonemb': 3196160, 'tokens_per_s': 234324.0905, 'mfu_pct_of_17.7TF': 25.3877}
+{'B': 64, 'lr': 0.0007, 'steps': 512, 'examples': 32768, 'reached': True, 'best_val': 1.9997, 'params_nonemb': 3196160, 'tokens_per_s': 271728.4456, 'mfu_pct_of_17.7TF': 29.4403}
+{'B': 64, 'lr': 0.0014, 'steps': 352, 'examples': 22528, 'reached': True, 'best_val': 1.9546, 'params_nonemb': 3196160, 'tokens_per_s': 275530.5572, 'mfu_pct_of_17.7TF': 29.8522}
+{'B': 64, 'lr': 0.0028, 'steps': 256, 'examples': 16384, 'reached': True, 'best_val': 1.9607, 'params_nonemb': 3196160, 'tokens_per_s': 274699.5409, 'mfu_pct_of_17.7TF': 29.7622}
+{'B': 128, 'lr': 0.001, 'steps': 320, 'examples': 40960, 'reached': True, 'best_val': 1.9894, 'params_nonemb': 3196160, 'tokens_per_s': 299228.3151, 'mfu_pct_of_17.7TF': 32.4197}
+{'B': 128, 'lr': 0.002, 'steps': 224, 'examples': 28672, 'reached': True, 'best_val': 1.9578, 'params_nonemb': 3196160, 'tokens_per_s': 301577.0947, 'mfu_pct_of_17.7TF': 32.6742}
+{'B': 128, 'lr': 0.004, 'steps': 192, 'examples': 24576, 'reached': True, 'best_val': 1.9482, 'params_nonemb': 3196160, 'tokens_per_s': 299209.6879, 'mfu_pct_of_17.7TF': 32.4177}
+{'B': 256, 'lr': 0.0014, 'steps': 216, 'examples': 55296, 'reached': True, 'best_val': 1.9807, 'params_nonemb': 3196160, 'tokens_per_s': 319834.5749, 'mfu_pct_of_17.7TF': 34.6523}
+{'B': 256, 'lr': 0.0028, 'steps': 160, 'examples': 40960, 'reached': True, 'best_val': 1.9867, 'params_nonemb': 3196160, 'tokens_per_s': 320309.8457, 'mfu_pct_of_17.7TF': 34.7038}
+{'B': 256, 'lr': 0.0057, 'steps': 192, 'examples': 49152, 'reached': True, 'best_val': 1.9821, 'params_nonemb': 3196160, 'tokens_per_s': 320861.0356, 'mfu_pct_of_17.7TF': 34.7635}
+  B     lr  steps  examples  best_val  tokens_per_s  mfu_pct_of_17.7TF
+  4 0.0007   2560     10240    1.9760    43735.9129             4.7385
+  8 0.0010   1280     10240    1.9994    84849.7852             9.1930
+ 16 0.0014    768     12288    1.9136   162811.4002            17.6397
+ 32 0.0020    384     12288    1.9784   234324.0905            25.3877
+ 64 0.0028    256     16384    1.9607   274699.5409            29.7622
+128 0.0040    192     24576    1.9482   299209.6879            32.4177
+256 0.0028    160     40960    1.9867   320309.8457            34.7038
+fit: Smin = 117 steps, Emin = 9516 sequences, B_crit = 81.1 sequences (10377 tokens)

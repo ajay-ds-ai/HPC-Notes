@@ -626,3 +626,24 @@ Machine: WSL2 VM with 4 vCPUs (2 cores × SMT) of a Ryzen 9 5900HX (Zen 3): L1d 
 - **X_ddp / M12, FSDP FULL_SHARD** (whole model as one unit, no auto-wrap): peak memory per GPU ~150 MB below DDP
   (gradients + Adam state halved; the full parameters are still gathered for compute because nothing is wrapped
   finer), step 10–20 ms slower than DDP (all-gather + reduce-scatter = 1.5× DDP's traffic).
+- **E15 addition, n-gram speculation** (`spec-ngram4`: proposals copied from earlier text, no draft model): our chat
+  prompts are short and salted, so answers rarely repeat their prompt; acceptance < 0.2 and single-user TPOT
+  0.9–1.05× of baseline (no gain, little cost). It is also the fallback if vLLM 0.33 rejects the draft-model method.
+- **M11a measured** (`learning/gpt/critical_batch.py`, `critical_batch_fit.py`; t24, f18; 33 runs): fastest run per batch
+  B = 4..256 sequences: steps 2,560 / 1,280 / 768 / 384 / 256 / 192 / 160; examples 10.2k / 10.2k / 12.3k / 12.3k / 16.4k /
+  24.6k / 41.0k: perfect data parallelism up to B = 32, then examples are wasted. McCandlish fit: Smin 117 steps, Emin
+  9,516 sequences, **B_crit = 81 sequences (10.4k tokens)**, inside the predicted 16–128 ✓. MFU rises 4.7 → 34.7% with B
+  (predicted 1–2 → 20–30%: higher at small B than expected): the statistically efficient batch (≤ B_crit) and the
+  hardware-efficient batch (large) meet around 64–128. The first sweep's fastest learning rate sat at the top of its
+  grid for every B ≤ 128; a second sweep at 4× and 8× was never faster (ties or slower), so all optima are interior and
+  the fit stands. Eval every 2,048 sequences: examples-to-target resolved to ±10–20%.
+- **M10 measured** (`scripts/mpi_collectives.py`, Open MPI 5.0.11, 4 ranks on shared memory): recursive doubling fastest
+  for 512 B–128 KB (3.6–59 µs), Rabenseifner fastest at 32 MB (41.2 ms; ring 46.3), recursive doubling slowest at 32 MB
+  (78.3 ms: whole vector every step), basic linear second slowest (70.6) ✓; crossover ~512 KB. **Surprise:** Open MPI's
+  default choice is 3–5× slower than the best at small sizes (11–18 vs 2.6–3.6 µs): its decision rules are tuned for
+  clusters. Overlap (64 MiB Iallreduce vs ~100 ms of compute): a first run let each rank's numpy start 4 BLAS threads
+  (16 threads on 4 vCPUs) and measured oversubscription; with one BLAS thread per rank: p = 2: 31% hidden with no MPI
+  calls, 57% polling MPI_Test (predicted < 20% / > 70%); p = 4: 0% / 9%. **Lesson:** on shared memory the "network" is
+  the CPUs copying, so a transfer only overlaps with compute when a core is free to do it: overlap needs an idle resource.
+- **Also checked:** vLLM 0.19 runs draft-model speculative decoding (0.5B drafting 0.5B: 42/42 accepted) but disables async
+  scheduling for it, a confound for E15 (the baseline keeps async scheduling). E15 gains `spec-ngram4` as a contrast.

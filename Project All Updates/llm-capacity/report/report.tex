@@ -823,6 +823,24 @@ the matrices outgrew the cache. Cachegrind attributed the interchange gain to a 
 vs.\ 4.9\% miss rate). Several first measurements measured the instrument instead (a dependent add chain, a
 \texttt{volatile} accumulator, a compiler-interchanged loop), each caught by a prediction that did not fit.
 
+\emph{The training side: critical batch size} (Fig.~\ref{fig:critbatch}). To cover the course's training
+material, we trained a 3.2M-parameter character-level GPT on the course notes to a fixed validation loss at batch
+sizes 4--256, keeping the fastest learning rate for each. Up to 32 sequences, doubling the batch halved the steps (10--12k
+examples throughout). Beyond that, extra batch was wasted. McCandlish's fit gives a critical batch of 81 sequences
+(10.4k tokens), inside the 16--128 we predicted. Hardware efficiency moves the other way, MFU rising from 4.7\% to
+34.7\% with batch size, so the statistically and hardware-efficient choices meet near 64--128.
+\emph{Collectives on shared memory.} Forcing each Open~MPI all-reduce algorithm at 4 ranks reproduced the textbook
+trade-off. Recursive doubling won from 512\,B to 128\,KB, and Rabenseifner and ring won at 32\,MB, where recursive
+doubling was slowest. The library's default choice was 3--5$\times$ slower than the best for small messages. A
+non-blocking all-reduce hid 31--57\% of its time behind computation with 2 ranks, and none with 4: on shared memory the
+CPUs themselves move the data, so overlap needs a free core.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{f18_critical_batch.pdf}
+\caption{Critical batch size: optimiser steps vs.\ examples to a fixed loss (left, with McCandlish's fit) and hardware efficiency vs.\ batch (right).}
+\label{fig:critbatch}
+\end{figure}
+
 \emph{Timeline patterns} (Fig.~\ref{fig:timeline17}). The course's diagnostic table maps what a timeline
 shows to a cause. We measured those patterns from PyTorch-profiler traces (\texttt{scripts/timeline\_patterns.py};
 Nsight Systems is not available under WSL here). Our eager decoder issues 1,260 kernel launches per step and
