@@ -1,0 +1,15 @@
+<section id="prompts">
+<p class="eyebrow">What limits capacity · 1</p>
+<h2 class="title">Prompts decide capacity, not users</h2>
+<div class="row">
+<div class="col" style="flex:0 0 760px">
+<div class="stat rise" style="--i:0"><p class="num">100+ vs 3–7 users</p><p class="small">Short chat vs unique 1,500-token documents, p95 within 5–10 s. Memory alone would allow about 210.</p></div>
+<div class="stat rise" style="--i:1"><p class="num">1.9–5.7×</p><p class="small">Throughput from prefix caching when requests share a document.</p></div>
+<div class="stat rise" style="--i:2"><p class="num">σ 0.22 → 0.07</p><p class="small">Universal Scalability Law: reuse removes the contended resource, repeated prompt processing. Peak moves from 14 to 67 users.</p></div>
+</div>
+<div class="col">
+<img class="fig" src="/_blob/416e43379aabb082b02db98a9214bd5a" alt="Universal Scalability Law fits to measured throughput curves" style="width:780px;height:560px">
+</div>
+</div>
+<aside>The first finding: what people send matters far more than how many of them there are. Short chat scales past a hundred users. Unique 1,500-token documents allow only three to seven users before the p95 latency target breaks, even though the KV cache could hold about 210 of them. The bottleneck is prompt processing. When documents repeat, prefix caching skips it and raises throughput 1.9 to 5.7 times. Fitting Gunther's Universal Scalability Law from the course shows the same thing in one number: the contention term falls from 0.22 to 0.07, and peak throughput moves from 14 users to 67.</aside>
+</section>

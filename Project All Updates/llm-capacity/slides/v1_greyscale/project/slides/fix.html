@@ -1,0 +1,13 @@
+<section id="fix">
+<p class="eyebrow">Our fixes</p>
+<h2 class="title">We fixed it: a sparse, fused penalty kernel</h2>
+<p class="lead" style="margin-bottom:48px">vLLM builds two dense histograms over the 152k-token vocabulary per step. Ours touches only the tokens each request has seen, in one Triton program per request.</p>
+<div class="row big">
+<div class="stat rise" style="flex:1;--i:0"><p class="num">56×</p><p class="small">faster at 256 requests (0.32 vs 18.3 ms)</p></div>
+<div class="stat rise" style="flex:1;--i:1"><p class="num">160×</p><p class="small">less temporary memory (5 MB vs 858 MB)</p></div>
+<div class="stat rise" style="flex:1;--i:2"><p class="num">35 ms</p><p class="small">per step at batch 256 with the penalty on (vLLM’s code: 345 ms)</p></div>
+</div>
+<div class="spacer"></div>
+<p class="small rise" style="--i:3">Identical output: 3,072 of 3,072 generated tokens match vLLM. Served at 256 users: 3.1 → 9.3 req/s.</p>
+<aside>Once the cause was clear, the fix was a data-structure change. vLLM computes the penalty by building two dense histograms over the whole 152,000-token vocabulary for every request at every step. Only the few hundred tokens each request has actually seen matter. So I wrote a Triton kernel that sorts each request's tokens, keeps the unique ones, and applies the penalty to just those logits. It is 56 times faster and uses 160 times less temporary memory, and the generated tokens are identical to vLLM's. With it, the engine decodes 256 requests in 35 milliseconds per step with the penalty on, instead of 345.</aside>
+</section>

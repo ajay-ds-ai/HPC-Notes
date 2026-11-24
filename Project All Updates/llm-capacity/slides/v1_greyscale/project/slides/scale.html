@@ -1,0 +1,13 @@
+<section id="scale">
+<p class="eyebrow">Two GPUs and real traffic</p>
+<h2 class="title">Scale out, not up; plan for bursts</h2>
+<div class="row">
+<img class="fig rise" src="/_blob/a24b12c47f4d62efa8fa5918113b0c5a" alt="Strong and weak scaling efficiency for tensor parallelism and two replicas on two T4s" style="width:1000px;height:405px;--i:0">
+<div class="col">
+<div class="stat rise" style="--i:1"><p class="num">1.9–2.1×</p><p class="small">Two replicas behind our router. Chat capacity 95 → 190 users.</p></div>
+<div class="stat rise" style="--i:2"><p class="num">1.57×</p><p class="small">Tensor parallelism, first token. The link measures 3.9 GB/s through the host bridge.</p></div>
+<div class="stat rise" style="--i:3"><p class="num">~4× wait</p><p class="small">Bursty arrivals vs Poisson at equal load. Kingman, frozen beforehand, said 5.5×.</p></div>
+</div>
+</div>
+<aside>With two T4s there are two ways to scale. Splitting one model across both, tensor parallelism, makes a single request faster, 1.57 times for the first token, but every layer has to exchange activations over a link I measured at only 3.9 gigabytes per second, because the GPUs talk through the host bridge. Running two independent copies behind our own router scales throughput 1.9 to 2.1 times and doubles chat capacity, from 95 to 190 users. Real traffic also arrives in bursts. Kingman's formula, frozen before the run, predicted bursty arrivals would wait 5.5 times longer than steady ones at the same load. We measured about 4 times: the law holds in shape.</aside>
+</section>

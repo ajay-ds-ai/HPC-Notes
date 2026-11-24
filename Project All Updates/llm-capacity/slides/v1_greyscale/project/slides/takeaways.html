@@ -1,0 +1,13 @@
+<section id="takeaways" class="alt">
+<p class="eyebrow">Takeaways</p>
+<h2 class="title">What I would tell someone buying GPUs</h2>
+<div class="row" style="gap:24px;align-items:stretch">
+<div class="card rise" style="--i:0"><p class="step">1</p><h3>Size by the document share</h3><p>Long, unshared prompts decide GPU count far more than headcount does.</p></div>
+<div class="card rise" style="--i:1"><p class="step">2</p><h3>Plan with a range</h3><p>The GPU model was within 4–34 % on the T4 but 1.7–2.7× off on the laptop. Measure the serving path on the target machine.</p></div>
+<div class="card rise" style="--i:2"><p class="step">3</p><h3>Measure ceilings and benchmarks</h3><p>The T4 sustains 23 of 65 TFLOP/s. AIPerf’s “unique” prompts hit the cache 45 % of the time.</p></div>
+<div class="card rise" style="--i:3"><p class="step">4</p><h3>Predict before measuring</h3><p>Blind predictions, frozen in git, found what averages hide, and failed instructively.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="small rise" style="--i:4">Course models put to work: roofline with measured ceilings · MFU / MBU · Universal Scalability Law · Kingman · α–β all-reduce · MPI by hand · IO-aware attention</p>
+<aside>Four things I would tell someone buying GPUs. First, size by the share of long, unshared prompts, not by headcount. Second, plan with a range: the GPU-only model was close on the T4 but nearly three times optimistic on a machine where the serving path failed in a way it could not see, so measure on the target machine. Third, measure ceilings and check your benchmark: datasheets overstate the T4 three times, and a popular load generator's "unique" prompts were not unique. Fourth, write predictions down before measuring: they told me when I was wrong. Almost every model from this course explained part of what I measured, and each failed somewhere instructive. Thank you.</aside>
+</section>

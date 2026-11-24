@@ -1,0 +1,16 @@
+<section id="method">
+<p class="eyebrow">Method</p>
+<h2 class="title">Measure, model, then predict blind</h2>
+<div class="row">
+<div class="col" style="flex:0 0 560px">
+<div class="stat rise" style="--i:0"><p class="num">Measure</p><p class="small">Four Kaggle T4 sessions plus a laptop GPU; three repeats per setting; bootstrap confidence intervals.</p></div>
+<div class="stat rise" style="--i:1"><p class="num">Model</p><p class="small">Roofline costs per engine step, an iteration-level simulator, queueing bounds.</p></div>
+<div class="stat rise" style="--i:2"><p class="num">Predict blind</p><p class="small">Every prediction committed to git before the session ran.</p></div>
+</div>
+<div class="col">
+<img class="fig" src="/_blob/a72bf34f115776c007063df91365a3fd" alt="Predicted vs measured throughput and latency; held-out runs lie near the diagonal" style="width:1040px;height:459px">
+<p class="lead"><b>6–10 %</b> median throughput error, blind, on closed-loop experiments.</p>
+</div>
+</div>
+<aside>The method has three parts. I measured on four Kaggle sessions plus my laptop GPU, with three repeats per setting and bootstrap confidence intervals. I built models from first principles: a roofline cost for each engine step, a simulator of vLLM's scheduler, and queueing bounds. And before each Kaggle session I committed the model's predictions to git, so the timestamps prove the prediction came first. Across the closed-loop experiments, the blind predictions came within six to ten percent on throughput. The figure shows predicted against measured, held-out runs near the diagonal.</aside>
+</section>

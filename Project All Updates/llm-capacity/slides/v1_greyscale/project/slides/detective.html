@@ -1,0 +1,13 @@
+<section id="detective" class="dark">
+<p class="eyebrow">What limits capacity · 3</p>
+<h2 class="title">The collapse that wasn’t the CPU</h2>
+<div class="row" style="gap:24px;align-items:stretch">
+<div class="card rise" style="--i:0"><p class="step">1 · Symptom</p><h3>Throughput falls as load rises</h3><p>Laptop, 256 chat users: 3.1 req/s, down from 13.8 at 64. The GPU draws 39 W, not 70.</p></div>
+<div class="card rise" style="--i:1"><p class="step">2 · Ruled out</p><h3>Not the client, not the API server</h3><p>Load generator under 20 % of a core. Two API-server processes changed nothing.</p></div>
+<div class="card rise" style="--i:2"><p class="step">3 · Profile</p><h3>73 % in the penalty path</h3><p>vLLM silently inherits Qwen’s repetition_penalty 1.1 from the model’s config.</p></div>
+<div class="card rise" style="--i:3"><p class="step">4 · Root cause</p><h3>GPU memory spills to host RAM</h3><p>Penalty temporaries overflow 4 GB; WSL backs them with RAM. Kernels run 24× slower, at PCIe speed.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead rise" style="--i:4"><b>Proof:</b> the offline engine with the penalty takes 345 ms per step at batch 256 (37 ms without). On the Linux T4 the same allocation fails with out-of-memory, and the penalty costs nothing.</p>
+<aside>This is the part I learned most from. On my laptop, throughput fell as load rose: 3.1 requests per second at 256 users, and the GPU was drawing only 39 watts. My first theory was the CPU. Testing one variable at a time ruled that out: our load generator used under 20 percent of a core, and splitting vLLM's API server changed nothing. A sampling profile put 73 percent of the engine loop in code that only runs for a repetition penalty, which vLLM silently inherits from the model's config. The real cause: the penalty's temporary tensors overflow the 4 GB card, and under WSL the driver spills them to host RAM, so kernels run 24 times slower, at PCIe speed. The Linux T4 refuses that allocation instead, and there the penalty is free.</aside>
+</section>

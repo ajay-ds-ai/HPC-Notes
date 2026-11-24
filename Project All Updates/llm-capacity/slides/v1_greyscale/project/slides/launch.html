@@ -1,0 +1,11 @@
+<section id="launch" class="alt">
+<p class="eyebrow">What limits capacity · 2</p>
+<h2 class="title">Small models are launch-bound</h2>
+<img class="fig rise" src="/_blob/1b8b2cf86dae8c3bc263c49d21ea04bb" alt="Two milliseconds of a decode step: eager launches leave gaps after every kernel; CUDA graph replay runs them back to back" style="width:1260px;height:450px;--i:0">
+<div class="row" style="margin-top:36px">
+<div class="stat rise" style="flex:1;--i:1"><p class="num">18 % busy</p><p class="small">Eager: 1,260 kernel launches per step, a 17 µs gap after each.</p></div>
+<div class="stat rise" style="flex:1;--i:2"><p class="num">89 % busy</p><p class="small">Our CUDA-graph decoder: the same kernels from 29 launches.</p></div>
+<div class="stat rise" style="flex:1;--i:3"><p class="num">20.8 ms</p><p class="small">Per token on the T4, one user: faster than vLLM’s 22.7 ms.</p></div>
+</div>
+<aside>The second limit is easy to miss. A small model's decode step is about 1,260 tiny GPU kernels, and in plain PyTorch the CPU launches them one at a time. The profiler timeline, two milliseconds of one step, shows the GPU busy only 18 percent of the time, with a gap after every kernel. That is the launch-bound pattern from the profiling lectures. I wrote a decoder that captures the whole step as a CUDA graph and replays it: the same kernels, 29 launches, the GPU 89 percent busy. On the T4 it decodes one user in 20.8 ms per token, slightly faster than vLLM. The weight stream caps the gain at 1.6 times.</aside>
+</section>

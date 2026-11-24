@@ -1,0 +1,13 @@
+<section id="ceilings" class="alt">
+<p class="eyebrow">Measured ceilings</p>
+<h2 class="title">Datasheets mislead: measure the ceiling</h2>
+<div class="row">
+<img class="fig rise" src="/_blob/311f988da11ab2449f667d1e9bfa64c3" alt="Rooflines for the laptop GPU and the T4 with datasheet roof and measured ceilings, the decode GEMM climbing with batch size" style="width:1000px;height:440px;--i:0">
+<div class="col">
+<div class="stat rise" style="--i:1"><p class="num">23 of 65 TFLOP/s</p><p class="small">What the power-capped T4 actually sustains.</p></div>
+<div class="stat rise" style="--i:2"><p class="num">69 %</p><p class="small">Our prefill against that ceiling (“25 %” against the datasheet).</p></div>
+<div class="stat rise" style="--i:3"><p class="num">10–12 % vs 51–57 %</p><p class="small">Attention’s share of prefill: fused kernel vs the unfused one the T4 runs.</p></div>
+</div>
+</div>
+<aside>The course taught the roofline with datasheet peaks. Measuring the ceilings changed my reading of every utilisation number. Under its 70-watt power cap, the T4 sustains 23 of its advertised 65 teraflops. So our prefill, which looked like 25 percent of peak, is really 69 percent of what this card can do. The figure also shows the batch-size lever: the decode matrix multiply climbs the bandwidth slope and only reaches the compute roof at a batch of 256 to 512. Kernel profiles then showed where long prompts go: with a fused attention kernel, attention is 10 to 12 percent of prefill; the T4 has no FlashAttention, and the unfused path takes 51 to 57 percent.</aside>
+</section>
