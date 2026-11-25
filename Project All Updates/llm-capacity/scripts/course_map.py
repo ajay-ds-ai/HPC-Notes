@@ -48,7 +48,7 @@ ROWS = [
      "CPU: LU 61% vs CG 2% of peak; laptop GPU fp64 128 GFLOP/s < CPU, yet 5-6x CPU on CG (bandwidth)", "Results"),
     ("Weeks 1-2 (scheduling)", "Shortest-job-first vs FCFS (queueing)", "learning/queueing/sjf.py; L16, N9",
      "SJF mean latency -22..-47% (pred. -18..-45%); long-answer p95 3-10 s -> 11-52 s (starvation)", "Results"),
-    ("Weeks 1-2", "Energy cost of data movement", "learning/energy/energy_per_op.py; N7",
+    ("Weeks 1-2", "Energy cost of data movement", "energy/energy_per_op.py; N7",
      "4.2 pJ/FLOP vs 274 pJ/byte DRAM (66 L2): ~120x per fp16 operand; decode token energy = half weight streaming", "Results"),
     ("Weeks 3-4", "Fork-join, oversubscription, core affinity", "telemetry.CpuSampler; L14b, L14c",
      "Load generator < 20% of a core; engine thread spins at 92-98% of one core while waiting on the GPU", "Results"),
