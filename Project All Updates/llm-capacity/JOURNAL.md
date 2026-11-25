@@ -742,3 +742,11 @@ but lets them overlap with compute.
 - **Expectation:** per-step cost follows the bucket (T4 graph check, 0.5B: B = 1 9.4 ms vs B = 16 17.8 ms). Single-user TPOT
   falls 40–50% (T4, 1.5B, 512-column cache: 40.8 → 22–26 ms, near the static graph decoder's 20.8); at 4 users ~30%;
   at ≥ 16 users unchanged within 5% (the 16 bucket runs anyway). Slot moves cost < 0.1 ms each (≤ 6 MB per move).
+- **N10 laptop measured (L17):** TPOT without → with buckets 12.9 → 11.8 ms at 1 user (−8%), 14.1 → 13.5 at 4 (−4%),
+  17.8 → 18.1 at 16 (+2%). **Prediction (−40–50%) falsified on the laptop**, and the reason was already in our data: the
+  laptop graph check (512-column cache) costs 13.8 ms at batch 1 and 13.9 ms at batch 16. Extra rows are free when the
+  step is weight-streaming-bound, so there is nothing for buckets to remove except bookkeeping. On the T4 the same check
+  costs 9.4 → 12.9 ms from batch 1 to 8 (+37%) and ~17.8 ms at 16 (+90%): its per-row attention is expensive, which is
+  where the 89 → 41 ms batcher numbers came from. **Lesson:** I took the reference ratio from the T4 and applied it to the
+  laptop; the gain of an optimisation is a property of (workload, hardware), not of the optimisation. The T4 prediction
+  (40.8 → 22–26 ms at 1 user) stands for session 5 (`hf-cb16-graphs-chat-L512-buckets`).
