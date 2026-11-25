@@ -764,3 +764,11 @@ but lets them overlap with compute.
   operand fetched from DRAM ≈ 50–200× a FLOP (the lecture's ~100×). Applied to decode of the 0.5B (≈ 0.99 GB of weights
   streamed per step): batch 1 ≈ 0.1–0.25 J/token of dynamic energy plus idle power × step time; batch 16 roughly 10×
   less per token. Compared afterwards with the energy measured in the laptop's served runs.
+- **N10b microbenchmark** (`scripts/bucket_model.py`, laptop, graph decoder): step ms at b = 1/2/4/8/16: L = 512: 9.06 / 9.41 /
+  9.35 / 9.71 / 9.66; L = 1,024: 10.36 … 10.62; L = 2,048: 11.14 / 11.80 / 11.91 / 11.96 / 12.53. The two-term model
+  misfit (negative per-row cost: one row also slows with L); with a per-step cache-length term,
+  t = 8.58 ms + 1.41 µs·L + b·(12.6 µs + 26.9 ns·L), max error 0.39 ms. **My qualitative expectation ("tens of percent at
+  L = 2,048") is falsified by the microbenchmark itself:** buckets can save at most 11% at 1 active row and 5% at 4.
+  Open point: 26.9 ns per row-column is ~465 GB/s of K/V bytes (512 B per row-column across 24 layers), above the DRAM
+  bandwidth, so the attention kernel is not reading every masked column from DRAM; not verified why.
+- **Frozen for L17b (served, L = 2,048):** TPOT with buckets −5 to −11% at 1 user, −2 to −5% at 4, unchanged (±3%) at 16.
