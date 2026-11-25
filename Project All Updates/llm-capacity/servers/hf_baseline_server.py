@@ -60,7 +60,7 @@ class Job:
 class Engine:
     def __init__(self, model_id: str, dtype: str, batching: str, max_batch: int, window_ms: float, attn: str,
                  cuda_graphs: bool = False, max_len: int = 2048, cache_lengths=(512, 1024, 2048),
-                 prefill_budget: int = 4096):
+                 prefill_budget: int = 4096, cb_buckets=None):
         self.tok = AutoTokenizer.from_pretrained(model_id)
         self.tok.padding_side = "left"
         if self.tok.pad_token is None:
@@ -77,7 +77,8 @@ class Engine:
         self.cb = None
         self.prefill_budget = prefill_budget
         if batching == "continuous":
-            self.cb = ContinuousBatcher(self.model, slots=max_batch, max_len=max_len, capture=cuda_graphs)
+            self.cb = ContinuousBatcher(self.model, slots=max_batch, max_len=max_len, capture=cuda_graphs,
+                                        buckets=cb_buckets)
         elif cuda_graphs:
             buckets = tuple(b for b in (1, 2, 4, 8, 16, 32) if b < self.max_batch) + (self.max_batch,)
             self.graphs = GraphDecoder(self.model, max_len, buckets=buckets, lengths=cache_lengths)
@@ -303,12 +304,14 @@ def main():
     ap.add_argument("--cache-lengths", default="512,1024,2048",
                     help="static cache length buckets with --cuda-graphs; every (batch, length) pair is pre-allocated, "
                          "so on small GPUs keep the list short (a 4 GB laptop: 512,1024 with --max-model-len 1024)")
+    ap.add_argument("--cb-buckets", default="",
+                    help="continuous: batch buckets, e.g. 1,2,4,8,16 (one CUDA graph each; default: all slots every step)")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8000)
     a = ap.parse_args()
     engine = Engine(a.model, a.dtype, a.batching, a.max_batch, a.batch_window_ms, a.attn,
                     a.cuda_graphs, a.max_model_len, tuple(int(x) for x in a.cache_lengths.split(",")),
-                    a.prefill_budget)
+                    a.prefill_budget, tuple(int(x) for x in a.cb_buckets.split(",")) if a.cb_buckets else None)
     web.run_app(make_app(engine), host=a.host, port=a.port)
 
 

@@ -733,3 +733,12 @@ but lets them overlap with compute.
   penalty-free laptop engine served 8.0 req/s against the model's 5.9. **Lesson:** SJF is a mean-vs-tail trade: it
   minimises mean waiting (Kleinrock) by charging the long requests, so a serving SLO on p95 must cap starvation
   (e.g. ageing the priority), not just sort by length.
+
+## 2026-11-25: N10, batch buckets for our continuous batcher (expectation written before the timing runs)
+- Built: one CUDA graph per batch bucket (1, 2, 4, 8, 16) over cache views that alias one static cache; active sequences
+  kept packed at the front (a retiring sequence's slot is refilled by moving the highest active one: one KV-window copy);
+  each step replays the smallest bucket covering the active slots. `scripts/continuous_batching_check.py` now also runs
+  with buckets: 7 slot moves + 1 compaction, every request's 12–100 tokens identical to decoding it alone, eager and graphs.
+- **Expectation:** per-step cost follows the bucket (T4 graph check, 0.5B: B = 1 9.4 ms vs B = 16 17.8 ms). Single-user TPOT
+  falls 40–50% (T4, 1.5B, 512-column cache: 40.8 → 22–26 ms, near the static graph decoder's 20.8); at 4 users ~30%;
+  at ≥ 16 users unchanged within 5% (the 16 bucket runs anyway). Slot moves cost < 0.1 ms each (≤ 6 MB per move).

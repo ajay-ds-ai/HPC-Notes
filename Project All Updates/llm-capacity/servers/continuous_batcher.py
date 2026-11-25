@@ -15,6 +15,10 @@ window of columns ending at c:
     physical columns are shared;
   * compaction: when c reaches L, every window is copied (one strided copy per layer) so that they
     end at c' = max(longest window, L/2), leaving room both to grow and to admit long prompts.
+Batch buckets (N10, optional): one CUDA graph per batch size b in `buckets`, each decoding only the first b
+slots through views that alias the same cache memory. Active sequences are kept packed at the front (a retiring
+sequence's slot is refilled by moving the highest active sequence down, one KV-window copy), so a step replays the
+smallest graph that covers every active slot instead of always computing all S slots.
 What it does not do (vLLM does): paged blocks, prefix sharing, chunked prefill. Prompts are
 prefilled whole, between decode iterations, up to a per-iteration prompt-token budget.
 """
@@ -40,7 +44,7 @@ class Seq:
 
 
 class ContinuousBatcher:
-    def __init__(self, model, slots: int = 16, max_len: int = 2048, capture: bool = True):
+    def __init__(self, model, slots: int = 16, max_len: int = 2048, capture: bool = True, buckets=None):
         self.model = model
         self.cache_kw = "cache" if "cache" in inspect.signature(model.forward).parameters else "past_key_values"
         self.S, self.L = slots, max_len
@@ -51,39 +55,57 @@ class ContinuousBatcher:
             model(input_ids=torch.zeros((slots, 1), dtype=torch.long, device=dev),
                   cache_position=torch.zeros((1,), dtype=torch.long, device=dev), use_cache=True,
                   **{self.cache_kw: self.cache})
+        self.buckets = tuple(sorted({b for b in (buckets or ()) if b < slots} | {slots}))
+        self.caches = {slots: self.cache}
+        for b in self.buckets[:-1]:  # smaller caches whose layers are views of the first b slots of the big one
+            cb = make_static_cache(model, b, max_len)
+            with torch.inference_mode():
+                model(input_ids=torch.zeros((b, 1), dtype=torch.long, device=dev),
+                      cache_position=torch.zeros((1,), dtype=torch.long, device=dev), use_cache=True,
+                      **{self.cache_kw: cb})
+            for small, big in zip(cb.layers, self.cache.layers):
+                small.keys, small.values = big.keys[:b], big.values[:b]
+                if hasattr(big, "cumulative_length"):
+                    small.cumulative_length = big.cumulative_length  # one write position for every bucket
+            self.caches[b] = cb
         self.ids = torch.zeros((slots, 1), dtype=torch.long, device=dev)
         self.pos = torch.zeros((slots, 1), dtype=torch.long, device=dev)
         self.cache_pos = torch.zeros((1,), dtype=torch.long, device=dev)
         self.mask = torch.zeros((slots, max_len), dtype=torch.long, device=dev)
         self.c = self.reserve
         self.seqs: list[Seq | None] = [None] * slots
+        self.graphs, self.logits = {}, {}
         self.graph = None
-        self.logits = None
         self.compactions = 0
+        self.moves = 0  # slot moves that keep active sequences packed (batch buckets)
         if capture:
             self._capture()
 
     # ------------------------------------------------------------------------------------------
-    def _step_eager(self):
-        return self.model(input_ids=self.ids, position_ids=self.pos, attention_mask=self.mask,
+    def _step_eager(self, b=None):
+        b = b or self.S
+        return self.model(input_ids=self.ids[:b], position_ids=self.pos[:b], attention_mask=self.mask[:b],
                           cache_position=self.cache_pos, use_cache=True, logits_to_keep=1,
-                          **{self.cache_kw: self.cache}).logits
+                          **{self.cache_kw: self.caches[b]}).logits
 
     @torch.inference_mode()
     def _capture(self):
-        self.mask[:, self.c] = 1
-        self._set_write_column(self.c)
-        stream = torch.cuda.Stream()
-        stream.wait_stream(torch.cuda.current_stream())
-        with torch.inference_mode(), torch.cuda.stream(stream):
-            for _ in range(3):
-                self._set_write_column(self.c)
-                self._step_eager()
-        torch.cuda.current_stream().wait_stream(stream)
-        self.graph = torch.cuda.CUDAGraph()
-        self._set_write_column(self.c)
-        with torch.inference_mode(), torch.cuda.graph(self.graph):
-            self.logits = self._step_eager()
+        for b in self.buckets:
+            self.mask[:, self.c] = 1
+            self._set_write_column(self.c)
+            stream = torch.cuda.Stream()
+            stream.wait_stream(torch.cuda.current_stream())
+            with torch.inference_mode(), torch.cuda.stream(stream):
+                for _ in range(3):
+                    self._set_write_column(self.c)
+                    self._step_eager(b)
+            torch.cuda.current_stream().wait_stream(stream)
+            g = torch.cuda.CUDAGraph()
+            self._set_write_column(self.c)
+            with torch.inference_mode(), torch.cuda.graph(g):
+                self.logits[b] = self._step_eager(b)
+            self.graphs[b] = g
+        self.graph = self.graphs[self.S]  # kept for callers that check whether graphs are on
         self.mask.zero_()
         for layer in self._layers():  # capture-time warm-up wrote junk at column c; no slot can see it
             layer.keys[:, :, self.c].zero_()
@@ -139,9 +161,29 @@ class ContinuousBatcher:
     def window(self, seq: Seq) -> int:
         return self.c - seq.start
 
+    @torch.inference_mode()
     def retire(self, seq: Seq):
         self.seqs[seq.slot] = None
         self.mask[seq.slot].zero_()
+        if len(self.buckets) > 1:  # keep the active sequences packed at the front
+            act = self.active
+            if act:
+                top = max(act, key=lambda s: s.slot)
+                if top.slot > seq.slot:
+                    self._move(top, seq.slot)
+
+    @torch.inference_mode()
+    def _move(self, s: Seq, new: int):
+        """Move a sequence's KV window and mask row to a lower slot (one strided copy per layer)."""
+        old, cols = s.slot, slice(s.start, self.c)
+        for layer in self._layers():
+            layer.keys[new, :, cols] = layer.keys[old, :, cols]
+            layer.values[new, :, cols] = layer.values[old, :, cols]
+        self.mask[new] = self.mask[old]
+        self.mask[old].zero_()
+        self.seqs[new], self.seqs[old] = s, None
+        s.slot = new
+        self.moves += 1
 
     def make_room(self, n_prompt: int) -> bool:
         """A waiting prompt longer than the columns before c: compact early so windows end at
@@ -194,11 +236,13 @@ class ContinuousBatcher:
                 self.mask[i].zero_()
                 self.mask[i, self.c] = 1
         self._set_write_column(self.c)
-        if self.graph is not None:
-            self.graph.replay()
-            logits = self.logits
+        hi = max(s.slot for s in act) + 1
+        b = next(x for x in self.buckets if x >= hi)
+        if self.graphs:
+            self.graphs[b].replay()
+            logits = self.logits[b]
         else:
-            logits = self._step_eager()
+            logits = self._step_eager(b)
         toks = logits[:, -1, :].argmax(-1).tolist()
         self.c += 1
         out = []
