@@ -77,3 +77,7 @@ python scripts/analyze_runs.py
 | Results and observations | `results/`, report §6 |
 | Conclusion | report §7 |
 | Codebase | this folder; one command per step; tests |
+
+## Viva preparation
+
+`viva/VIVA_GUIDE.md` teaches the project for the presentation and viva (concepts, method, results, a question bank with model answers, numbers to memorise). `viva/TUTOR.md` is a brief for a coding agent to teach, quiz and run mock vivas from this repository's files.
