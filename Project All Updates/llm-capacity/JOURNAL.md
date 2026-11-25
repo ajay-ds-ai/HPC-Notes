@@ -750,3 +750,17 @@ but lets them overlap with compute.
   where the 89 → 41 ms batcher numbers came from. **Lesson:** I took the reference ratio from the T4 and applied it to the
   laptop; the gain of an optimisation is a property of (workload, hardware), not of the optimisation. The T4 prediction
   (40.8 → 22–26 ms at 1 user) stands for session 5 (`hf-cb16-graphs-chat-L512-buckets`).
+
+## 2026-11-25: N10b and N7 plans and expectations (written before measurement)
+- **N10b, when do batch buckets pay?** Model the decode step as t(b, L) = t0 + b · (c0 + c1 · L): weight streaming and
+  fixed costs t0, plus a per-row cost that grows with the cache columns L every row attends over. The laptop has
+  c(512) ≈ 0 (13.8 ms at b = 1 and 16). Plan: measure t(b, L) for b = 1..16, L = 512 / 1,024 / 2,048 with the graph decoder,
+  fit, and freeze the model's prediction of the served gain at L = 2,048 (L17b) before running it. Expected qualitatively:
+  per-row cost grows with L (each row reads L × 12 KB of KV: 2,048 columns × 16 rows ≈ 400 MB against ~1 GB of weights),
+  so at L = 2,048 buckets save tens of percent at 1 user even on the laptop.
+- **N7, energy of compute vs data movement** (NVML cumulative energy counter, laptop RTX 3050 Ti, 8 nm, GDDR6): long runs of
+  (a) FP16 tensor-core GEMM, (b) a DRAM-sized copy, (c) an L2-resident copy, plus idle; energy per FLOP and per byte, both
+  total and above idle. Expected (board level): FP16 GEMM 2–5 pJ/FLOP; DRAM 80–250 pJ/byte; L2 20–80 pJ/byte; per 2-byte fp16
+  operand fetched from DRAM ≈ 50–200× a FLOP (the lecture's ~100×). Applied to decode of the 0.5B (≈ 0.99 GB of weights
+  streamed per step): batch 1 ≈ 0.1–0.25 J/token of dynamic energy plus idle power × step time; batch 16 roughly 10×
+  less per token. Compared afterwards with the energy measured in the laptop's served runs.
