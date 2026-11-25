@@ -772,3 +772,19 @@ but lets them overlap with compute.
   Open point: 26.9 ns per row-column is ~465 GB/s of K/V bytes (512 B per row-column across 24 layers), above the DRAM
   bandwidth, so the attention kernel is not reading every masked column from DRAM; not verified why.
 - **Frozen for L17b (served, L = 2,048):** TPOT with buckets −5 to −11% at 1 user, −2 to −5% at 4, unchanged (±3%) at 16.
+- **N10b served (L17b, L = 2,048):** TPOT 15.72 → 14.14 ms at 1 user (−10.1%; frozen −5 to −11% ✓), 16.90 → 15.99 at 4 (−5.4%;
+  frozen −2 to −5%, just outside), 20.55 → 20.51 at 16 (✓). Throughput at 16 users 5.91 vs 5.36 req/s with equal TPOT (1 rep,
+  variable answer lengths: noise or slot-move overhead; not resolved). **Lesson from N10 as a whole:** the first prediction
+  failed by borrowing the T4's per-row cost; measuring t(b, L) on the target machine and fitting a three-term model then
+  predicted the served gain within a point or two.
+- **N7 measured** (`learning/energy/energy_per_op.py`, laptop, NVML energy counter): idle 13.5 W (P8, 210 MHz); FP16 GEMM
+  17.5 TFLOP/s at 86 W = **4.2 pJ/FLOP** dynamic (predicted 2–5 ✓); DRAM read 179 GB/s at 56 W = **239 pJ/byte** (80–250 ✓);
+  the same Triton kernel re-reading 512 MiB from DRAM: 178 GB/s, **274 pJ/byte**, vs a 512 KiB L2-resident footprint:
+  **1.06 TB/s, 66 pJ/byte** (20–80 ✓): DRAM costs 4.1× L2 per byte. **Per fp16 operand from DRAM ≈ 115–130× a FLOP**
+  (the lecture's ~100× ✓). Two first attempts measured the instrument: NVML polling inside the loop idled the GPU under
+  WSL (rates halved), and an "L2 copy" with one launch per 512 KiB measured launch overhead.
+- **N7 applied to serving:** vLLM on the laptop measured 0.55 J/token at 1 user and 0.048 J/token at 16 (1.83 / 21.0
+  tokens/J). Model: weight streaming 0.99 GB × 274 pJ = 0.27 J per step (half of the 1-user token), FLOPs 1 GFLOP × 4.2 pJ =
+  0.004 J (< 1%); the rest is the GPU's static power at full clocks (~65 W active vs 13.5 W idle at P8). Batch 16 amortises
+  both: 11.5× fewer joules per token (predicted ~10× ✓). Decode energy is data movement plus keeping the GPU awake;
+  arithmetic is negligible. T4 version added to session 5 (`X_energy`).

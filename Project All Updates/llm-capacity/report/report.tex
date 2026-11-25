@@ -857,6 +857,18 @@ simulator extended with the policy predicted (18--45\%), and made short answers 
 long answers: their p95 grew from 3--10\,s to 11--52\,s, with throughput unchanged. SJF minimises the mean by charging
 the tail, so a p95 SLO needs a guard against starvation, such as ageing the priority.
 
+\emph{Energy of compute vs.\ data movement.} The laptop GPU's energy counter, read around long runs of each
+kernel, gives 4.2\,pJ per FP16 tensor-core FLOP, 274\,pJ per byte read from DRAM and 66\,pJ per byte read from L2. The
+DRAM and L2 figures come from the same Triton kernel, differing only in its footprint. One fp16 operand from DRAM therefore
+costs about 120$\times$ a FLOP, the order the course quotes. These three numbers explain the served energy: at one user,
+streaming the weights costs 0.27\,J of the measured 0.55\,J per token, the arithmetic under 1\%, and the rest is the
+GPU's static power at full clocks; at 16 users both are amortised (0.048\,J per token, 11.5$\times$ less).
+\emph{Batch buckets, revisited.} On the laptop, batch buckets cut single-user per-token time by only 8\%, not the 40--50\%
+predicted from the T4's numbers, because there one decode step costs the same for 1 row as for 16. A step model
+fitted on the laptop, $t = 8.58\,\mathrm{ms} + 1.41\,\mu\mathrm{s}\,L + b\,(12.6\,\mu\mathrm{s} + 26.9\,\mathrm{ns}\,L)$,
+then predicted the served gain at a 2,048-column cache (5--11\%) within a point (measured 10\%). An optimisation's
+gain is a property of the workload and the hardware, measured on the target.
+
 \emph{Timeline patterns} (Fig.~\ref{fig:timeline17}). The course's diagnostic table maps what a timeline
 shows to a cause. We measured those patterns from PyTorch-profiler traces (\texttt{scripts/timeline\_patterns.py};
 Nsight Systems is not available under WSL here). Our eager decoder issues 1,260 kernel launches per step and

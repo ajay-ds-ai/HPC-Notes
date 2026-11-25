@@ -181,6 +181,10 @@ def main():
     if "X_mfu" in ONLY.split():  # N5: the MFU playbook on one T4 (peak = the T4's measured FP16 ceiling, session 4)
         sh(f"CUDA_VISIBLE_DEVICES=0 python learning/gpt/mfu_playbook.py --peak 23.2e12 --out {WORK}/results/n5_mfu_t4.csv "
            f"2>&1 | tail -8", cwd=root)
+    if "X_energy" in ONLY.split():  # N7: energy per FLOP and per byte (DRAM vs L2) on the T4
+        sh("pip install -q nvidia-ml-py 2>&1 | tail -1")
+        sh(f"CUDA_VISIBLE_DEVICES=0 python learning/energy/energy_per_op.py --l2-kib 512 --out {WORK}/results/n7_energy_t4.csv "
+           f"2>&1 | tail -8", cwd=root)
     if "X_allreduce" in ONLY.split():
         sh("nvidia-smi topo -m")
         sh(f"python scripts/allreduce_bench.py --out {WORK}/results/allreduce_t4.csv", cwd=root)

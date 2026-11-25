@@ -1,0 +1,3 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:42,  6.76it/s]Loading weights:  68%|██████▊   | 197/290 [00:00<00:00, 966.19it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 917.20it/s]
+======== Running on http://0.0.0.0:8031 ========
+(Press CTRL+C to quit)
