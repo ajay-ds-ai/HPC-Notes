@@ -80,4 +80,4 @@ python scripts/analyze_runs.py
 
 ## Viva preparation
 
-`viva/VIVA_GUIDE.md` teaches the project for the presentation and viva (concepts, method, results, a question bank with model answers, numbers to memorise). `viva/TUTOR.md` is a brief for a coding agent to teach, quiz and run mock vivas from this repository's files.
+`viva/VIVA_GUIDE.md` teaches the project for the presentation and viva (concepts, method, results, a question bank with model answers, numbers to memorise). `viva/TUTOR.md` is a brief for a coding agent to teach, quiz and run mock vivas from this repository's files. `viva/roofline_batching.html` is an interactive roofline and batching demo for the T4 (open it in a browser).

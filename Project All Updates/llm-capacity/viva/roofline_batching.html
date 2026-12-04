@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roofline and Batching on the T4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column; a slider drives a roofline chart and a kitchen picture side by side. */
+:root {
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --ink: #18222e;
+  --muted: #5b6878;
+  --line: #d5dce4;
+  --accent: #d9731a;   /* decode dot, the thing you move */
+  --roof: #2f5d8a;     /* roofline */
+  --prefill: #1f8a70;  /* prefill point */
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --panel: #19212a; --ink: #e6ebf0; --muted: #98a6b5; --line: #2c3743;
+    --accent: #f0923a; --roof: #7fb0e0; --prefill: #4cc3a1; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --panel: #19212a; --ink: #e6ebf0; --muted: #98a6b5; --line: #2c3743;
+  --accent: #f0923a; --roof: #7fb0e0; --prefill: #4cc3a1; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); line-height: 1.5; }
+main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 48px; display: grid; gap: 20px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: 2rem; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 8px; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+.grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
+@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+.controls { display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+label { font-weight: 600; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.bigB { font-family: var(--mono); font-size: 2.2rem; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: .9rem; padding: 6px 12px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--roof); color: var(--panel); }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.presets button { font: inherit; font-size: .85rem; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.presets button:hover { border-color: var(--accent); }
+svg { width: 100%; height: auto; display: block; }
+svg text { font-family: var(--body); fill: var(--muted); font-size: 12px; }
+.verdict { font-weight: 600; padding: 10px 12px; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 4px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.stat .k { font-size: .8rem; color: var(--muted); }
+.stat .v { font-family: var(--mono); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.meter { height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }
+.meter > div { height: 100%; transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .meter > div { transition: none; } }
+.mlabel { display: flex; justify-content: space-between; font-size: .85rem; margin: 10px 0 4px; }
+.mlabel span:last-child { font-family: var(--mono); }
+.plates { display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; margin-top: 6px; }
+.plates i { aspect-ratio: 1; border-radius: 2px; background: var(--line); }
+.plates i.on { background: var(--accent); }
+.truck { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
+.truck .box { flex: 0 0 auto; font-family: var(--mono); padding: 6px 10px; border: 2px solid var(--roof); border-radius: 6px; color: var(--roof); }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+@media (max-width: 820px) { .cols3 { grid-template-columns: 1fr; } }
+.small { font-size: .85rem; color: var(--muted); }
+code, .num { font-family: var(--mono); }
+</style>
+</head>
+<body>
+<main>
+  <header style="display:grid;gap:6px">
+    <h1>Roofline and batching on the T4</h1>
+    <p class="lead">Qwen2.5-1.5B in FP16 on an NVIDIA T4. Drag the batch size and watch one decode step move along the roofline. The GPU is a kitchen: the chef is compute, the delivery truck is memory bandwidth, and every step the truck must bring the whole pantry (all 3.09&nbsp;GB of weights).</p>
+  </header>
+
+  <section class="panel controls" aria-label="Controls">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <label for="b">Batch size: users decoding in the same step</label>
+        <div class="bigB" id="bOut">1</div>
+      </div>
+      <div class="seg" role="group" aria-label="Which ceilings">
+        <button type="button" id="mMeasured" aria-pressed="true">Measured ceilings (23.2 TFLOP/s, 273 GB/s)</button>
+        <button type="button" id="mSheet" aria-pressed="false">Datasheet (65 TFLOP/s, 320 GB/s)</button>
+      </div>
+    </div>
+    <input type="range" id="b" min="0" max="90" step="1" value="0" aria-describedby="bOut">
+    <div class="presets" aria-label="Jump to a batch size">
+      <button type="button" data-b="1">1 user</button>
+      <button type="button" data-b="8">8</button>
+      <button type="button" data-b="32">32</button>
+      <button type="button" data-b="85">85 (measured ridge)</button>
+      <button type="button" data-b="203">203 (datasheet ridge)</button>
+      <button type="button" data-b="512">512</button>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-label="Roofline chart">
+      <h2>The roofline</h2>
+      <svg id="chart" viewBox="0 0 560 400" role="img" aria-label="Log-log roofline of the T4 with the current decode step marked"></svg>
+      <p class="small">Both axes are logarithmic. For a decode step, FLOPs per byte is about equal to the batch size: each weight byte read is used once per user in the batch. The green point is measured prefill (linear layers of a 1,408-token prompt, 14.8&nbsp;TFLOP/s). The hollow point is vLLM's measured decode floor at batch 1 (18.4&nbsp;ms per step), which sits below the roof because of launch and scheduling overhead.</p>
+    </section>
+
+    <section class="panel" aria-label="Kitchen picture">
+      <h2>The kitchen, one step</h2>
+      <div class="truck"><span class="box">3.09 GB</span><span>The truck delivers the whole pantry every step, whatever the batch size.</span></div>
+      <div class="mlabel"><span>Plates cooked this step (one token per user)</span><span id="platesN">1 / 512</span></div>
+      <div class="plates" id="plates" aria-hidden="true"></div>
+
+      <div class="mlabel"><span>Truck busy (memory)</span><span id="truckPct"></span></div>
+      <div class="meter"><div id="truckBar" style="background:var(--roof)"></div></div>
+      <div class="mlabel"><span>Chef busy (compute)</span><span id="chefPct"></span></div>
+      <div class="meter"><div id="chefBar" style="background:var(--accent)"></div></div>
+
+      <div class="stats" style="margin-top:14px">
+        <div class="stat"><div class="k">Time per step (each user waits this per token)</div><div class="v" id="sStep"></div></div>
+        <div class="stat"><div class="k">Total tokens per second</div><div class="v" id="sTput"></div></div>
+        <div class="stat"><div class="k">Bytes delivered per token</div><div class="v" id="sBytes"></div></div>
+        <div class="stat"><div class="k">Achieved compute</div><div class="v" id="sFlops"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>What to take away</h2>
+    <div class="cols3">
+      <div><p><strong>Below the ridge, extra users are almost free.</strong> The step time is set by the truck (3.09&nbsp;GB ÷ bandwidth), so going from 1 to 32 users keeps each user's token time about the same and gives about 32× the total tokens per second.</p></div>
+      <div><p><strong>Past the ridge, the chef is the limit.</strong> Step time grows with every user added. With the datasheet numbers the ridge is at 65 ÷ 0.32 ≈ 203 FLOP per byte. With what the power-capped T4 actually sustains it is about 23.2 ÷ 0.273 ≈ 85.</p></div>
+      <div><p><strong>Prefill is already on the roof.</strong> A 1,408-token prompt reuses each weight about 1,400 times, so it is compute-bound from the start. That is why long unique documents cap the T4 at about 1.5 requests/s while chat scales past 100 users.</p></div>
+    </div>
+    <p class="small" style="margin-top:14px">Simplifications: weights only (KV-cache reads add bytes, so real decode sits a little further left), and no launch overhead (the real floor is 18.4&nbsp;ms, not the ideal 9.6–11.3&nbsp;ms). Sources: <code>report/report.tex</code> (Sections 3 and 5, ceilings table), <code>results/figures/f3_roofline_t4.png</code>, <code>f14_ceilings.png</code>.</p>
+    <p class="verdict" style="margin-top:14px;max-width:none">Viva line: “Decode re-reads all 3.09 GB of weights every step, about one FLOP per byte per user. The T4's ridge is about 200 FLOP per byte on the datasheet, so decode stays memory-bound and batching is nearly free until about that many users. Prefill is compute-bound from the start.”</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var W = 3.09e9;                 // weight bytes per step
+  var FLOP_PER_USER = 3.09e9;     // 2 x 1.545e9 params
+  var modes = {
+    measured: { F: 23.2e12, BW: 273e9, name: "measured" },
+    sheet:    { F: 65e12,   BW: 320e9, name: "datasheet" }
+  };
+  var mode = "measured";
+  var B = 1;
+
+  var slider = document.getElementById("b");
+  function sliderToB(v) { return Math.max(1, Math.round(Math.pow(2, v / 10))); }
+  function bToSlider(b) { return Math.round(10 * Math.log2(b)); }
+
+  // plates grid
+  var plates = document.getElementById("plates");
+  var cells = [];
+  for (var i = 0; i < 512; i++) { var c = document.createElement("i"); plates.appendChild(c); cells.push(c); }
+
+  // chart geometry
+  var svg = document.getElementById("chart");
+  var NS = "http://www.w3.org/2000/svg";
+  var m = { l: 62, r: 16, t: 16, b: 46 }, Wd = 560, Ht = 400;
+  var xMin = 0.5, xMax = 4096, yMin = 0.05, yMax = 100;
+  function X(v) { return m.l + (Math.log10(v) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin)) * (Wd - m.l - m.r); }
+  function Y(v) { return Ht - m.b - (Math.log10(v) - Math.log10(yMin)) / (Math.log10(yMax) - Math.log10(yMin)) * (Ht - m.t - m.b); }
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function roofPath(F, BW) {
+    var ridge = F / BW;
+    var x0 = xMin, y0 = BW * x0 / 1e12;
+    return "M" + X(x0) + "," + Y(y0) + " L" + X(ridge) + "," + Y(F / 1e12) + " L" + X(xMax) + "," + Y(F / 1e12);
+  }
+
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var line = css("--line"), muted = css("--muted"), roof = css("--roof"), acc = css("--accent"), pre = css("--prefill"), panel = css("--panel");
+    // grid
+    [1, 10, 100, 1000].forEach(function (v) {
+      el("line", { x1: X(v), x2: X(v), y1: m.t, y2: Ht - m.b, stroke: line, "stroke-width": 1 });
+      el("text", { x: X(v), y: Ht - m.b + 18, "text-anchor": "middle" }, v >= 1000 ? "1,000" : String(v));
+    });
+    [0.1, 1, 10, 100].forEach(function (v) {
+      el("line", { x1: m.l, x2: Wd - m.r, y1: Y(v), y2: Y(v), stroke: line, "stroke-width": 1 });
+      el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, String(v));
+    });
+    el("text", { x: (m.l + Wd - m.r) / 2, y: Ht - 8, "text-anchor": "middle" }, "FLOPs per byte read (decode: about the batch size)");
+    var yl = el("text", { x: 16, y: (m.t + Ht - m.b) / 2, "text-anchor": "middle", transform: "rotate(-90 16 " + (m.t + Ht - m.b) / 2 + ")" }, "TFLOP/s attained");
+
+    // inactive roof (faint, dashed) then active roof
+    var other = mode === "measured" ? modes.sheet : modes.measured;
+    var cur = modes[mode];
+    el("path", { d: roofPath(other.F, other.BW), fill: "none", stroke: muted, "stroke-width": 1.5, "stroke-dasharray": "5 5", opacity: 0.7 });
+    el("path", { d: roofPath(cur.F, cur.BW), fill: "none", stroke: roof, "stroke-width": 3 });
+    var ridge = cur.F / cur.BW;
+    el("line", { x1: X(ridge), x2: X(ridge), y1: Y(cur.F / 1e12), y2: Ht - m.b, stroke: roof, "stroke-width": 1, "stroke-dasharray": "2 4" });
+    el("text", { x: X(ridge) + 6, y: Y(cur.F / 1e12) + 16, fill: roof }, "ridge ≈ " + Math.round(ridge));
+    el("text", { x: X(1600), y: Y(cur.F / 1e12) - 8, "text-anchor": "middle", fill: roof }, (cur.F / 1e12) + " TFLOP/s roof");
+    el("text", { x: X(3), y: Y(cur.BW * 3 / 1e12) - 14, fill: roof, transform: "rotate(-31 " + X(3) + " " + (Y(cur.BW * 3 / 1e12) - 14) + ")" }, Math.round(cur.BW / 1e9) + " GB/s slope");
+
+    // measured prefill point
+    el("circle", { cx: X(1408), cy: Y(14.8), r: 6, fill: pre });
+    el("text", { x: X(1408) - 10, y: Y(14.8) + 20, "text-anchor": "end", fill: pre }, "prefill, 1,408 tokens");
+    // measured decode floor at batch 1: 3.09 GB in 18.4 ms -> 0.168 TFLOP/s at 1 FLOP/byte
+    el("circle", { cx: X(1), cy: Y(FLOP_PER_USER / 0.0184 / 1e12), r: 5, fill: panel, stroke: muted, "stroke-width": 2 });
+    el("text", { x: X(1) + 9, y: Y(FLOP_PER_USER / 0.0184 / 1e12) + 16 }, "vLLM measured, batch 1");
+
+    // current decode point
+    var att = Math.min(cur.F, cur.BW * B) / 1e12;
+    el("circle", { cx: X(B), cy: Y(att), r: 9, fill: acc, stroke: panel, "stroke-width": 2 });
+    var lx = X(B) > Wd - 140 ? X(B) - 12 : X(B) + 12;
+    el("text", { x: lx, y: Y(att) - 12, "text-anchor": X(B) > Wd - 140 ? "end" : "start", fill: acc, "font-weight": 600 }, "decode, batch " + B);
+  }
+
+  function fmtMs(s) { return (s * 1000).toFixed(1) + " ms"; }
+  function fmtBytes(b) { return b >= 1e9 ? (b / 1e9).toFixed(2) + " GB" : (b / 1e6).toFixed(1) + " MB"; }
+
+  function update() {
+    var cur = modes[mode];
+    var tMem = W / cur.BW;
+    var tComp = B * FLOP_PER_USER / cur.F;
+    var step = Math.max(tMem, tComp);
+    document.getElementById("bOut").textContent = B;
+    document.getElementById("platesN").textContent = B + " / 512";
+    for (var i = 0; i < 512; i++) cells[i].className = i < B ? "on" : "";
+    var truck = tMem / step * 100, chef = tComp / step * 100;
+    document.getElementById("truckBar").style.width = truck + "%";
+    document.getElementById("chefBar").style.width = chef + "%";
+    document.getElementById("truckPct").textContent = Math.round(truck) + "%";
+    document.getElementById("chefPct").textContent = Math.round(chef) + "%";
+    document.getElementById("sStep").textContent = fmtMs(step);
+    document.getElementById("sTput").textContent = Math.round(B / step).toLocaleString("en-US") + " tok/s";
+    document.getElementById("sBytes").textContent = fmtBytes(W / B);
+    document.getElementById("sFlops").textContent = (Math.min(cur.F, cur.BW * B) / 1e12).toFixed(2) + " TFLOP/s";
+    var ridge = Math.round(cur.F / cur.BW);
+    var v = document.getElementById("verdict");
+    if (B < ridge * 0.8) {
+      v.textContent = "Memory-bound: the chef waits for the truck. Step time stays at " + fmtMs(tMem) + " whether 1 or " + B + " users are served, so adding users is almost free.";
+    } else if (B <= ridge * 1.25) {
+      v.textContent = "Near the ridge (" + ridge + "): truck and chef are both busy. This is the most efficient batch size on the " + cur.name + " numbers.";
+    } else {
+      v.textContent = "Compute-bound: the chef is the bottleneck. Each extra user now adds " + (FLOP_PER_USER / cur.F * 1000).toFixed(2) + " ms to every user's step.";
+    }
+    draw();
+  }
+
+  slider.addEventListener("input", function () { B = sliderToB(+slider.value); update(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".presets button"), function (btn) {
+    btn.addEventListener("click", function () { B = +btn.dataset.b; slider.value = bToSlider(B); update(); });
+  });
+  function setMode(mo) {
+    mode = mo;
+    document.getElementById("mMeasured").setAttribute("aria-pressed", mo === "measured");
+    document.getElementById("mSheet").setAttribute("aria-pressed", mo === "sheet");
+    update();
+  }
+  document.getElementById("mMeasured").addEventListener("click", function () { setMode("measured"); });
+  document.getElementById("mSheet").addEventListener("click", function () { setMode("sheet"); });
+  try {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  } catch (e) {}
+  update();
+})();
+</script>
+</body>
+</html>

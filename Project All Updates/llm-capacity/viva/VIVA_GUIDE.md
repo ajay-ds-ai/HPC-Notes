@@ -85,6 +85,9 @@ Each concept: the idea in plain words, the equation, our number, and the questio
   peak bandwidth) for decode. Serving MFU on the T4 never exceeds 8% of the datasheet (23% of the measured peak); chat
   decode MBU is 44–60%.
 
+*See it:* open `viva/roofline_batching.html` in a browser. Drag the batch size and watch a decode step climb the
+T4 roofline; the kitchen picture (chef = compute, truck = memory) shows which one is the limit.
+
 *Examiner:* "Your prefill is at 25% of peak. Isn't that bad?" Against the datasheet, yes; against the 23.2 TFLOP/s the
 power-capped T4 can actually sustain, it is 69%.
 

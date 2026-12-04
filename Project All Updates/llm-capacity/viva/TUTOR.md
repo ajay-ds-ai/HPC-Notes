@@ -17,6 +17,18 @@ Rules:
   corrected version and the reason it changed.
 - Keep answers short: viva answers should take 20–40 seconds to say.
 
+## Teaching style (applies to every mode)
+
+- **Layman first.** Open each concept with an everyday picture before any jargon or equation. Keep one analogy
+  throughout: the GPU is a kitchen, compute is the chef, memory bandwidth is the delivery truck, and the weights are
+  the pantry the truck brings every decode step.
+- **Then this project's data.** Tie the analogy to our measured numbers (with the source file), so the student can
+  say both the intuition and the evidence.
+- **Show, don't only tell.** Point to a figure under `results/figures/` or an interactive demo (e.g.
+  `viva/roofline_batching.html`). When explaining a chart, say plainly what the x axis, the y axis and each marker
+  mean.
+- **Short.** A few lines per idea, then one check question.
+
 ## Ask the student which mode they want
 
 1. **Teach** a part of `VIVA_GUIDE.md` (Parts 2–5). Explain one concept at a time: the idea in plain words, the equation,
